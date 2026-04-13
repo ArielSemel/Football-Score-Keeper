@@ -13,21 +13,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Trash2 } from "lucide-react";
+import { Trash2, Send } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+const MATCHES_PER_ROUND = 7;
+
+const emptyMatch = () => ({
+  homeTeam: "",
+  awayTeam: "",
+  homeLogoUrl: "",
+  awayLogoUrl: "",
+  matchDate: ""
+});
 
 export default function MatchesTab() {
   const [selectedRoundId, setSelectedRoundId] = useState<string>("");
+  const [matchForms, setMatchForms] = useState(
+    Array.from({ length: MATCHES_PER_ROUND }, emptyMatch)
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
-  const [formData, setFormData] = useState({
-    homeTeam: "",
-    awayTeam: "",
-    homeLogoUrl: "",
-    awayLogoUrl: "",
-    matchDate: ""
-  });
 
   const { data: rounds } = useAdminGetRounds({
     query: { queryKey: getAdminGetRoundsQueryKey() }
@@ -38,7 +44,7 @@ export default function MatchesTab() {
   const { data: matches, isLoading: isLoadingMatches } = useAdminGetMatches(
     roundIdNum,
     {
-      query: { 
+      query: {
         queryKey: getAdminGetMatchesQueryKey(roundIdNum),
         enabled: !!selectedRoundId && !isNaN(roundIdNum)
       }
@@ -48,35 +54,62 @@ export default function MatchesTab() {
   const createMatchMutation = useAdminCreateMatch();
   const deleteMatchMutation = useAdminDeleteMatch();
 
-  const handleCreate = (e: React.FormEvent) => {
+  const updateForm = (index: number, field: string, value: string) => {
+    setMatchForms(prev => {
+      const updated = [...prev];
+      updated[index] = { ...updated[index], [field]: value };
+      return updated;
+    });
+  };
+
+  const handleSubmitAll = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRoundId || !roundIdNum) return;
-    
-    createMatchMutation.mutate({ 
-      roundId: roundIdNum,
-      data: {
-        homeTeam: formData.homeTeam,
-        awayTeam: formData.awayTeam,
-        homeLogoUrl: formData.homeLogoUrl || null,
-        awayLogoUrl: formData.awayLogoUrl || null,
-        matchDate: formData.matchDate || null
-      } 
-    }, {
-      onSuccess: () => {
-        toast({ title: "משחק נוצר", description: "המשחק נוסף בהצלחה למחזור" });
-        setFormData({ homeTeam: "", awayTeam: "", homeLogoUrl: "", awayLogoUrl: "", matchDate: "" });
-        queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(roundIdNum) });
-      },
-      onError: (err: any) => {
-        const msg = err?.data?.error || "לא ניתן להוסיף משחק";
-        toast({ title: "שגיאה", description: msg, variant: "destructive" });
-      }
-    });
+
+    const filledMatches = matchForms.filter(m => m.homeTeam.trim() && m.awayTeam.trim());
+    if (filledMatches.length === 0) {
+      toast({ title: "שגיאה", description: "יש למלא לפחות משחק אחד", variant: "destructive" });
+      return;
+    }
+
+    setIsSubmitting(true);
+    let successCount = 0;
+    let failCount = 0;
+
+    for (const match of filledMatches) {
+      await new Promise<void>((resolve) => {
+        createMatchMutation.mutate({
+          roundId: roundIdNum,
+          data: {
+            homeTeam: match.homeTeam.trim(),
+            awayTeam: match.awayTeam.trim(),
+            homeLogoUrl: match.homeLogoUrl.trim() || null,
+            awayLogoUrl: match.awayLogoUrl.trim() || null,
+            matchDate: match.matchDate || null
+          }
+        }, {
+          onSuccess: () => { successCount++; resolve(); },
+          onError: () => { failCount++; resolve(); }
+        });
+      });
+    }
+
+    setIsSubmitting(false);
+
+    if (successCount > 0) {
+      toast({
+        title: "המחזור נשמר",
+        description: `${successCount} משחקים נוספו בהצלחה${failCount > 0 ? `, ${failCount} נכשלו` : ""}`
+      });
+      setMatchForms(Array.from({ length: MATCHES_PER_ROUND }, emptyMatch));
+      queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(roundIdNum) });
+    } else {
+      toast({ title: "שגיאה", description: "לא ניתן להוסיף משחקים", variant: "destructive" });
+    }
   };
 
   const handleDelete = (matchId: number) => {
     if (!window.confirm("למחוק משחק זה?")) return;
-    
     deleteMatchMutation.mutate({ matchId }, {
       onSuccess: () => {
         toast({ title: "משחק נמחק", description: "המשחק נמחק בהצלחה" });
@@ -88,6 +121,8 @@ export default function MatchesTab() {
     });
   };
 
+  const filledCount = matchForms.filter(m => m.homeTeam.trim() && m.awayTeam.trim()).length;
+
   return (
     <div className="space-y-6">
       <Card>
@@ -95,7 +130,13 @@ export default function MatchesTab() {
           <CardTitle>בחר מחזור</CardTitle>
         </CardHeader>
         <CardContent>
-          <Select value={selectedRoundId} onValueChange={setSelectedRoundId}>
+          <Select
+            value={selectedRoundId}
+            onValueChange={(val) => {
+              setSelectedRoundId(val);
+              setMatchForms(Array.from({ length: MATCHES_PER_ROUND }, emptyMatch));
+            }}
+          >
             <SelectTrigger className="max-w-xs">
               <SelectValue placeholder="בחר מחזור מתוך הרשימה" />
             </SelectTrigger>
@@ -110,116 +151,142 @@ export default function MatchesTab() {
 
       {selectedRoundId && (
         <>
+          {/* 7 matches form */}
           <Card>
             <CardHeader>
-              <CardTitle>הוספת משחק חדש</CardTitle>
-              <CardDescription>מחזור נבחר: {rounds?.find(r => r.id.toString() === selectedRoundId)?.number}</CardDescription>
+              <CardTitle>הוספת 7 משחקים למחזור {rounds?.find(r => r.id.toString() === selectedRoundId)?.number}</CardTitle>
+              <CardDescription>
+                מלא את כל המשחקים ולחץ "שלח מחזור" כדי להוסיף את כולם בבת אחת.
+                שדות עם כוכבית (*) חובה. שאר השדות אופציונליים.
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleCreate} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">קבוצה ביתית *</label>
-                    <Input 
-                      required
-                      placeholder="שם הקבוצה" 
-                      value={formData.homeTeam}
-                      onChange={e => setFormData({...formData, homeTeam: e.target.value})}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">קבוצת חוץ *</label>
-                    <Input 
-                      required
-                      placeholder="שם הקבוצה" 
-                      value={formData.awayTeam}
-                      onChange={e => setFormData({...formData, awayTeam: e.target.value})}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">לוגו בית (אופציונלי)</label>
-                    <Input 
-                      placeholder="URL לתמונה" 
-                      value={formData.homeLogoUrl}
-                      onChange={e => setFormData({...formData, homeLogoUrl: e.target.value})}
-                      dir="ltr"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">לוגו חוץ (אופציונלי)</label>
-                    <Input 
-                      placeholder="URL לתמונה" 
-                      value={formData.awayLogoUrl}
-                      onChange={e => setFormData({...formData, awayLogoUrl: e.target.value})}
-                      dir="ltr"
-                    />
-                  </div>
-                  <div className="space-y-2 sm:col-span-2">
-                    <label className="text-sm font-medium">מועד המשחק (אופציונלי)</label>
-                    <Input 
-                      type="datetime-local" 
-                      value={formData.matchDate}
-                      onChange={e => setFormData({...formData, matchDate: e.target.value})}
-                      dir="ltr"
-                    />
-                  </div>
+              <form onSubmit={handleSubmitAll} className="space-y-4">
+                <div className="space-y-3">
+                  {matchForms.map((match, i) => (
+                    <div key={i} className="border rounded-lg p-4 bg-muted/30 space-y-3">
+                      <div className="text-sm font-semibold text-muted-foreground">משחק {i + 1}</div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-xs font-medium text-muted-foreground block mb-1">קבוצה ביתית *</label>
+                          <Input
+                            placeholder="שם הקבוצה"
+                            value={match.homeTeam}
+                            onChange={e => updateForm(i, "homeTeam", e.target.value)}
+                          />
+                        </div>
+                        <div>
+                          <label className="text-xs font-medium text-muted-foreground block mb-1">קבוצת חוץ *</label>
+                          <Input
+                            placeholder="שם הקבוצה"
+                            value={match.awayTeam}
+                            onChange={e => updateForm(i, "awayTeam", e.target.value)}
+                          />
+                        </div>
+                        <div>
+                          <label className="text-xs font-medium text-muted-foreground block mb-1">לוגו בית (URL)</label>
+                          <Input
+                            placeholder="https://..."
+                            value={match.homeLogoUrl}
+                            onChange={e => updateForm(i, "homeLogoUrl", e.target.value)}
+                            dir="ltr"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-xs font-medium text-muted-foreground block mb-1">לוגו חוץ (URL)</label>
+                          <Input
+                            placeholder="https://..."
+                            value={match.awayLogoUrl}
+                            onChange={e => updateForm(i, "awayLogoUrl", e.target.value)}
+                            dir="ltr"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="text-xs font-medium text-muted-foreground block mb-1">מועד המשחק</label>
+                          <Input
+                            type="datetime-local"
+                            value={match.matchDate}
+                            onChange={e => updateForm(i, "matchDate", e.target.value)}
+                            dir="ltr"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-                <Button 
-                  type="submit" 
-                  disabled={createMatchMutation.isPending || !formData.homeTeam || !formData.awayTeam}
-                >
-                  {createMatchMutation.isPending ? "שומר..." : "הוסף משחק"}
-                </Button>
+
+                <div className="flex items-center gap-4 pt-2">
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting || filledCount === 0}
+                    className="gap-2"
+                  >
+                    <Send className="w-4 h-4" />
+                    {isSubmitting
+                      ? "שולח משחקים..."
+                      : `שלח מחזור (${filledCount} משחקים)`}
+                  </Button>
+                  {filledCount > 0 && filledCount < MATCHES_PER_ROUND && (
+                    <span className="text-sm text-muted-foreground">
+                      {MATCHES_PER_ROUND - filledCount} משחקים ריקים יתעלמו
+                    </span>
+                  )}
+                </div>
               </form>
             </CardContent>
           </Card>
 
+          {/* Existing matches list */}
           <Card>
             <CardHeader>
-              <CardTitle>משחקים במחזור {rounds?.find(r => r.id.toString() === selectedRoundId)?.number}</CardTitle>
+              <CardTitle>
+                משחקים קיימים במחזור {rounds?.find(r => r.id.toString() === selectedRoundId)?.number}
+                {matches?.length ? ` (${matches.length})` : ""}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               {isLoadingMatches ? (
                 <div className="text-center p-4">טוען משחקים...</div>
               ) : !matches?.length ? (
-                <div className="text-center p-4 text-muted-foreground border border-dashed rounded-lg">אין משחקים במחזור זה</div>
+                <div className="text-center p-4 text-muted-foreground border border-dashed rounded-lg">
+                  אין משחקים עדיין במחזור זה
+                </div>
               ) : (
                 <div className="space-y-3">
-                  {matches.map(match => (
+                  {matches.map((match, idx) => (
                     <div key={match.id} className="flex items-center justify-between p-3 border rounded-lg bg-card">
-                      <div className="flex items-center gap-4 flex-1">
+                      <span className="text-xs text-muted-foreground w-6 shrink-0">{idx + 1}.</span>
+                      <div className="flex items-center gap-3 flex-1">
                         <div className="flex items-center gap-2 flex-1 justify-end">
-                          <span className="font-bold">{match.homeTeam}</span>
-                          <Avatar className="w-8 h-8">
+                          <span className="font-bold text-sm">{match.homeTeam}</span>
+                          <Avatar className="w-7 h-7">
                             <AvatarImage src={match.homeLogoUrl || undefined} />
-                            <AvatarFallback>{match.homeTeam.substring(0, 2)}</AvatarFallback>
+                            <AvatarFallback className="text-xs">{match.homeTeam.substring(0, 2)}</AvatarFallback>
                           </Avatar>
                         </div>
-                        <div className="px-3 text-muted-foreground font-bold">נגד</div>
+                        <div className="px-2 text-muted-foreground font-bold text-sm">נגד</div>
                         <div className="flex items-center gap-2 flex-1 justify-start">
-                          <Avatar className="w-8 h-8">
+                          <Avatar className="w-7 h-7">
                             <AvatarImage src={match.awayLogoUrl || undefined} />
-                            <AvatarFallback>{match.awayTeam.substring(0, 2)}</AvatarFallback>
+                            <AvatarFallback className="text-xs">{match.awayTeam.substring(0, 2)}</AvatarFallback>
                           </Avatar>
-                          <span className="font-bold">{match.awayTeam}</span>
+                          <span className="font-bold text-sm">{match.awayTeam}</span>
                         </div>
                       </div>
                       {match.matchDate && (
-                        <div className="text-xs text-muted-foreground mx-2 hidden sm:block">
+                        <div className="text-xs text-muted-foreground mx-2 hidden md:block">
                           {new Date(match.matchDate).toLocaleString("he-IL")}
                         </div>
                       )}
-                      <div className="mr-2 flex items-center justify-center">
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          onClick={() => handleDelete(match.id)} 
-                          disabled={deleteMatchMutation.isPending}
-                          className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 w-8"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDelete(match.id)}
+                        disabled={deleteMatchMutation.isPending}
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 w-8 shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     </div>
                   ))}
                 </div>
