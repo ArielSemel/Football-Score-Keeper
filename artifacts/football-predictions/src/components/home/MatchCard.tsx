@@ -187,14 +187,14 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
         {match.stats.totalPredictions > 0 && (
           <div className="px-4 pb-3" dir="ltr">
             <div className="flex justify-between text-[10px] text-muted-foreground mb-1 font-medium px-1">
-              <span>{match.awayTeam} ({awayWinPct}%)</span>
+              <span className="text-green-700 font-semibold">{match.homeTeam} ({homeWinPct}%)</span>
               <span>תיקו ({drawPct}%)</span>
-              <span>{match.homeTeam} ({homeWinPct}%)</span>
+              <span className="text-blue-600 font-semibold">{match.awayTeam} ({awayWinPct}%)</span>
             </div>
             <div className="flex h-1.5 w-full rounded-full overflow-hidden bg-muted">
-              <div style={{ width: `${awayWinPct}%` }} className="bg-blue-500 transition-all duration-500" />
-              <div style={{ width: `${drawPct}%` }} className="bg-slate-300 transition-all duration-500" />
               <div style={{ width: `${homeWinPct}%` }} className="bg-green-500 transition-all duration-500" />
+              <div style={{ width: `${drawPct}%` }} className="bg-slate-300 transition-all duration-500" />
+              <div style={{ width: `${awayWinPct}%` }} className="bg-blue-500 transition-all duration-500" />
             </div>
             <div className="text-[10px] text-center text-muted-foreground/60 mt-1" dir="rtl">
               מבוסס על {match.stats.totalPredictions} ניחושים

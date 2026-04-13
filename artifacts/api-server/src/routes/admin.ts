@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
 import { db, usersTable, roundsTable, matchesTable, predictionsTable, pointsTable } from "@workspace/db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, asc } from "drizzle-orm";
 import {
   AdminLoginBody,
   AdminLoginResponse,
@@ -116,7 +116,7 @@ router.get("/admin/rounds/:roundId/matches", requireAdmin, async (req, res): Pro
     res.status(400).json({ error: "Invalid params" });
     return;
   }
-  const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, params.data.roundId));
+  const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, params.data.roundId)).orderBy(asc(matchesTable.id));
   res.json(AdminGetMatchesResponse.parse(matches.map(m => ({
     id: m.id,
     roundId: m.roundId,
