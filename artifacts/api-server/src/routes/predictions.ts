@@ -9,6 +9,10 @@ const router: IRouter = Router();
 
 router.post("/predictions", requireAuth, async (req, res): Promise<void> => {
   const user = (req as Request & { user: AuthPayload }).user;
+  if (user.isAdmin) {
+    res.status(403).json({ error: "מנהל אינו יכול לשלוח ניחושים" });
+    return;
+  }
   const parsed = SavePredictionsBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid input" });

@@ -13,7 +13,7 @@ export default function CurrentRound() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [predictions, setPredictions] = useState<Record<number, { home: number, away: number }>>({});
+  const [predictions, setPredictions] = useState<Record<number, { home: number | null, away: number | null }>>({});
   
   const { data: round, isLoading } = useGetCurrentRound({
     query: {
@@ -63,9 +63,9 @@ export default function CurrentRound() {
 
   const isLocked = round.status === "LOCKED";
   const isFinished = round.status === "FINISHED";
-  const canEdit = round.status === "OPEN" && !!user;
+  const canEdit = round.status === "OPEN" && !!user && !user.isAdmin;
 
-  const handlePredictionChange = (matchId: number, home: number, away: number) => {
+  const handlePredictionChange = (matchId: number, home: number | null, away: number | null) => {
     setPredictions(prev => ({
       ...prev,
       [matchId]: { home, away }
@@ -77,12 +77,23 @@ export default function CurrentRound() {
       toast({ title: "שגיאה", description: "עליך להתחבר כדי לשמור ניחושים", variant: "destructive" });
       return;
     }
+    if (user.isAdmin) {
+      toast({ title: "שגיאה", description: "מנהל אינו יכול לשלוח ניחושים", variant: "destructive" });
+      return;
+    }
 
-    const payload = Object.entries(predictions).map(([matchId, pred]) => ({
-      matchId: parseInt(matchId),
-      predictedHome: pred.home,
-      predictedAway: pred.away
-    }));
+    const payload = Object.entries(predictions)
+      .filter(([, pred]) => pred.home !== null && pred.away !== null)
+      .map(([matchId, pred]) => ({
+        matchId: parseInt(matchId),
+        predictedHome: pred.home as number,
+        predictedAway: pred.away as number
+      }));
+
+    if (payload.length === 0) {
+      toast({ title: "שגיאה", description: "יש למלא לפחות ניחוש אחד", variant: "destructive" });
+      return;
+    }
 
     saveMutation.mutate({ data: { predictions: payload } }, {
       onSuccess: () => {

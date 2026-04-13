@@ -12,7 +12,7 @@ interface MatchCardProps {
   isFinished: boolean;
   predictedHome?: number | null;
   predictedAway?: number | null;
-  onPredictionChange?: (home: number, away: number) => void;
+  onPredictionChange?: (home: number | null, away: number | null) => void;
 }
 
 export default function MatchCard({ match, isLocked, isFinished, predictedHome, predictedAway, onPredictionChange }: MatchCardProps) {
@@ -23,13 +23,13 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
   const handleHomeChange = (val: string) => {
     if (!onPredictionChange || isLocked || isFinished) return;
     const num = parseInt(val);
-    onPredictionChange(isNaN(num) ? 0 : num, predictedAway || 0);
+    onPredictionChange(isNaN(num) ? null : num, predictedAway ?? null);
   };
 
   const handleAwayChange = (val: string) => {
     if (!onPredictionChange || isLocked || isFinished) return;
     const num = parseInt(val);
-    onPredictionChange(predictedHome || 0, isNaN(num) ? 0 : num);
+    onPredictionChange(predictedHome ?? null, isNaN(num) ? null : num);
   };
 
   const renderResultBadge = () => {
