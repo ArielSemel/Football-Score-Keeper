@@ -2,31 +2,31 @@ import { useGetPreviousRound, getGetPreviousRoundQueryKey } from "@workspace/api
 import { useAuth } from "@/lib/auth";
 import MatchCard from "./MatchCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { History } from "lucide-react";
+import { History, Target } from "lucide-react";
 
 export default function PreviousRound() {
   const { user } = useAuth();
 
-  const { data: round, isLoading, isError } = useGetPreviousRound({
+  const { data: round, isLoading } = useGetPreviousRound({
     query: {
       queryKey: getGetPreviousRoundQueryKey(),
       staleTime: 0,
       refetchInterval: 10_000,
       refetchOnWindowFocus: true,
-      retry: 1,
+      retry: false,
     }
   });
 
   if (isLoading) {
     return (
-      <div className="space-y-4 mb-8 opacity-60">
+      <div className="space-y-3 mb-8 opacity-60">
         <Skeleton className="h-8 w-40" />
         <Skeleton className="h-32 w-full rounded-xl" />
       </div>
     );
   }
 
-  if (isError || !round || round.matches.length === 0) {
+  if (!round || round.matches.length === 0) {
     return null;
   }
 
@@ -36,13 +36,16 @@ export default function PreviousRound() {
     <div className="mb-10 opacity-90 transition-opacity hover:opacity-100">
       <div className="flex items-center gap-2 mb-4">
         <History className="w-5 h-5 text-muted-foreground" />
-        <h2 className="text-xl font-bold text-muted-foreground">מחזור קודם ({round.number})</h2>
+        <h2 className="text-xl font-bold text-muted-foreground flex items-center gap-2">
+          מחזור {round.number}
+          <Target className="w-4 h-4 text-green-600" />
+        </h2>
       </div>
 
       {!isAdmin && (
-        <div className="bg-muted/30 border border-border p-3 rounded-lg mb-4 text-center font-medium flex items-center justify-between">
-          <span className="text-sm font-medium text-muted-foreground">נקודות שצברת:</span>
-          <span className="text-xl font-black font-mono">{round.totalPointsForUser ?? 0}</span>
+        <div className="bg-green-50 border border-green-200 text-green-800 p-4 rounded-lg mb-4 text-center font-medium flex flex-col items-center justify-center gap-1 shadow-sm">
+          <span className="text-sm font-semibold opacity-80">סך הנקודות שצברת במחזור</span>
+          <span className="text-3xl font-black">{round.totalPointsForUser ?? 0}</span>
         </div>
       )}
 

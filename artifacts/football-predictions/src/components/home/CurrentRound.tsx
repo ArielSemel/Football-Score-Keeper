@@ -1,5 +1,4 @@
 import { useGetCurrentRound, getGetCurrentRoundQueryKey, useSavePredictions } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth";
@@ -7,28 +6,28 @@ import MatchCard from "./MatchCard";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { Lock, CalendarClock, Target } from "lucide-react";
+import { Lock, Target } from "lucide-react";
 
 export default function CurrentRound() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [predictions, setPredictions] = useState<Record<number, { home: number | null, away: number | null }>>({});
-  
+
   const { data: round, isLoading } = useGetCurrentRound({
     query: {
       queryKey: getGetCurrentRoundQueryKey(),
       staleTime: 0,
       refetchInterval: 10_000,
       refetchOnWindowFocus: true,
+      retry: false,
     }
   });
 
   const saveMutation = useSavePredictions();
 
-  // Initialize predictions state from user's existing predictions
   useEffect(() => {
-    if (round?.matches) {
+    if (round?.matches && round.status === "OPEN") {
       const initial: Record<number, { home: number, away: number }> = {};
       round.matches.forEach(match => {
         if (match.userPrediction) {
@@ -40,7 +39,7 @@ export default function CurrentRound() {
       });
       setPredictions(initial);
     }
-  }, [round]);
+  }, [round?.id]);
 
   if (isLoading) {
     return (
@@ -53,15 +52,7 @@ export default function CurrentRound() {
   }
 
   if (!round) {
-    return (
-      <Card className="mb-8 border-dashed border-2 bg-muted/10">
-        <CardContent className="flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
-          <CalendarClock className="w-12 h-12 mb-3 text-muted-foreground/50" />
-          <p className="font-medium text-lg">אין מחזור פעיל כרגע</p>
-          <p className="text-sm">המתן שהמנהל יפתח מחזור חדש</p>
-        </CardContent>
-      </Card>
-    );
+    return null;
   }
 
   const isLocked = round.status === "LOCKED";
@@ -74,7 +65,6 @@ export default function CurrentRound() {
       && predictions[m.id]?.away !== null && predictions[m.id]?.away !== undefined
   ).length;
   const allFilled = completedPredictions === totalMatches;
-  const remaining = totalMatches - completedPredictions;
 
   const handlePredictionChange = (matchId: number, home: number | null, away: number | null) => {
     setPredictions(prev => ({
@@ -97,7 +87,7 @@ export default function CurrentRound() {
         toast({ title: "נשמר בהצלחה", description: "הניחושים שלך עודכנו במערכת" });
         queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() });
       },
-      onError: (err) => {
+      onError: (err: any) => {
         toast({ title: "שגיאה בשמירה", description: err.response?.data?.error || "נסה שוב מאוחר יותר", variant: "destructive" });
       }
     });
@@ -111,7 +101,7 @@ export default function CurrentRound() {
           {isLocked && <Lock className="w-5 h-5 text-muted-foreground" />}
           {isFinished && <Target className="w-5 h-5 text-green-600" />}
         </h2>
-        
+
         <div className="text-sm font-medium bg-primary/10 text-primary px-3 py-1 rounded-full">
           {round.usersSubmittedCount} שחקנים שלחו ניחושים
         </div>
@@ -126,20 +116,28 @@ export default function CurrentRound() {
 
       {isFinished && !user?.isAdmin && (
         <div className="bg-green-50 border border-green-200 text-green-800 p-4 rounded-lg mb-4 text-center font-medium flex flex-col items-center justify-center gap-1 shadow-sm">
-          <span className="text-sm uppercase tracking-wider font-bold opacity-80">סך נקודות למחזור</span>
+          <span className="text-sm font-semibold opacity-80">סך הנקודות שצברת במחזור</span>
           <span className="text-3xl font-black">{round.totalPointsForUser ?? 0}</span>
         </div>
       )}
 
       <div className="space-y-4">
         {round.matches.map(match => (
-          <MatchCard 
+          <MatchCard
             key={match.id}
             match={match}
             isLocked={isLocked}
             isFinished={isFinished}
-            predictedHome={predictions[match.id]?.home}
-            predictedAway={predictions[match.id]?.away}
+            predictedHome={
+              isLocked || isFinished
+                ? match.userPrediction?.predictedHome
+                : predictions[match.id]?.home
+            }
+            predictedAway={
+              isLocked || isFinished
+                ? match.userPrediction?.predictedAway
+                : predictions[match.id]?.away
+            }
             onPredictionChange={(h, a) => handlePredictionChange(match.id, h, a)}
           />
         ))}
@@ -147,11 +145,6 @@ export default function CurrentRound() {
 
       {round.status === "OPEN" && (
         <div className="mt-6">
-          {!user && (
-            <div className="p-4 bg-muted/50 rounded-lg text-center text-sm font-medium border border-dashed">
-              התחבר כדי לשלוח את הניחושים שלך
-            </div>
-          )}
           {user?.isAdmin && (
             <div className="p-3 bg-muted/30 rounded-lg text-center text-sm text-muted-foreground border border-dashed">
               כמנהל, אינך יכול להגיש ניחושים
