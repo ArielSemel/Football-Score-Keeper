@@ -17,7 +17,9 @@ export default function CurrentRound() {
   
   const { data: round, isLoading } = useGetCurrentRound({
     query: {
-      queryKey: getGetCurrentRoundQueryKey()
+      queryKey: getGetCurrentRoundQueryKey(),
+      staleTime: 0,
+      refetchInterval: 30_000,
     }
   });
 

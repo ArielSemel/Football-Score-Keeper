@@ -11,15 +11,17 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { CheckCircle2, Save } from "lucide-react";
 
 export default function ResultsTab() {
   const [selectedRoundId, setSelectedRoundId] = useState<string>("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
-  const [scores, setScores] = useState<Record<number, { home: string, away: string }>>({});
+  const [scores, setScores] = useState<Record<number, { home: string; away: string }>>({});
+  const [isSavingAll, setIsSavingAll] = useState(false);
 
   const { data: rounds } = useAdminGetRounds({
     query: { queryKey: getAdminGetRoundsQueryKey() }
@@ -30,7 +32,7 @@ export default function ResultsTab() {
   const { data: matches, isLoading: isLoadingMatches } = useAdminGetMatches(
     roundIdNum,
     {
-      query: { 
+      query: {
         queryKey: getAdminGetMatchesQueryKey(roundIdNum),
         enabled: !!selectedRoundId && !isNaN(roundIdNum)
       }
@@ -41,7 +43,7 @@ export default function ResultsTab() {
 
   useEffect(() => {
     if (!matches) return;
-    const initial: Record<number, { home: string, away: string }> = {};
+    const initial: Record<number, { home: string; away: string }> = {};
     matches.forEach(m => {
       initial[m.id] = {
         home: m.homeScore != null ? m.homeScore.toString() : "",
@@ -51,48 +53,66 @@ export default function ResultsTab() {
     setScores(initial);
   }, [matches]);
 
-  const handleSaveResult = (matchId: number) => {
-    const homeVal = scores[matchId]?.home;
-    const awayVal = scores[matchId]?.away;
-    
-    if (homeVal === "" || homeVal === undefined || awayVal === "" || awayVal === undefined) {
-      toast({ title: "שגיאה", description: "יש למלא את שתי התוצאות", variant: "destructive" });
-      return;
-    }
-    
-    const homeScore = parseInt(homeVal);
-    const awayScore = parseInt(awayVal);
-    
-    if (isNaN(homeScore) || isNaN(awayScore) || homeScore < 0 || awayScore < 0) {
-      toast({ title: "שגיאה", description: "תוצאה לא תקינה", variant: "destructive" });
+  const handleSaveAll = async () => {
+    if (!matches?.length) return;
+
+    const toSave = matches.filter(m => {
+      const s = scores[m.id];
+      return s && s.home !== "" && s.away !== "" && !isNaN(parseInt(s.home)) && !isNaN(parseInt(s.away));
+    });
+
+    if (toSave.length === 0) {
+      toast({ title: "שגיאה", description: "יש למלא לפחות תוצאה אחת", variant: "destructive" });
       return;
     }
 
-    setResultMutation.mutate({ 
-      matchId,
-      data: { homeScore, awayScore } 
-    }, {
-      onSuccess: () => {
-        toast({ title: "תוצאה נשמרה", description: "התוצאה נשמרה והניקוד חושב מחדש בהצלחה" });
-        queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(roundIdNum) });
-        queryClient.invalidateQueries({ queryKey: getAdminGetRoundsQueryKey() });
-      },
-      onError: () => {
-        toast({ title: "שגיאה", description: "לא ניתן לשמור תוצאה", variant: "destructive" });
-      }
-    });
+    setIsSavingAll(true);
+    let ok = 0;
+    let fail = 0;
+
+    for (const match of toSave) {
+      const homeScore = parseInt(scores[match.id].home);
+      const awayScore = parseInt(scores[match.id].away);
+
+      await new Promise<void>(resolve => {
+        setResultMutation.mutate(
+          { matchId: match.id, data: { homeScore, awayScore } },
+          { onSuccess: () => { ok++; resolve(); }, onError: () => { fail++; resolve(); } }
+        );
+      });
+    }
+
+    setIsSavingAll(false);
+    queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(roundIdNum) });
+    queryClient.invalidateQueries({ queryKey: getAdminGetRoundsQueryKey() });
+
+    if (ok > 0) {
+      toast({
+        title: "תוצאות נשמרו",
+        description: `${ok} תוצאות נשמרו בהצלחה${fail > 0 ? `, ${fail} נכשלו` : ""}. הניקוד חושב מחדש.`
+      });
+    } else {
+      toast({ title: "שגיאה", description: "לא ניתן לשמור תוצאות", variant: "destructive" });
+    }
   };
+
+  const filledCount = matches?.filter(m => {
+    const s = scores[m.id];
+    return s && s.home !== "" && s.away !== "";
+  }).length ?? 0;
+
+  const selectedRound = rounds?.find(r => r.id.toString() === selectedRoundId);
 
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>הזנת תוצאות אמת</CardTitle>
-          <CardDescription>הזנת תוצאה תחשב אוטומטית את הנקודות למשתמשים</CardDescription>
+          <CardDescription>הזן את תוצאות כל המשחקים ולחץ "שמור תוצאות" — הניקוד יחושב אוטומטית</CardDescription>
         </CardHeader>
         <CardContent>
-          <Select 
-            value={selectedRoundId} 
+          <Select
+            value={selectedRoundId}
             onValueChange={(val) => {
               setSelectedRoundId(val);
               setScores({});
@@ -104,7 +124,7 @@ export default function ResultsTab() {
             <SelectContent dir="rtl">
               {rounds?.map(r => (
                 <SelectItem key={r.id} value={r.id.toString()}>
-                  מחזור {r.number} {r.status === "FINISHED" ? "(הסתיים)" : ""}
+                  מחזור {r.number} {r.status === "FINISHED" ? "(הסתיים)" : r.status === "LOCKED" ? "(נעול)" : ""}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -115,7 +135,10 @@ export default function ResultsTab() {
       {selectedRoundId && (
         <Card>
           <CardHeader>
-            <CardTitle>משחקים במחזור {rounds?.find(r => r.id.toString() === selectedRoundId)?.number}</CardTitle>
+            <CardTitle>תוצאות מחזור {selectedRound?.number}</CardTitle>
+            <CardDescription>
+              הזן את תוצאת כל משחק. שדות עם ✓ כבר נשמרו.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             {isLoadingMatches ? (
@@ -123,58 +146,87 @@ export default function ResultsTab() {
             ) : !matches?.length ? (
               <div className="text-center p-4 text-muted-foreground border border-dashed rounded-lg">אין משחקים במחזור זה</div>
             ) : (
-              <div className="space-y-4">
-                {matches.map(match => (
-                  <div key={match.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border rounded-lg bg-card gap-4">
-                    <div className="flex items-center justify-center gap-4 flex-1">
-                      <div className="flex flex-col items-center gap-1 w-24">
-                        <Avatar className="w-10 h-10 border shadow-sm">
-                          <AvatarImage src={match.homeLogoUrl || undefined} />
-                          <AvatarFallback>{match.homeTeam.substring(0, 2)}</AvatarFallback>
-                        </Avatar>
-                        <span className="font-bold text-sm text-center">{match.homeTeam}</span>
-                      </div>
-                      
-                      <div className="flex items-center gap-2" dir="ltr">
-                        <Input 
-                          type="number"
-                          min={0}
-                          className="w-14 text-center font-bold text-lg"
-                          placeholder="-"
-                          value={scores[match.id]?.home ?? ""}
-                          onChange={(e) => setScores(s => ({ ...s, [match.id]: { ...s[match.id], home: e.target.value } }))}
-                        />
-                        <span className="font-bold text-muted-foreground">-</span>
-                        <Input 
-                          type="number"
-                          min={0}
-                          className="w-14 text-center font-bold text-lg"
-                          placeholder="-"
-                          value={scores[match.id]?.away ?? ""}
-                          onChange={(e) => setScores(s => ({ ...s, [match.id]: { ...s[match.id], away: e.target.value } }))}
-                        />
-                      </div>
-                      
-                      <div className="flex flex-col items-center gap-1 w-24">
-                        <Avatar className="w-10 h-10 border shadow-sm">
-                          <AvatarImage src={match.awayLogoUrl || undefined} />
-                          <AvatarFallback>{match.awayTeam.substring(0, 2)}</AvatarFallback>
-                        </Avatar>
-                        <span className="font-bold text-sm text-center">{match.awayTeam}</span>
+              <div className="space-y-3">
+                {matches.map((match, idx) => {
+                  const savedHome = match.homeScore != null ? match.homeScore.toString() : null;
+                  const savedAway = match.awayScore != null ? match.awayScore.toString() : null;
+                  const hasSaved = savedHome !== null && savedAway !== null;
+                  const currentHome = scores[match.id]?.home ?? "";
+                  const currentAway = scores[match.id]?.away ?? "";
+                  const isEdited = hasSaved && (currentHome !== savedHome || currentAway !== savedAway);
+
+                  return (
+                    <div key={match.id} className="border rounded-lg p-3 bg-card">
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs text-muted-foreground w-5 shrink-0">{idx + 1}.</span>
+
+                        {/* Home */}
+                        <div className="flex items-center gap-2 flex-1 justify-end">
+                          <span className="font-bold text-sm">{match.homeTeam}</span>
+                          <Avatar className="w-7 h-7">
+                            <AvatarImage src={match.homeLogoUrl || undefined} />
+                            <AvatarFallback className="text-xs">{match.homeTeam.substring(0, 2)}</AvatarFallback>
+                          </Avatar>
+                        </div>
+
+                        {/* Score inputs */}
+                        <div className="flex items-center gap-2 shrink-0" dir="ltr">
+                          <Input
+                            type="number"
+                            min={0}
+                            className="w-14 text-center font-bold text-lg"
+                            placeholder="-"
+                            value={currentHome}
+                            onChange={e => setScores(s => ({ ...s, [match.id]: { ...s[match.id], home: e.target.value } }))}
+                          />
+                          <span className="font-bold text-muted-foreground">-</span>
+                          <Input
+                            type="number"
+                            min={0}
+                            className="w-14 text-center font-bold text-lg"
+                            placeholder="-"
+                            value={currentAway}
+                            onChange={e => setScores(s => ({ ...s, [match.id]: { ...s[match.id], away: e.target.value } }))}
+                          />
+                        </div>
+
+                        {/* Away */}
+                        <div className="flex items-center gap-2 flex-1 justify-start">
+                          <Avatar className="w-7 h-7">
+                            <AvatarImage src={match.awayLogoUrl || undefined} />
+                            <AvatarFallback className="text-xs">{match.awayTeam.substring(0, 2)}</AvatarFallback>
+                          </Avatar>
+                          <span className="font-bold text-sm">{match.awayTeam}</span>
+                        </div>
+
+                        {/* Saved indicator */}
+                        <div className="w-6 shrink-0 flex justify-center">
+                          {hasSaved && !isEdited && (
+                            <CheckCircle2 className="w-5 h-5 text-green-500" />
+                          )}
+                          {isEdited && (
+                            <Badge variant="outline" className="text-[10px] px-1 py-0 text-amber-600 border-amber-400">שונה</Badge>
+                          )}
+                        </div>
                       </div>
                     </div>
-                    
-                    <div className="flex sm:flex-col justify-center gap-2 border-t sm:border-t-0 sm:border-r pt-3 sm:pt-0 sm:pr-4 border-border shrink-0">
-                      <Button 
-                        onClick={() => handleSaveResult(match.id)}
-                        disabled={setResultMutation.isPending}
-                        size="sm"
-                      >
-                        {setResultMutation.isPending ? "שומר..." : "שמור תוצאה"}
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
+
+                {/* Single save button */}
+                <div className="flex items-center justify-between pt-4 border-t">
+                  <span className="text-sm text-muted-foreground">
+                    {filledCount} מתוך {matches.length} תוצאות מולאו
+                  </span>
+                  <Button
+                    onClick={handleSaveAll}
+                    disabled={isSavingAll || filledCount === 0}
+                    className="gap-2"
+                  >
+                    <Save className="w-4 h-4" />
+                    {isSavingAll ? "שומר..." : `שמור תוצאות (${filledCount})`}
+                  </Button>
+                </div>
               </div>
             )}
           </CardContent>

@@ -95,11 +95,15 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
             <div className="flex flex-col items-center justify-center shrink-0">
               {isFinished ? (
                 <div className="flex flex-col items-center gap-2">
-                  <div className="flex items-center gap-2 text-3xl font-black tracking-tight font-mono">
-                    <span className="text-foreground">{match.homeScore}</span>
-                    <span className="text-muted-foreground/50 text-xl">-</span>
-                    <span className="text-foreground">{match.awayScore}</span>
-                  </div>
+                  {match.homeScore != null && match.awayScore != null ? (
+                    <div className="flex items-center gap-2 text-3xl font-black tracking-tight font-mono">
+                      <span className="text-foreground">{match.homeScore}</span>
+                      <span className="text-muted-foreground/50 text-xl">-</span>
+                      <span className="text-foreground">{match.awayScore}</span>
+                    </div>
+                  ) : (
+                    <div className="text-sm text-muted-foreground bg-muted px-3 py-2 rounded-lg">ממתין לתוצאה</div>
+                  )}
                   {renderResultBadge()}
                   {match.userPrediction && (
                     <div className="text-xs text-muted-foreground mt-1 bg-muted px-2 py-1 rounded-md">
@@ -112,6 +116,21 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
                     </div>
                   )}
                 </div>
+              ) : isLocked ? (
+                <div className="flex flex-col items-center gap-1">
+                  {predictedHome !== null && predictedHome !== undefined && predictedAway !== null && predictedAway !== undefined ? (
+                    <>
+                      <div className="flex items-center gap-2 text-2xl font-black font-mono bg-primary/10 border-2 border-primary/30 rounded-xl px-4 py-2">
+                        <span>{predictedHome}</span>
+                        <span className="text-muted-foreground text-lg">-</span>
+                        <span>{predictedAway}</span>
+                      </div>
+                      <span className="text-[11px] text-muted-foreground">הניחוש שלך</span>
+                    </>
+                  ) : (
+                    <div className="text-sm text-muted-foreground bg-muted px-3 py-2 rounded-lg">לא הוזן ניחוש</div>
+                  )}
+                </div>
               ) : (
                 <div className="flex items-center gap-2" dir="ltr">
                   <Input 
@@ -121,7 +140,6 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
                     className="w-12 h-14 text-center text-xl font-bold p-0 rounded-xl bg-muted/20 border-2 focus-visible:ring-accent font-mono"
                     value={predictedHome !== undefined && predictedHome !== null ? predictedHome : ""}
                     onChange={(e) => handleHomeChange(e.target.value)}
-                    disabled={isLocked || isFinished}
                     placeholder="-"
                   />
                   <span className="text-muted-foreground font-bold">-</span>
@@ -132,7 +150,6 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
                     className="w-12 h-14 text-center text-xl font-bold p-0 rounded-xl bg-muted/20 border-2 focus-visible:ring-accent font-mono"
                     value={predictedAway !== undefined && predictedAway !== null ? predictedAway : ""}
                     onChange={(e) => handleAwayChange(e.target.value)}
-                    disabled={isLocked || isFinished}
                     placeholder="-"
                   />
                 </div>
