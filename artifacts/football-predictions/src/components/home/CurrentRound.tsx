@@ -19,7 +19,8 @@ export default function CurrentRound() {
     query: {
       queryKey: getGetCurrentRoundQueryKey(),
       staleTime: 0,
-      refetchInterval: 30_000,
+      refetchInterval: 10_000,
+      refetchOnWindowFocus: true,
     }
   });
 
@@ -123,10 +124,10 @@ export default function CurrentRound() {
         </div>
       )}
 
-      {isFinished && (
+      {isFinished && !user?.isAdmin && (
         <div className="bg-green-50 border border-green-200 text-green-800 p-4 rounded-lg mb-4 text-center font-medium flex flex-col items-center justify-center gap-1 shadow-sm">
           <span className="text-sm uppercase tracking-wider font-bold opacity-80">סך נקודות למחזור</span>
-          <span className="text-3xl font-black">{round.totalPointsForUser || 0}</span>
+          <span className="text-3xl font-black">{round.totalPointsForUser ?? 0}</span>
         </div>
       )}
 
@@ -144,27 +145,35 @@ export default function CurrentRound() {
         ))}
       </div>
 
-      {canEdit && (
-        <div className="mt-6 flex flex-col items-end gap-2">
-          {!allFilled && (
-            <p className="text-sm text-muted-foreground">
-              נותרו {remaining} ניחושים להשלמה
-            </p>
+      {round.status === "OPEN" && (
+        <div className="mt-6">
+          {!user && (
+            <div className="p-4 bg-muted/50 rounded-lg text-center text-sm font-medium border border-dashed">
+              התחבר כדי לשלוח את הניחושים שלך
+            </div>
           )}
-          <Button 
-            size="lg" 
-            className="w-full sm:w-auto font-bold px-8 shadow-md"
-            onClick={handleSave}
-            disabled={saveMutation.isPending || !allFilled}
-          >
-            {saveMutation.isPending ? "שולח..." : "שלח ניחושים"}
-          </Button>
-        </div>
-      )}
-      
-      {!user && round.status === "OPEN" && (
-        <div className="mt-6 p-4 bg-muted/50 rounded-lg text-center text-sm font-medium border border-dashed">
-          התחבר כדי לשלוח את הניחושים שלך
+          {user?.isAdmin && (
+            <div className="p-3 bg-muted/30 rounded-lg text-center text-sm text-muted-foreground border border-dashed">
+              כמנהל, אינך יכול להגיש ניחושים
+            </div>
+          )}
+          {canEdit && (
+            <div className="flex flex-col items-end gap-2">
+              {!allFilled && (
+                <p className="text-sm text-muted-foreground">
+                  מלא את כל {totalMatches} הניחושים כדי לשלוח ({completedPredictions}/{totalMatches})
+                </p>
+              )}
+              <Button
+                size="lg"
+                className="w-full sm:w-auto font-bold px-8 shadow-md"
+                onClick={handleSave}
+                disabled={saveMutation.isPending || !allFilled}
+              >
+                {saveMutation.isPending ? "שולח..." : "שלח ניחושים"}
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </div>

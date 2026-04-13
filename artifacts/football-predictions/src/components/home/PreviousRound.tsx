@@ -1,13 +1,19 @@
 import { useGetPreviousRound, getGetPreviousRoundQueryKey } from "@workspace/api-client-react";
+import { useAuth } from "@/lib/auth";
 import MatchCard from "./MatchCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { History } from "lucide-react";
 
 export default function PreviousRound() {
+  const { user } = useAuth();
+
   const { data: round, isLoading, isError } = useGetPreviousRound({
     query: {
       queryKey: getGetPreviousRoundQueryKey(),
-      retry: false
+      staleTime: 0,
+      refetchInterval: 10_000,
+      refetchOnWindowFocus: true,
+      retry: 1,
     }
   });
 
@@ -21,8 +27,10 @@ export default function PreviousRound() {
   }
 
   if (isError || !round || round.matches.length === 0) {
-    return null; // Don't show anything if no previous round
+    return null;
   }
+
+  const isAdmin = !!user?.isAdmin;
 
   return (
     <div className="mb-10 opacity-90 transition-opacity hover:opacity-100">
@@ -31,17 +39,19 @@ export default function PreviousRound() {
         <h2 className="text-xl font-bold text-muted-foreground">מחזור קודם ({round.number})</h2>
       </div>
 
-      <div className="bg-muted/30 border border-border p-3 rounded-lg mb-4 text-center font-medium flex items-center justify-between">
-        <span className="text-sm font-medium text-muted-foreground">נקודות שצברת:</span>
-        <span className="text-xl font-black font-mono">{round.totalPointsForUser || 0}</span>
-      </div>
+      {!isAdmin && (
+        <div className="bg-muted/30 border border-border p-3 rounded-lg mb-4 text-center font-medium flex items-center justify-between">
+          <span className="text-sm font-medium text-muted-foreground">נקודות שצברת:</span>
+          <span className="text-xl font-black font-mono">{round.totalPointsForUser ?? 0}</span>
+        </div>
+      )}
 
       <div className="space-y-3">
         {round.matches.map(match => (
-          <MatchCard 
+          <MatchCard
             key={match.id}
             match={match}
-            isLocked={true}
+            isLocked={false}
             isFinished={true}
             predictedHome={match.userPrediction?.predictedHome}
             predictedAway={match.userPrediction?.predictedAway}
