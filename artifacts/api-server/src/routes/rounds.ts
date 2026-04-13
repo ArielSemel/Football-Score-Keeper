@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, roundsTable, matchesTable, predictionsTable, pointsTable } from "@workspace/db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, asc } from "drizzle-orm";
 import {
   GetCurrentRoundResponse,
   GetPreviousRoundResponse,
@@ -14,7 +14,7 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
   const [round] = await db.select().from(roundsTable).where(eq(roundsTable.id, roundId));
   if (!round) return null;
 
-  const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, roundId));
+  const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, roundId)).orderBy(asc(matchesTable.id));
 
   const allUsers = await db.select().from(predictionsTable);
   const usersWithPredictions = new Set<number>();

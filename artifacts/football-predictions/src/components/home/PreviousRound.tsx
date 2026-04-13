@@ -94,8 +94,8 @@ export default function PreviousRound() {
         <span className="text-base font-semibold text-muted-foreground">מחזורים קודמים</span>
         <span className="text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground font-medium">{rounds.length}</span>
       </div>
-      {rounds.map((round, index) => (
-        <PreviousRoundSection key={round.id} round={round} isAdmin={isAdmin} defaultExpanded={index === 0} />
+      {rounds.map((round) => (
+        <PreviousRoundSection key={round.id} round={round} isAdmin={isAdmin} defaultExpanded={false} />
       ))}
     </div>
   );
