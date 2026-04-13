@@ -63,7 +63,15 @@ export default function CurrentRound() {
 
   const isLocked = round.status === "LOCKED";
   const isFinished = round.status === "FINISHED";
-  const canEdit = round.status === "OPEN" && !!user;
+  const canEdit = round.status === "OPEN" && !!user && !user.isAdmin;
+
+  const totalMatches = round.matches.length;
+  const completedPredictions = round.matches.filter(
+    m => predictions[m.id]?.home !== null && predictions[m.id]?.home !== undefined
+      && predictions[m.id]?.away !== null && predictions[m.id]?.away !== undefined
+  ).length;
+  const allFilled = completedPredictions === totalMatches;
+  const remaining = totalMatches - completedPredictions;
 
   const handlePredictionChange = (matchId: number, home: number | null, away: number | null) => {
     setPredictions(prev => ({
@@ -73,15 +81,6 @@ export default function CurrentRound() {
   };
 
   const handleSave = () => {
-    if (!user) {
-      toast({ title: "שגיאה", description: "עליך להתחבר כדי לשמור ניחושים", variant: "destructive" });
-      return;
-    }
-    if (user.isAdmin) {
-      toast({ title: "שגיאה", description: "מנהל אינו יכול לשלוח ניחושים", variant: "destructive" });
-      return;
-    }
-
     const payload = Object.entries(predictions)
       .filter(([, pred]) => pred.home !== null && pred.away !== null)
       .map(([matchId, pred]) => ({
@@ -89,11 +88,6 @@ export default function CurrentRound() {
         predictedHome: pred.home as number,
         predictedAway: pred.away as number
       }));
-
-    if (payload.length === 0) {
-      toast({ title: "שגיאה", description: "יש למלא לפחות ניחוש אחד", variant: "destructive" });
-      return;
-    }
 
     saveMutation.mutate({ data: { predictions: payload } }, {
       onSuccess: () => {
@@ -149,12 +143,17 @@ export default function CurrentRound() {
       </div>
 
       {canEdit && (
-        <div className="mt-6 flex justify-end">
+        <div className="mt-6 flex flex-col items-end gap-2">
+          {!allFilled && (
+            <p className="text-sm text-muted-foreground">
+              נותרו {remaining} ניחושים להשלמה
+            </p>
+          )}
           <Button 
             size="lg" 
             className="w-full sm:w-auto font-bold px-8 shadow-md"
             onClick={handleSave}
-            disabled={saveMutation.isPending}
+            disabled={saveMutation.isPending || !allFilled}
           >
             {saveMutation.isPending ? "שולח..." : "שלח ניחושים"}
           </Button>
