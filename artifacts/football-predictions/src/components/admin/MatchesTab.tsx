@@ -33,36 +33,43 @@ export default function MatchesTab() {
     query: { queryKey: getAdminGetRoundsQueryKey() }
   });
 
+  const roundIdNum = selectedRoundId ? parseInt(selectedRoundId) : 0;
+
   const { data: matches, isLoading: isLoadingMatches } = useAdminGetMatches(
-    parseInt(selectedRoundId),
+    roundIdNum,
     {
       query: { 
-        queryKey: getAdminGetMatchesQueryKey(parseInt(selectedRoundId)),
-        enabled: !!selectedRoundId
+        queryKey: getAdminGetMatchesQueryKey(roundIdNum),
+        enabled: !!selectedRoundId && !isNaN(roundIdNum)
       }
     }
   );
 
-  const createMatchMutation = useAdminCreateMatch(parseInt(selectedRoundId));
-  const deleteMatchMutation = useAdminDeleteMatch(parseInt(selectedRoundId));
+  const createMatchMutation = useAdminCreateMatch();
+  const deleteMatchMutation = useAdminDeleteMatch();
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedRoundId) return;
+    if (!selectedRoundId || !roundIdNum) return;
     
     createMatchMutation.mutate({ 
+      roundId: roundIdNum,
       data: {
         homeTeam: formData.homeTeam,
         awayTeam: formData.awayTeam,
         homeLogoUrl: formData.homeLogoUrl || null,
         awayLogoUrl: formData.awayLogoUrl || null,
-        matchDate: formData.matchDate ? new Date(formData.matchDate).toISOString() : null
+        matchDate: formData.matchDate || null
       } 
     }, {
       onSuccess: () => {
         toast({ title: "משחק נוצר", description: "המשחק נוסף בהצלחה למחזור" });
         setFormData({ homeTeam: "", awayTeam: "", homeLogoUrl: "", awayLogoUrl: "", matchDate: "" });
-        queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(parseInt(selectedRoundId)) });
+        queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(roundIdNum) });
+      },
+      onError: (err: any) => {
+        const msg = err?.data?.error || "לא ניתן להוסיף משחק";
+        toast({ title: "שגיאה", description: msg, variant: "destructive" });
       }
     });
   };
@@ -70,10 +77,13 @@ export default function MatchesTab() {
   const handleDelete = (matchId: number) => {
     if (!window.confirm("למחוק משחק זה?")) return;
     
-    deleteMatchMutation.mutate({ id: matchId }, {
+    deleteMatchMutation.mutate({ matchId }, {
       onSuccess: () => {
         toast({ title: "משחק נמחק", description: "המשחק נמחק בהצלחה" });
-        queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(parseInt(selectedRoundId)) });
+        queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(roundIdNum) });
+      },
+      onError: () => {
+        toast({ title: "שגיאה", description: "לא ניתן למחוק משחק", variant: "destructive" });
       }
     });
   };
@@ -154,7 +164,10 @@ export default function MatchesTab() {
                     />
                   </div>
                 </div>
-                <Button type="submit" disabled={createMatchMutation.isPending || !formData.homeTeam || !formData.awayTeam}>
+                <Button 
+                  type="submit" 
+                  disabled={createMatchMutation.isPending || !formData.homeTeam || !formData.awayTeam}
+                >
                   {createMatchMutation.isPending ? "שומר..." : "הוסף משחק"}
                 </Button>
               </form>
@@ -182,7 +195,7 @@ export default function MatchesTab() {
                             <AvatarFallback>{match.homeTeam.substring(0, 2)}</AvatarFallback>
                           </Avatar>
                         </div>
-                        <div className="px-3 text-muted-foreground font-bold">VS</div>
+                        <div className="px-3 text-muted-foreground font-bold">נגד</div>
                         <div className="flex items-center gap-2 flex-1 justify-start">
                           <Avatar className="w-8 h-8">
                             <AvatarImage src={match.awayLogoUrl || undefined} />
@@ -191,9 +204,19 @@ export default function MatchesTab() {
                           <span className="font-bold">{match.awayTeam}</span>
                         </div>
                       </div>
-                      
-                      <div className="mr-4 pl-2 border-r border-border flex items-center justify-center">
-                        <Button variant="ghost" size="icon" onClick={() => handleDelete(match.id)} className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 w-8">
+                      {match.matchDate && (
+                        <div className="text-xs text-muted-foreground mx-2 hidden sm:block">
+                          {new Date(match.matchDate).toLocaleString("he-IL")}
+                        </div>
+                      )}
+                      <div className="mr-2 flex items-center justify-center">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          onClick={() => handleDelete(match.id)} 
+                          disabled={deleteMatchMutation.isPending}
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 w-8"
+                        >
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       </div>

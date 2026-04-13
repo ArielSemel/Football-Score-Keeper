@@ -39,35 +39,47 @@ export default function RoundsTab() {
         toast({ title: "מחזור נוצר", description: `מחזור ${num} נוצר בהצלחה` });
         setNewRoundNum("");
         queryClient.invalidateQueries({ queryKey: getAdminGetRoundsQueryKey() });
+      },
+      onError: () => {
+        toast({ title: "שגיאה", description: "לא ניתן ליצור מחזור", variant: "destructive" });
       }
     });
   };
 
-  const handleSetStatus = (id: number, status: "OPEN" | "LOCKED" | "FINISHED") => {
-    updateMutation.mutate({ id, data: { status } }, {
+  const handleSetStatus = (roundId: number, status: "OPEN" | "LOCKED" | "FINISHED") => {
+    updateMutation.mutate({ roundId, data: { status } }, {
       onSuccess: () => {
         toast({ title: "עודכן סטטוס", description: "סטטוס מחזור עודכן בהצלחה" });
         queryClient.invalidateQueries({ queryKey: getAdminGetRoundsQueryKey() });
+      },
+      onError: () => {
+        toast({ title: "שגיאה", description: "לא ניתן לעדכן סטטוס", variant: "destructive" });
       }
     });
   };
 
-  const handleSetCurrent = (id: number) => {
-    updateMutation.mutate({ id, data: { isCurrent: true } }, {
+  const handleSetCurrent = (roundId: number) => {
+    updateMutation.mutate({ roundId, data: { isCurrent: true } }, {
       onSuccess: () => {
         toast({ title: "מחזור נוכחי הוגדר", description: "המחזור הנוכחי עודכן בהצלחה" });
         queryClient.invalidateQueries({ queryKey: getAdminGetRoundsQueryKey() });
+      },
+      onError: () => {
+        toast({ title: "שגיאה", description: "לא ניתן להגדיר מחזור נוכחי", variant: "destructive" });
       }
     });
   };
 
-  const handleDelete = (id: number) => {
+  const handleDelete = (roundId: number) => {
     if (!window.confirm("האם אתה בטוח שברצונך למחוק מחזור זה? כל המשחקים והניחושים שלו יימחקו!")) return;
     
-    deleteMutation.mutate({ id }, {
+    deleteMutation.mutate({ roundId }, {
       onSuccess: () => {
         toast({ title: "מחזור נמחק", description: "המחזור נמחק בהצלחה" });
         queryClient.invalidateQueries({ queryKey: getAdminGetRoundsQueryKey() });
+      },
+      onError: () => {
+        toast({ title: "שגיאה", description: "לא ניתן למחוק מחזור", variant: "destructive" });
       }
     });
   };
@@ -93,6 +105,7 @@ export default function RoundsTab() {
               value={newRoundNum} 
               onChange={(e) => setNewRoundNum(e.target.value)}
               className="max-w-[200px]"
+              min={1}
             />
             <Button type="submit" disabled={!newRoundNum || createMutation.isPending}>
               {createMutation.isPending ? "יוצר..." : "צור מחזור"}
@@ -117,20 +130,26 @@ export default function RoundsTab() {
                   <TableHead className="text-right">מחזור</TableHead>
                   <TableHead className="text-right">נוכחי</TableHead>
                   <TableHead className="text-right">סטטוס</TableHead>
-                  <TableHead className="text-right">פעולות</TableHead>
+                  <TableHead className="text-right">מחיקה</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rounds.map(round => (
                   <TableRow key={round.id}>
-                    <TableCell className="font-bold text-lg">{round.number}</TableCell>
+                    <TableCell className="font-bold text-lg">מחזור {round.number}</TableCell>
                     <TableCell>
                       {round.isCurrent ? (
                         <div className="flex items-center gap-1 text-primary font-bold">
                           <CheckCircle2 className="w-4 h-4" /> מחזור נוכחי
                         </div>
                       ) : (
-                        <Button variant="ghost" size="sm" onClick={() => handleSetCurrent(round.id)} className="h-8 text-xs text-muted-foreground">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => handleSetCurrent(round.id)} 
+                          disabled={updateMutation.isPending}
+                          className="h-8 text-xs text-muted-foreground"
+                        >
                           <Circle className="w-4 h-4 ml-1" /> הגדר כנוכחי
                         </Button>
                       )}
@@ -138,10 +157,11 @@ export default function RoundsTab() {
                     <TableCell>
                       <Select 
                         value={round.status} 
-                        onValueChange={(val: any) => handleSetStatus(round.id, val)}
+                        onValueChange={(val: "OPEN" | "LOCKED" | "FINISHED") => handleSetStatus(round.id, val)}
+                        disabled={updateMutation.isPending}
                       >
-                        <SelectTrigger className="w-[120px] h-8 text-xs border-0 bg-transparent p-0 flex focus:ring-0">
-                          {getStatusBadge(round.status)}
+                        <SelectTrigger className="w-[130px] h-8 text-xs">
+                          <SelectValue>{getStatusBadge(round.status)}</SelectValue>
                         </SelectTrigger>
                         <SelectContent dir="rtl">
                           <SelectItem value="OPEN">פתוח לניחושים</SelectItem>
@@ -151,7 +171,13 @@ export default function RoundsTab() {
                       </Select>
                     </TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(round.id)} className="text-destructive hover:bg-destructive/10 hover:text-destructive">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        onClick={() => handleDelete(round.id)} 
+                        disabled={deleteMutation.isPending}
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      >
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </TableCell>
