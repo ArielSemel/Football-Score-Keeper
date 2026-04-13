@@ -63,7 +63,7 @@ export default function CurrentRound() {
 
   const isLocked = round.status === "LOCKED";
   const isFinished = round.status === "FINISHED";
-  const canEdit = round.status === "OPEN" && !!user && !user.isAdmin;
+  const canEdit = round.status === "OPEN" && !!user;
 
   const handlePredictionChange = (matchId: number, home: number | null, away: number | null) => {
     setPredictions(prev => ({
@@ -156,7 +156,7 @@ export default function CurrentRound() {
             onClick={handleSave}
             disabled={saveMutation.isPending}
           >
-            {saveMutation.isPending ? "שומר..." : "שמור ניחושים"}
+            {saveMutation.isPending ? "שולח..." : "שלח ניחושים"}
           </Button>
         </div>
       )}
