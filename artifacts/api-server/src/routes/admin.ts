@@ -1,0 +1,305 @@
+import { Router, type IRouter } from "express";
+import bcrypt from "bcryptjs";
+import { db, usersTable, roundsTable, matchesTable, predictionsTable, pointsTable } from "@workspace/db";
+import { eq, and, desc } from "drizzle-orm";
+import {
+  AdminLoginBody,
+  AdminLoginResponse,
+  AdminCreateRoundBody,
+  AdminUpdateRoundParams,
+  AdminUpdateRoundBody,
+  AdminDeleteRoundParams,
+  AdminGetMatchesParams,
+  AdminCreateMatchParams,
+  AdminCreateMatchBody,
+  AdminUpdateMatchParams,
+  AdminUpdateMatchBody,
+  AdminDeleteMatchParams,
+  AdminSetMatchResultParams,
+  AdminSetMatchResultBody,
+  AdminDeleteUserParams,
+  AdminGetRoundsResponse,
+  AdminGetMatchesResponse,
+  AdminGetUsersResponse,
+} from "@workspace/api-zod";
+import { signToken, requireAdmin, type AuthPayload } from "../middlewares/auth";
+import type { Request } from "express";
+
+const router: IRouter = Router();
+
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "admin123";
+
+router.post("/admin/login", async (req, res): Promise<void> => {
+  const parsed = AdminLoginBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid input" });
+    return;
+  }
+  const { password } = parsed.data;
+  if (password !== ADMIN_PASSWORD) {
+    res.status(401).json({ error: "סיסמת מנהל שגויה" });
+    return;
+  }
+  const token = signToken({ userId: 0, username: "admin", isAdmin: true });
+  res.json(AdminLoginResponse.parse({ token, userId: 0, username: "admin", isAdmin: true }));
+});
+
+router.get("/admin/rounds", requireAdmin, async (_req, res): Promise<void> => {
+  const rounds = await db.select().from(roundsTable).orderBy(desc(roundsTable.number));
+  res.json(AdminGetRoundsResponse.parse(rounds.map(r => ({
+    id: r.id,
+    number: r.number,
+    isCurrent: r.isCurrent,
+    status: r.status,
+  }))));
+});
+
+router.post("/admin/rounds", requireAdmin, async (req, res): Promise<void> => {
+  const parsed = AdminCreateRoundBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid input" });
+    return;
+  }
+  const [round] = await db.insert(roundsTable).values({ number: parsed.data.number }).returning();
+  res.json({ id: round.id, number: round.number, isCurrent: round.isCurrent, status: round.status });
+});
+
+router.patch("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<void> => {
+  const params = AdminUpdateRoundParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid params" });
+    return;
+  }
+  const body = AdminUpdateRoundBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: "Invalid body" });
+    return;
+  }
+
+  const { roundId } = params.data;
+  const { isCurrent, status } = body.data;
+
+  if (isCurrent === true) {
+    await db.update(roundsTable).set({ isCurrent: false });
+  }
+
+  const updateData: Record<string, unknown> = {};
+  if (status !== undefined) updateData.status = status;
+  if (isCurrent !== undefined) updateData.isCurrent = isCurrent;
+
+  const [round] = await db.update(roundsTable).set(updateData).where(eq(roundsTable.id, roundId)).returning();
+  if (!round) {
+    res.status(404).json({ error: "Round not found" });
+    return;
+  }
+
+  if (status === "FINISHED") {
+    await recalculateAllPoints();
+  }
+
+  res.json({ id: round.id, number: round.number, isCurrent: round.isCurrent, status: round.status });
+});
+
+router.delete("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<void> => {
+  const params = AdminDeleteRoundParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid params" });
+    return;
+  }
+  await db.delete(roundsTable).where(eq(roundsTable.id, params.data.roundId));
+  res.json({ success: true, message: "Round deleted" });
+});
+
+router.get("/admin/rounds/:roundId/matches", requireAdmin, async (req, res): Promise<void> => {
+  const params = AdminGetMatchesParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid params" });
+    return;
+  }
+  const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, params.data.roundId));
+  res.json(AdminGetMatchesResponse.parse(matches.map(m => ({
+    id: m.id,
+    roundId: m.roundId,
+    homeTeam: m.homeTeam,
+    awayTeam: m.awayTeam,
+    homeLogoUrl: m.homeLogoUrl ?? null,
+    awayLogoUrl: m.awayLogoUrl ?? null,
+    matchDate: m.matchDate ?? null,
+    homeScore: m.homeScore ?? null,
+    awayScore: m.awayScore ?? null,
+  }))));
+});
+
+router.post("/admin/rounds/:roundId/matches", requireAdmin, async (req, res): Promise<void> => {
+  const params = AdminCreateMatchParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid params" });
+    return;
+  }
+  const body = AdminCreateMatchBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: "Invalid body" });
+    return;
+  }
+  const [match] = await db.insert(matchesTable).values({
+    roundId: params.data.roundId,
+    homeTeam: body.data.homeTeam,
+    awayTeam: body.data.awayTeam,
+    homeLogoUrl: body.data.homeLogoUrl ?? null,
+    awayLogoUrl: body.data.awayLogoUrl ?? null,
+    matchDate: body.data.matchDate ?? null,
+  }).returning();
+  res.json({
+    id: match.id,
+    roundId: match.roundId,
+    homeTeam: match.homeTeam,
+    awayTeam: match.awayTeam,
+    homeLogoUrl: match.homeLogoUrl ?? null,
+    awayLogoUrl: match.awayLogoUrl ?? null,
+    matchDate: match.matchDate ?? null,
+    homeScore: match.homeScore ?? null,
+    awayScore: match.awayScore ?? null,
+  });
+});
+
+router.patch("/admin/matches/:matchId", requireAdmin, async (req, res): Promise<void> => {
+  const params = AdminUpdateMatchParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid params" });
+    return;
+  }
+  const body = AdminUpdateMatchBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: "Invalid body" });
+    return;
+  }
+  const updateData: Record<string, unknown> = {};
+  if (body.data.homeTeam !== undefined) updateData.homeTeam = body.data.homeTeam;
+  if (body.data.awayTeam !== undefined) updateData.awayTeam = body.data.awayTeam;
+  if (body.data.homeLogoUrl !== undefined) updateData.homeLogoUrl = body.data.homeLogoUrl;
+  if (body.data.awayLogoUrl !== undefined) updateData.awayLogoUrl = body.data.awayLogoUrl;
+  if (body.data.matchDate !== undefined) updateData.matchDate = body.data.matchDate;
+
+  const [match] = await db.update(matchesTable).set(updateData).where(eq(matchesTable.id, params.data.matchId)).returning();
+  if (!match) {
+    res.status(404).json({ error: "Match not found" });
+    return;
+  }
+  res.json({
+    id: match.id,
+    roundId: match.roundId,
+    homeTeam: match.homeTeam,
+    awayTeam: match.awayTeam,
+    homeLogoUrl: match.homeLogoUrl ?? null,
+    awayLogoUrl: match.awayLogoUrl ?? null,
+    matchDate: match.matchDate ?? null,
+    homeScore: match.homeScore ?? null,
+    awayScore: match.awayScore ?? null,
+  });
+});
+
+router.delete("/admin/matches/:matchId", requireAdmin, async (req, res): Promise<void> => {
+  const params = AdminDeleteMatchParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid params" });
+    return;
+  }
+  await db.delete(matchesTable).where(eq(matchesTable.id, params.data.matchId));
+  res.json({ success: true, message: "Match deleted" });
+});
+
+router.post("/admin/matches/:matchId/result", requireAdmin, async (req, res): Promise<void> => {
+  const params = AdminSetMatchResultParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid params" });
+    return;
+  }
+  const body = AdminSetMatchResultBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: "Invalid body" });
+    return;
+  }
+
+  await db.update(matchesTable)
+    .set({ homeScore: body.data.homeScore, awayScore: body.data.awayScore })
+    .where(eq(matchesTable.id, params.data.matchId));
+
+  await recalculateAllPoints();
+
+  res.json({ success: true, message: "Result saved and points updated" });
+});
+
+router.get("/admin/users", requireAdmin, async (_req, res): Promise<void> => {
+  const users = await db.select().from(usersTable).where(eq(usersTable.isAdmin, false));
+  const points = await db.select().from(pointsTable);
+  const result = users.map(u => {
+    const p = points.find(pt => pt.userId === u.id);
+    return { id: u.id, username: u.username, totalPoints: p?.totalPoints ?? 0 };
+  });
+  res.json(AdminGetUsersResponse.parse(result));
+});
+
+router.delete("/admin/users/:userId", requireAdmin, async (req, res): Promise<void> => {
+  const params = AdminDeleteUserParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid params" });
+    return;
+  }
+  await db.delete(usersTable).where(eq(usersTable.id, params.data.userId));
+  res.json({ success: true, message: "User deleted" });
+});
+
+router.post("/admin/reset/predictions", requireAdmin, async (_req, res): Promise<void> => {
+  await db.delete(predictionsTable);
+  await db.update(pointsTable).set({ totalPoints: 0 });
+  res.json({ success: true, message: "Season reset" });
+});
+
+router.post("/admin/reset/full", requireAdmin, async (_req, res): Promise<void> => {
+  await db.delete(predictionsTable);
+  await db.delete(matchesTable);
+  await db.delete(roundsTable);
+  await db.delete(pointsTable);
+  res.json({ success: true, message: "Full reset done" });
+});
+
+async function recalculateAllPoints(): Promise<void> {
+  const finishedMatches = await db
+    .select()
+    .from(matchesTable)
+    .where(and(
+      eq(matchesTable.homeScore, matchesTable.homeScore),
+    ));
+
+  const allPredictions = await db.select().from(predictionsTable);
+  const users = await db.select().from(usersTable).where(eq(usersTable.isAdmin, false));
+
+  for (const user of users) {
+    let totalPoints = 0;
+    const userPreds = allPredictions.filter(p => p.userId === user.id);
+
+    for (const pred of userPreds) {
+      const match = finishedMatches.find(m => m.id === pred.matchId && m.homeScore != null && m.awayScore != null);
+      if (!match || match.homeScore == null || match.awayScore == null) continue;
+
+      if (pred.predictedHome === match.homeScore && pred.predictedAway === match.awayScore) {
+        totalPoints += 3;
+      } else {
+        const predWinner = pred.predictedHome > pred.predictedAway ? "home" :
+          pred.predictedHome < pred.predictedAway ? "away" : "draw";
+        const actualWinner = match.homeScore > match.awayScore ? "home" :
+          match.homeScore < match.awayScore ? "away" : "draw";
+        if (predWinner === actualWinner) totalPoints += 1;
+      }
+    }
+
+    const existing = await db.select().from(pointsTable).where(eq(pointsTable.userId, user.id));
+    if (existing.length > 0) {
+      await db.update(pointsTable).set({ totalPoints, updatedAt: new Date() }).where(eq(pointsTable.userId, user.id));
+    } else {
+      await db.insert(pointsTable).values({ userId: user.id, totalPoints });
+    }
+  }
+}
+
+export default router;

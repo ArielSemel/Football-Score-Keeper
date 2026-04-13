@@ -1,22 +1,32 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Football Predictions API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: rounds
+    description: Round management
+  - name: matches
+    description: Match management
+  - name: predictions
+    description: User predictions
+  - name: leaderboard
+    description: Leaderboard
+  - name: admin
+    description: Admin operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,422 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthCredentials"
+      responses:
+        "200":
+          description: Registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Username already exists or invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthCredentials"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user info
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /rounds/current:
+    get:
+      operationId: getCurrentRound
+      tags: [rounds]
+      summary: Get current round with matches and user predictions
+      responses:
+        "200":
+          description: Current round data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoundWithDetails"
+        "404":
+          description: No current round
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /rounds/previous:
+    get:
+      operationId: getPreviousRound
+      tags: [rounds]
+      summary: Get last finished round with matches and user predictions
+      responses:
+        "200":
+          description: Previous round data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoundWithDetails"
+        "404":
+          description: No previous round
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /predictions:
+    post:
+      operationId: savePredictions
+      tags: [predictions]
+      summary: Save user predictions for current round
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavePredictionsBody"
+      responses:
+        "200":
+          description: Predictions saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Round is locked or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [leaderboard]
+      summary: Get full leaderboard sorted by total points
+      responses:
+        "200":
+          description: Leaderboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaderboardResponse"
+
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginBody"
+      responses:
+        "200":
+          description: Admin login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid admin credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/rounds:
+    get:
+      operationId: adminGetRounds
+      tags: [admin]
+      summary: Get all rounds
+      responses:
+        "200":
+          description: All rounds
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Round"
+    post:
+      operationId: adminCreateRound
+      tags: [admin]
+      summary: Create new round
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoundBody"
+      responses:
+        "200":
+          description: Round created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Round"
+
+  /admin/rounds/{roundId}:
+    patch:
+      operationId: adminUpdateRound
+      tags: [admin]
+      summary: Update round (status, is_current)
+      parameters:
+        - name: roundId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRoundBody"
+      responses:
+        "200":
+          description: Round updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Round"
+    delete:
+      operationId: adminDeleteRound
+      tags: [admin]
+      summary: Delete round
+      parameters:
+        - name: roundId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Round deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /admin/rounds/{roundId}/matches:
+    get:
+      operationId: adminGetMatches
+      tags: [admin]
+      summary: Get matches for a round
+      parameters:
+        - name: roundId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Matches list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+    post:
+      operationId: adminCreateMatch
+      tags: [admin]
+      summary: Add match to a round
+      parameters:
+        - name: roundId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMatchBody"
+      responses:
+        "200":
+          description: Match created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+
+  /admin/matches/{matchId}:
+    patch:
+      operationId: adminUpdateMatch
+      tags: [admin]
+      summary: Update match (result scores, team info)
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMatchBody"
+      responses:
+        "200":
+          description: Match updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+    delete:
+      operationId: adminDeleteMatch
+      tags: [admin]
+      summary: Delete match
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Match deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /admin/matches/{matchId}/result:
+    post:
+      operationId: adminSetMatchResult
+      tags: [admin]
+      summary: Set match result and recalculate all points
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetResultBody"
+      responses:
+        "200":
+          description: Result set and points recalculated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /admin/users:
+    get:
+      operationId: adminGetUsers
+      tags: [admin]
+      summary: Get all users with points
+      responses:
+        "200":
+          description: All users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserWithPoints"
+
+  /admin/users/{userId}:
+    delete:
+      operationId: adminDeleteUser
+      tags: [admin]
+      summary: Delete a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /admin/reset/predictions:
+    post:
+      operationId: adminResetPredictions
+      tags: [admin]
+      summary: Reset all predictions and points (new season)
+      responses:
+        "200":
+          description: Reset successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /admin/reset/full:
+    post:
+      operationId: adminFullReset
+      tags: [admin]
+      summary: Full reset - delete everything
+      responses:
+        "200":
+          description: Full reset successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +460,361 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    AuthCredentials:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - password
+
+    AdminLoginBody:
+      type: object
+      properties:
+        password:
+          type: string
+      required:
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        userId:
+          type: integer
+        username:
+          type: string
+        isAdmin:
+          type: boolean
+      required:
+        - token
+        - userId
+        - username
+        - isAdmin
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        isAdmin:
+          type: boolean
+      required:
+        - id
+        - username
+        - isAdmin
+
+    UserWithPoints:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        totalPoints:
+          type: integer
+      required:
+        - id
+        - username
+        - totalPoints
+
+    Round:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: integer
+        isCurrent:
+          type: boolean
+        status:
+          type: string
+          enum: [OPEN, LOCKED, FINISHED]
+      required:
+        - id
+        - number
+        - isCurrent
+        - status
+
+    CreateRoundBody:
+      type: object
+      properties:
+        number:
+          type: integer
+      required:
+        - number
+
+    UpdateRoundBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [OPEN, LOCKED, FINISHED]
+        isCurrent:
+          type: boolean
+
+    Match:
+      type: object
+      properties:
+        id:
+          type: integer
+        roundId:
+          type: integer
+        homeTeam:
+          type: string
+        awayTeam:
+          type: string
+        homeLogoUrl:
+          type: string
+          nullable: true
+        awayLogoUrl:
+          type: string
+          nullable: true
+        matchDate:
+          type: string
+          nullable: true
+        homeScore:
+          type: integer
+          nullable: true
+        awayScore:
+          type: integer
+          nullable: true
+      required:
+        - id
+        - roundId
+        - homeTeam
+        - awayTeam
+
+    CreateMatchBody:
+      type: object
+      properties:
+        homeTeam:
+          type: string
+        awayTeam:
+          type: string
+        homeLogoUrl:
+          type: string
+          nullable: true
+        awayLogoUrl:
+          type: string
+          nullable: true
+        matchDate:
+          type: string
+          nullable: true
+      required:
+        - homeTeam
+        - awayTeam
+
+    UpdateMatchBody:
+      type: object
+      properties:
+        homeTeam:
+          type: string
+        awayTeam:
+          type: string
+        homeLogoUrl:
+          type: string
+          nullable: true
+        awayLogoUrl:
+          type: string
+          nullable: true
+        matchDate:
+          type: string
+          nullable: true
+
+    SetResultBody:
+      type: object
+      properties:
+        homeScore:
+          type: integer
+        awayScore:
+          type: integer
+      required:
+        - homeScore
+        - awayScore
+
+    Prediction:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        matchId:
+          type: integer
+        predictedHome:
+          type: integer
+        predictedAway:
+          type: integer
+      required:
+        - id
+        - userId
+        - matchId
+        - predictedHome
+        - predictedAway
+
+    PredictionInput:
+      type: object
+      properties:
+        matchId:
+          type: integer
+        predictedHome:
+          type: integer
+        predictedAway:
+          type: integer
+      required:
+        - matchId
+        - predictedHome
+        - predictedAway
+
+    SavePredictionsBody:
+      type: object
+      properties:
+        predictions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PredictionInput"
+      required:
+        - predictions
+
+    MatchStats:
+      type: object
+      properties:
+        matchId:
+          type: integer
+        homeWinPct:
+          type: number
+        drawPct:
+          type: number
+        awayWinPct:
+          type: number
+        totalPredictions:
+          type: integer
+      required:
+        - matchId
+        - homeWinPct
+        - drawPct
+        - awayWinPct
+        - totalPredictions
+
+    MatchWithDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+        roundId:
+          type: integer
+        homeTeam:
+          type: string
+        awayTeam:
+          type: string
+        homeLogoUrl:
+          type: string
+          nullable: true
+        awayLogoUrl:
+          type: string
+          nullable: true
+        matchDate:
+          type: string
+          nullable: true
+        homeScore:
+          type: integer
+          nullable: true
+        awayScore:
+          type: integer
+          nullable: true
+        userPrediction:
+          nullable: true
+          oneOf:
+            - $ref: "#/components/schemas/Prediction"
+        stats:
+          $ref: "#/components/schemas/MatchStats"
+        pointsEarned:
+          type: integer
+          nullable: true
+      required:
+        - id
+        - roundId
+        - homeTeam
+        - awayTeam
+        - stats
+
+    RoundWithDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: integer
+        isCurrent:
+          type: boolean
+        status:
+          type: string
+          enum: [OPEN, LOCKED, FINISHED]
+        matches:
+          type: array
+          items:
+            $ref: "#/components/schemas/MatchWithDetails"
+        totalPointsForUser:
+          type: integer
+          nullable: true
+        usersSubmittedCount:
+          type: integer
+      required:
+        - id
+        - number
+        - isCurrent
+        - status
+        - matches
+        - usersSubmittedCount
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        totalPoints:
+          type: integer
+      required:
+        - rank
+        - userId
+        - username
+        - totalPoints
+
+    LeaderboardResponse:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeaderboardEntry"
+      required:
+        - entries

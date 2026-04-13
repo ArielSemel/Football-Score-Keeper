@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Football Predictions - ניחוש כדורגל"
+version = "1.0.0"
+id = "artifacts/football-predictions"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25989
+
+[services.development]
+run = "pnpm --filter @workspace/football-predictions run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/football-predictions", "run", "build" ]
+publicDir = "artifacts/football-predictions/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25989"
+BASE_PATH = "/"
