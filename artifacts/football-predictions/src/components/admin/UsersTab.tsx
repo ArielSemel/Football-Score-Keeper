@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { 
   useAdminGetUsers, 
   getAdminGetUsersQueryKey,
@@ -7,78 +8,156 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Trash2, UserCog } from "lucide-react";
+import { Trash2, KeyRound } from "lucide-react";
 
 export default function UsersTab() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+  const [resetDialog, setResetDialog] = useState<{ open: boolean; userId: number; username: string }>({
+    open: false, userId: 0, username: ""
+  });
+  const [newPassword, setNewPassword] = useState("");
+  const [isResetting, setIsResetting] = useState(false);
+
   const { data: users, isLoading } = useAdminGetUsers({
     query: { queryKey: getAdminGetUsersQueryKey() }
   });
 
   const deleteMutation = useAdminDeleteUser();
 
-  const handleDelete = (id: number, username: string) => {
+  const handleDelete = (userId: number, username: string) => {
     if (!window.confirm(`האם אתה בטוח שברצונך למחוק את המשתמש ${username}? כל הניחושים שלו יימחקו גם כן.`)) return;
-    
-    deleteMutation.mutate({ id }, {
+    deleteMutation.mutate({ userId }, {
       onSuccess: () => {
         toast({ title: "משתמש נמחק", description: "המשתמש נמחק בהצלחה" });
         queryClient.invalidateQueries({ queryKey: getAdminGetUsersQueryKey() });
+      },
+      onError: () => {
+        toast({ title: "שגיאה", description: "לא ניתן למחוק משתמש", variant: "destructive" });
       }
     });
   };
 
+  const openResetDialog = (userId: number, username: string) => {
+    setResetDialog({ open: true, userId, username });
+    setNewPassword("");
+  };
+
+  const handleResetPassword = async () => {
+    if (!newPassword || newPassword.length < 4) {
+      toast({ title: "שגיאה", description: "הסיסמה חייבת להכיל לפחות 4 תווים", variant: "destructive" });
+      return;
+    }
+    setIsResetting(true);
+    try {
+      const token = localStorage.getItem("auth_token");
+      const res = await fetch(`/api/admin/users/${resetDialog.userId}/password`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify({ newPassword })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "שגיאה");
+      }
+      toast({ title: "סיסמה אופסה", description: `הסיסמה של ${resetDialog.username} שונתה בהצלחה` });
+      setResetDialog({ open: false, userId: 0, username: "" });
+      setNewPassword("");
+    } catch (e: any) {
+      toast({ title: "שגיאה", description: e.message || "לא ניתן לאפס סיסמה", variant: "destructive" });
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>ניהול משתמשים</CardTitle>
-        <CardDescription>סה"כ {users?.length || 0} משתמשים רשומים במערכת</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <div className="text-center p-4">טוען משתמשים...</div>
-        ) : !users?.length ? (
-          <div className="text-center p-4 text-muted-foreground border border-dashed rounded-lg">אין משתמשים במערכת</div>
-        ) : (
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-right w-[80px]">ID</TableHead>
-                  <TableHead className="text-right">שם משתמש</TableHead>
-                  <TableHead className="text-right">סך נקודות</TableHead>
-                  <TableHead className="text-right w-[100px]">פעולות</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {users.map(user => (
-                  <TableRow key={user.id}>
-                    <TableCell className="font-mono text-muted-foreground">{user.id}</TableCell>
-                    <TableCell className="font-medium flex items-center gap-2">
-                      <UserCog className="w-4 h-4 text-muted-foreground" />
-                      {user.username}
-                    </TableCell>
-                    <TableCell className="font-bold text-primary">{user.totalPoints}</TableCell>
-                    <TableCell>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        onClick={() => handleDelete(user.id, user.username)} 
-                        className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8"
-                      >
-                        <Trash2 className="w-4 h-4 ml-1" /> מחק
-                      </Button>
-                    </TableCell>
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle>ניהול משתמשים</CardTitle>
+          <CardDescription>סה"כ {users?.length || 0} משתמשים רשומים במערכת</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="text-center p-4">טוען משתמשים...</div>
+          ) : !users?.length ? (
+            <div className="text-center p-4 text-muted-foreground border border-dashed rounded-lg">אין משתמשים במערכת</div>
+          ) : (
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="text-right w-[60px]">ID</TableHead>
+                    <TableHead className="text-right">שם משתמש</TableHead>
+                    <TableHead className="text-right">נקודות</TableHead>
+                    <TableHead className="text-right w-[140px]">פעולות</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+                </TableHeader>
+                <TableBody>
+                  {users.map(user => (
+                    <TableRow key={user.id}>
+                      <TableCell className="font-mono text-muted-foreground text-sm">{user.id}</TableCell>
+                      <TableCell className="font-medium">{user.username}</TableCell>
+                      <TableCell className="font-bold text-primary">{user.totalPoints}</TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openResetDialog(user.id, user.username)}
+                            className="h-8 px-2 text-muted-foreground hover:text-foreground"
+                            title="איפוס סיסמה"
+                          >
+                            <KeyRound className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDelete(user.id, user.username)}
+                            disabled={deleteMutation.isPending}
+                            className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 px-2"
+                            title="מחק משתמש"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={resetDialog.open} onOpenChange={(o) => setResetDialog(d => ({ ...d, open: o }))}>
+        <DialogContent dir="rtl">
+          <DialogHeader>
+            <DialogTitle>איפוס סיסמה — {resetDialog.username}</DialogTitle>
+            <DialogDescription>הכנס סיסמה חדשה עבור המשתמש. הסיסמה חייבת להכיל לפחות 4 תווים.</DialogDescription>
+          </DialogHeader>
+          <Input
+            type="password"
+            placeholder="סיסמה חדשה"
+            value={newPassword}
+            onChange={e => setNewPassword(e.target.value)}
+            onKeyDown={e => e.key === "Enter" && handleResetPassword()}
+            autoFocus
+          />
+          <DialogFooter className="gap-2 flex-row-reverse sm:flex-row-reverse">
+            <Button onClick={handleResetPassword} disabled={isResetting || !newPassword}>
+              {isResetting ? "מאפס..." : "אפס סיסמה"}
+            </Button>
+            <Button variant="outline" onClick={() => setResetDialog(d => ({ ...d, open: false }))}>
+              ביטול
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

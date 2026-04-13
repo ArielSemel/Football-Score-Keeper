@@ -249,6 +249,22 @@ router.delete("/admin/users/:userId", requireAdmin, async (req, res): Promise<vo
   res.json({ success: true, message: "User deleted" });
 });
 
+router.patch("/admin/users/:userId/password", requireAdmin, async (req, res): Promise<void> => {
+  const userId = parseInt(req.params.userId);
+  if (isNaN(userId)) {
+    res.status(400).json({ error: "Invalid user ID" });
+    return;
+  }
+  const { newPassword } = req.body;
+  if (!newPassword || typeof newPassword !== "string" || newPassword.length < 4) {
+    res.status(400).json({ error: "סיסמה חייבת להכיל לפחות 4 תווים" });
+    return;
+  }
+  const hashed = await bcrypt.hash(newPassword, 10);
+  await db.update(usersTable).set({ password: hashed }).where(eq(usersTable.id, userId));
+  res.json({ success: true, message: "Password reset" });
+});
+
 router.post("/admin/reset/predictions", requireAdmin, async (_req, res): Promise<void> => {
   await db.delete(predictionsTable);
   await db.update(pointsTable).set({ totalPoints: 0 });
