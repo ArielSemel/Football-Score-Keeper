@@ -51,7 +51,7 @@ export default function CurrentRound() {
     );
   }
 
-  if (!round) {
+  if (!round || round.matches.length === 0) {
     return null;
   }
 
@@ -64,7 +64,7 @@ export default function CurrentRound() {
     m => predictions[m.id]?.home !== null && predictions[m.id]?.home !== undefined
       && predictions[m.id]?.away !== null && predictions[m.id]?.away !== undefined
   ).length;
-  const allFilled = completedPredictions === totalMatches;
+  const allFilled = totalMatches > 0 && completedPredictions === totalMatches;
 
   const handlePredictionChange = (matchId: number, home: number | null, away: number | null) => {
     setPredictions(prev => ({

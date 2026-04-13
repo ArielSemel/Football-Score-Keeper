@@ -70,7 +70,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
           </motion.div>
         )}
 
-        {match.userPrediction ? (
+        {match.userPrediction && (
           <div
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold ${predictionColorClass}`}
           >
@@ -82,30 +82,29 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
             {pts === 1 && <Check className="w-3.5 h-3.5 text-amber-600" />}
             {pts === 0 && <XCircle className="w-3.5 h-3.5 text-red-600" />}
           </div>
-        ) : (
-          <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-md">לא הגשת ניחוש</div>
         )}
       </div>
     );
   };
 
   const renderLockedPrediction = () => {
-    const userPred = match.userPrediction;
-    if (userPred) {
+    const hasPred = predictedHome !== undefined && predictedHome !== null
+      && predictedAway !== undefined && predictedAway !== null;
+    if (hasPred) {
       return (
         <div className="flex flex-col items-center gap-1">
           <div dir="ltr" className="flex items-center gap-2 text-2xl font-black font-mono bg-primary/10 border-2 border-primary/30 rounded-xl px-4 py-2">
-            <span>{userPred.predictedHome}</span>
+            <span>{predictedHome}</span>
             <span className="text-muted-foreground text-lg">-</span>
-            <span>{userPred.predictedAway}</span>
+            <span>{predictedAway}</span>
           </div>
           <span className="text-[11px] text-muted-foreground">הניחוש שלך</span>
         </div>
       );
     }
     return (
-      <div className="text-sm text-muted-foreground bg-muted px-3 py-2 rounded-lg text-center">
-        לא הגשת ניחוש
+      <div dir="ltr" className="text-2xl font-black font-mono text-muted-foreground/30">
+        - : -
       </div>
     );
   };
