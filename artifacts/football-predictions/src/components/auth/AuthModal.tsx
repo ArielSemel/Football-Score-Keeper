@@ -7,9 +7,10 @@ import * as z from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useLogin, useRegister } from "@workspace/api-client-react";
+import { useLogin, useRegister, getGetCurrentRoundQueryKey, getGetLeaderboardQueryKey } from "@workspace/api-client-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 const authSchema = z.object({
   username: z.string().min(3, "שם משתמש חייב להכיל לפחות 3 תווים"),
@@ -22,6 +23,7 @@ export default function AuthModal({ open, onOpenChange }: { open: boolean; onOpe
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   const { login } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const loginMutation = useLogin();
   const registerMutation = useRegister();
@@ -43,6 +45,8 @@ export default function AuthModal({ open, onOpenChange }: { open: boolean; onOpe
         });
         onOpenChange(false);
         form.reset();
+        queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetLeaderboardQueryKey() });
       },
       onError: (err) => {
         toast({

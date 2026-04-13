@@ -220,13 +220,23 @@ router.post("/admin/matches/:matchId/result", requireAdmin, async (req, res): Pr
     return;
   }
 
+  const [match] = await db.select().from(matchesTable).where(eq(matchesTable.id, params.data.matchId));
+  if (!match) {
+    res.status(404).json({ error: "Match not found" });
+    return;
+  }
+
+  const [round] = await db.select().from(roundsTable).where(eq(roundsTable.id, match.roundId));
+  if (!round || round.status !== "LOCKED") {
+    res.status(400).json({ error: "ניתן להזין תוצאות רק כאשר המחזור נעול" });
+    return;
+  }
+
   await db.update(matchesTable)
     .set({ homeScore: body.data.homeScore, awayScore: body.data.awayScore })
     .where(eq(matchesTable.id, params.data.matchId));
 
-  await recalculateAllPoints();
-
-  res.json({ success: true, message: "Result saved and points updated" });
+  res.json({ success: true, message: "Result saved" });
 });
 
 router.get("/admin/users", requireAdmin, async (_req, res): Promise<void> => {
