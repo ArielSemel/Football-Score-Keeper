@@ -121,19 +121,17 @@ router.get("/rounds/previous", requireAuth, async (req, res): Promise<void> => {
     .select()
     .from(roundsTable)
     .where(and(eq(roundsTable.status, "FINISHED"), eq(roundsTable.isCurrent, false)))
-    .orderBy(desc(roundsTable.number))
-    .limit(1);
+    .orderBy(desc(roundsTable.number));
 
   if (finished.length === 0) {
-    res.status(404).json({ error: "No previous round" });
+    res.json([]);
     return;
   }
-  const data = await buildRoundWithDetails(finished[0].id, user.userId);
-  if (!data) {
-    res.status(404).json({ error: "Round not found" });
-    return;
-  }
-  res.json(GetPreviousRoundResponse.parse(data));
+  const rounds = await Promise.all(
+    finished.map(r => buildRoundWithDetails(r.id, user.userId))
+  );
+  const validRounds = rounds.filter(Boolean);
+  res.json(GetPreviousRoundResponse.parse(validRounds));
 });
 
 export default router;

@@ -440,8 +440,8 @@ export const getGetPreviousRoundUrl = () => {
 
 export const getPreviousRound = async (
   options?: RequestInit,
-): Promise<RoundWithDetails> => {
-  return customFetch<RoundWithDetails>(getGetPreviousRoundUrl(), {
+): Promise<RoundWithDetails[]> => {
+  return customFetch<RoundWithDetails[]>(getGetPreviousRoundUrl(), {
     ...options,
     method: "GET",
   });

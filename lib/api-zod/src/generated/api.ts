@@ -98,7 +98,7 @@ export const GetCurrentRoundResponse = zod.object({
 /**
  * @summary Get last finished round with matches and user predictions
  */
-export const GetPreviousRoundResponse = zod.object({
+export const GetPreviousRoundSingleRound = zod.object({
   id: zod.number(),
   number: zod.number(),
   isCurrent: zod.boolean(),
@@ -136,6 +136,8 @@ export const GetPreviousRoundResponse = zod.object({
   totalPointsForUser: zod.number().nullish(),
   usersSubmittedCount: zod.number(),
 });
+
+export const GetPreviousRoundResponse = zod.array(GetPreviousRoundSingleRound);
 
 /**
  * @summary Save user predictions for current round
