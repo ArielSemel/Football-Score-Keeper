@@ -88,7 +88,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
         {/* User's prediction — or "no prediction" note */}
         {hasPred ? (
           <div
-            style={{ display: 'inline-grid', gridTemplateColumns: 'auto auto auto auto', alignItems: 'center', gap: '4px', direction: 'ltr' }}
+            style={{ display: 'inline-grid', gridTemplateColumns: 'auto auto auto auto', alignItems: 'center', gap: '4px' }}
             className={`px-3 py-1.5 rounded-lg border text-xs font-bold ${predictionColorClass}`}
           >
             <bdi>הניחוש שלך</bdi>
