@@ -47,6 +47,13 @@ export default function LeaderboardPreview() {
     return <span className="text-muted-foreground font-mono w-5 inline-block text-center">{rank}</span>;
   };
 
+  const getRankPrize = (rank: number) => {
+    if (rank === 1) return "פרס חתול 🐱";
+    if (rank === 2) return "פרס ליוויתן 🐋";
+    if (rank === 3) return "פרס רכבת 🚂";
+    return null;
+  };
+
   const getRankClass = (rank: number) => {
     if (rank === 1) return "bg-accent/10 border-accent/30 text-accent-foreground font-bold";
     if (rank === 2) return "bg-muted/50 border-muted text-foreground font-semibold";
@@ -64,7 +71,12 @@ export default function LeaderboardPreview() {
     >
       <div className="flex items-center gap-3">
         <div className="text-xl w-8 text-center flex justify-center">{getRankMedal(entry.rank)}</div>
-        <div className="font-medium">{entry.username}</div>
+        <div className="flex flex-col">
+          <div className="font-medium">{entry.username}</div>
+          {getRankPrize(entry.rank) && (
+            <div className="text-[11px] text-muted-foreground font-normal">{getRankPrize(entry.rank)}</div>
+          )}
+        </div>
       </div>
       <div className="font-bold font-mono text-lg">{entry.totalPoints} <span className="text-xs font-normal text-muted-foreground mr-1">נק'</span></div>
     </motion.div>
