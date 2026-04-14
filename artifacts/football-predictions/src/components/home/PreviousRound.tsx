@@ -92,7 +92,6 @@ export default function PreviousRound() {
     <div className="mb-6">
       <div className="flex items-center gap-2 mb-4">
         <span className="text-base font-semibold text-muted-foreground">מחזורים קודמים</span>
-        <span className="text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground font-medium">{rounds.length}</span>
       </div>
       {rounds.map((round) => (
         <PreviousRoundSection key={round.id} round={round} isAdmin={isAdmin} defaultExpanded={false} />
