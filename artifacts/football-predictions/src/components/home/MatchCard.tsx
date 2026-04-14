@@ -76,16 +76,16 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
           animate={{ scale: 1, opacity: 1 }}
           className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-sm font-semibold ${badgeColor}`}
         >
-          {/* Row 1: label + score */}
+          {/* Row 1: score + label */}
           <div className="flex items-center gap-1">
             {icon}
             {hasPred ? (
               <>
-                <span className="font-medium">הניחוש שלך</span>
-                <span className="opacity-50">:</span>
                 <span dir="ltr" className="font-black font-mono text-base leading-none tracking-tight">
                   {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
                 </span>
+                <span className="opacity-50">:</span>
+                <span className="font-medium">הניחוש שלך</span>
               </>
             ) : (
               <span className="font-medium">לא שלחת ניחוש</span>
