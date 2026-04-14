@@ -92,8 +92,8 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
             )}
           </div>
           {/* Row 2: points on separate line */}
-          <div className="flex items-center gap-1 text-xs opacity-80">
-            <span dir="ltr" className="font-bold">{effectivePts}</span>
+          <div className="flex items-center gap-1 text-xs opacity-80" dir="ltr">
+            <span className="font-bold">{effectivePts}</span>
             <span>נקודות</span>
           </div>
         </motion.div>
