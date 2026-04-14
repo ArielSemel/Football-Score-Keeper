@@ -88,17 +88,16 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
         {/* User's prediction — or "no prediction" note */}
         {hasPred ? (
           <div
-            dir="ltr"
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold ${predictionColorClass}`}
           >
-            <span>הניחוש שלך</span>
-            <span>:</span>
-            <span className="font-mono text-sm">
-              {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
-            </span>
             {pts === 3 ? <CheckCircle2 className="w-3.5 h-3.5 text-green-600" /> :
              pts === 1 ? <Check className="w-3.5 h-3.5 text-amber-600" /> :
              <XCircle className="w-3.5 h-3.5 text-red-600" />}
+            <span className="font-mono text-sm">
+              {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
+            </span>
+            <span>:</span>
+            <span>הניחוש שלך</span>
           </div>
         ) : (
           <div className="text-[11px] text-red-500 font-medium">לא שלחת ניחוש במחזור זה</div>
