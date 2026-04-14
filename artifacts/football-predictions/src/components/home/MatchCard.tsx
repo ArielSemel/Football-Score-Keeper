@@ -63,8 +63,8 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
 
     return (
       <div className="flex flex-col items-center gap-2">
-        {/* Actual result — home on right (RTL), away on left */}
-        <div className="flex items-center gap-1 text-3xl font-black tracking-tight font-mono">
+        {/* Actual result — home on right (RTL first=right), away on left */}
+        <div dir="rtl" className="flex items-center gap-1 text-3xl font-black tracking-tight font-mono">
           <span>{match.homeScore}</span>
           <span className="text-muted-foreground/50 text-xl">-</span>
           <span>{match.awayScore}</span>
@@ -76,8 +76,8 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
           animate={{ scale: 1, opacity: 1 }}
           className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-sm font-semibold ${badgeColor}`}
         >
-          {/* Row 1: score + label */}
-          <div className="flex items-center gap-1">
+          {/* Row 1: icon+score on RIGHT, label on LEFT */}
+          <div dir="rtl" className="flex items-center gap-1">
             {icon}
             {hasPred ? (
               <>
@@ -91,9 +91,9 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               <span className="font-medium">לא שלחת ניחוש</span>
             )}
           </div>
-          {/* Row 2: points on separate line */}
-          <div className="flex items-center gap-1 text-xs opacity-80">
-            <span dir="ltr" className="font-bold">{effectivePts}</span>
+          {/* Row 2: pts on RIGHT, label on LEFT */}
+          <div dir="rtl" className="flex items-center gap-1 text-xs opacity-80">
+            <span className="font-bold">{effectivePts}</span>
             <span className="opacity-50">:</span>
             <span>נקודות</span>
           </div>
@@ -108,7 +108,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
     if (hasPred) {
       return (
         <div className="flex flex-col items-center gap-1">
-          <div className="flex items-center gap-2 text-2xl font-black font-mono bg-primary/10 border-2 border-primary/30 rounded-xl px-4 py-2">
+          <div dir="rtl" className="flex items-center gap-2 text-2xl font-black font-mono bg-primary/10 border-2 border-primary/30 rounded-xl px-4 py-2">
             <span>{predictedHome}</span>
             <span className="text-muted-foreground text-lg">-</span>
             <span>{predictedAway}</span>
@@ -152,7 +152,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
         })()}
 
         <div className="p-4">
-          <div className="flex items-center justify-between gap-4">
+          <div dir="rtl" className="flex items-center justify-between gap-4">
 
             {/* Home Team — right side in RTL */}
             <div className="flex flex-col items-center flex-1 gap-2">
@@ -172,7 +172,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               ) : isLocked ? (
                 renderLockedPrediction()
               ) : (
-                <div className="flex items-center gap-2">
+                <div dir="rtl" className="flex items-center gap-2">
                   <Input
                     type="number"
                     min="0"
