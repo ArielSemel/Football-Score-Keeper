@@ -2,7 +2,7 @@ import { MatchWithDetails } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { CheckCircle2, XCircle, Check } from "lucide-react";
+import { CheckCircle2, XCircle, Minus } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface MatchCardProps {
@@ -47,6 +47,16 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
       return <div className="text-sm text-muted-foreground bg-muted px-3 py-2 rounded-lg">ממתין לתוצאה</div>;
     }
 
+    const effectivePts = hasPred ? (pts ?? 0) : 0;
+    const badgeColor =
+      effectivePts === 3 ? "bg-green-50 border-green-300 text-green-800" :
+      effectivePts === 1 ? "bg-amber-50 border-amber-300 text-amber-800" :
+      "bg-red-50 border-red-300 text-red-800";
+    const icon =
+      effectivePts === 3 ? <CheckCircle2 className="w-3.5 h-3.5 text-green-600" /> :
+      effectivePts === 1 ? <Minus className="w-3.5 h-3.5 text-amber-600" /> :
+      <XCircle className="w-3.5 h-3.5 text-red-600" />;
+
     return (
       <div className="flex flex-col items-center gap-2">
         {/* Actual result */}
@@ -56,52 +66,26 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
           <span>{match.awayScore}</span>
         </div>
 
-        {/* Points badge */}
-        {hasPred && pts != null ? (
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border ${
-              pts === 3 ? "text-green-700 bg-green-50 border-green-200" :
-              pts === 1 ? "text-amber-700 bg-amber-50 border-amber-200" :
-              "text-red-700 bg-red-50 border-red-200"
-            }`}
-          >
-            {pts === 3 && <CheckCircle2 className="w-3 h-3" />}
-            {pts === 1 && <Check className="w-3 h-3" />}
-            {pts === 0 && <XCircle className="w-3 h-3" />}
-            <span>
-              {pts === 3 ? "בול פגיעה! (3 נק')" : pts === 1 ? "כיוון נכון (1 נק')" : "פספוס (0 נק')"}
-            </span>
-          </motion.div>
-        ) : !hasPred ? (
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border text-red-700 bg-red-50 border-red-200"
-          >
-            <XCircle className="w-3 h-3" />
-            <span>לא שלחת ניחוש (0 נק')</span>
-          </motion.div>
-        ) : null}
-
-        {/* User's prediction — or "no prediction" note */}
-        {hasPred ? (
-          <div
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold ${predictionColorClass}`}
-          >
-            {pts === 3 ? <CheckCircle2 className="w-3.5 h-3.5 text-green-600" /> :
-             pts === 1 ? <Check className="w-3.5 h-3.5 text-amber-600" /> :
-             <XCircle className="w-3.5 h-3.5 text-red-600" />}
-            <span className="font-mono text-sm">
-              {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
-            </span>
-            <span>:</span>
-            <span>הניחוש שלך</span>
-          </div>
-        ) : (
-          <div className="text-[11px] text-red-500 font-medium">לא שלחת ניחוש במחזור זה</div>
-        )}
+        {/* Single combined prediction badge */}
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold ${badgeColor}`}
+        >
+          {icon}
+          <span dir="ltr">({effectivePts} נק')</span>
+          {hasPred ? (
+            <>
+              <span className="font-mono text-sm">
+                {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
+              </span>
+              <span>:</span>
+              <span>הניחוש שלך</span>
+            </>
+          ) : (
+            <span>לא שלחת ניחוש</span>
+          )}
+        </motion.div>
       </div>
     );
   };
