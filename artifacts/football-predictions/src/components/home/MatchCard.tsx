@@ -63,8 +63,8 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
 
     return (
       <div className="flex flex-col items-center gap-2">
-        {/* Actual result */}
-        <div dir="ltr" className="flex items-center gap-1 text-3xl font-black tracking-tight font-mono">
+        {/* Actual result — home on right (RTL), away on left */}
+        <div className="flex items-center gap-1 text-3xl font-black tracking-tight font-mono">
           <span>{match.homeScore}</span>
           <span className="text-muted-foreground/50 text-xl">-</span>
           <span>{match.awayScore}</span>
@@ -108,7 +108,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
     if (hasPred) {
       return (
         <div className="flex flex-col items-center gap-1">
-          <div dir="ltr" className="flex items-center gap-2 text-2xl font-black font-mono bg-primary/10 border-2 border-primary/30 rounded-xl px-4 py-2">
+          <div className="flex items-center gap-2 text-2xl font-black font-mono bg-primary/10 border-2 border-primary/30 rounded-xl px-4 py-2">
             <span>{predictedHome}</span>
             <span className="text-muted-foreground text-lg">-</span>
             <span>{predictedAway}</span>
@@ -172,7 +172,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               ) : isLocked ? (
                 renderLockedPrediction()
               ) : (
-                <div dir="ltr" className="flex items-center gap-2">
+                <div className="flex items-center gap-2">
                   <Input
                     type="number"
                     min="0"
@@ -218,7 +218,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               <span>תיקו ({drawPct}%)</span>
               <span className="text-blue-600 font-semibold">{match.awayTeam} ({awayWinPct}%)</span>
             </div>
-            <div className="flex h-1.5 w-full rounded-full overflow-hidden bg-muted" style={{ direction: 'ltr' }}>
+            <div className="flex h-1.5 w-full rounded-full overflow-hidden bg-muted">
               <div style={{ width: `${homeWinPct}%` }} className="bg-green-500 transition-all duration-500" />
               <div style={{ width: `${drawPct}%` }} className="bg-slate-300 transition-all duration-500" />
               <div style={{ width: `${awayWinPct}%` }} className="bg-blue-500 transition-all duration-500" />
