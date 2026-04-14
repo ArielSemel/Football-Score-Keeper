@@ -2,7 +2,7 @@ import { MatchWithDetails } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { CheckCircle2, XCircle, Minus } from "lucide-react";
+import { CheckCircle2, XCircle, Check } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface MatchCardProps {
@@ -49,13 +49,17 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
 
     const effectivePts = hasPred ? (pts ?? 0) : 0;
     const badgeColor =
-      effectivePts === 3 ? "bg-green-50 border-green-300 text-green-800" :
-      effectivePts === 1 ? "bg-amber-50 border-amber-300 text-amber-800" :
-      "bg-red-50 border-red-300 text-red-800";
+      effectivePts === 3 ? "bg-green-100 text-green-900" :
+      effectivePts === 1 ? "bg-amber-100 text-amber-900" :
+      "bg-red-100 text-red-900";
+    const iconColor =
+      effectivePts === 3 ? "text-green-600" :
+      effectivePts === 1 ? "text-amber-500" :
+      "text-red-600";
     const icon =
-      effectivePts === 3 ? <CheckCircle2 className="w-3.5 h-3.5 text-green-600" /> :
-      effectivePts === 1 ? <Minus className="w-3.5 h-3.5 text-amber-600" /> :
-      <XCircle className="w-3.5 h-3.5 text-red-600" />;
+      effectivePts === 3 ? <CheckCircle2 className={`w-4 h-4 ${iconColor}`} /> :
+      effectivePts === 1 ? <Check className={`w-4 h-4 ${iconColor}`} /> :
+      <XCircle className={`w-4 h-4 ${iconColor}`} />;
 
     return (
       <div className="flex flex-col items-center gap-2">
@@ -70,20 +74,25 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold ${badgeColor}`}
+          className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-semibold ${badgeColor}`}
         >
           {icon}
-          <span dir="ltr">({effectivePts} נק')</span>
+          <span className="font-black text-base leading-none">{effectivePts}</span>
+          <span className="text-xs font-medium opacity-75">נק׳</span>
           {hasPred ? (
             <>
-              <span className="font-mono text-sm">
+              <span className="mx-1 opacity-30">|</span>
+              <span className="font-black font-mono text-base leading-none tracking-tight">
                 {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
               </span>
-              <span>:</span>
-              <span>הניחוש שלך</span>
+              <span className="opacity-50">:</span>
+              <span className="font-medium">הניחוש שלך</span>
             </>
           ) : (
-            <span>לא שלחת ניחוש</span>
+            <>
+              <span className="mx-1 opacity-30">|</span>
+              <span className="font-medium">לא שלחת ניחוש</span>
+            </>
           )}
         </motion.div>
       </div>
