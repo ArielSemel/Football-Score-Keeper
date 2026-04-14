@@ -76,12 +76,12 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
           animate={{ scale: 1, opacity: 1 }}
           className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-sm font-semibold ${badgeColor}`}
         >
-          {/* Row 1: icon+score on RIGHT, label on LEFT */}
-          <div dir="rtl" className="flex items-center gap-1">
+          {/* Row 1: icon+score on LEFT, label on RIGHT */}
+          <div dir="ltr" className="flex items-center gap-1">
             {icon}
             {hasPred ? (
               <>
-                <span dir="ltr" className="font-black font-mono text-base leading-none tracking-tight">
+                <span className="font-black font-mono text-base leading-none tracking-tight">
                   {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
                 </span>
                 <span className="opacity-50">:</span>
@@ -91,8 +91,8 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               <span className="font-medium">לא שלחת ניחוש</span>
             )}
           </div>
-          {/* Row 2: pts on RIGHT, label on LEFT */}
-          <div dir="rtl" className="flex items-center gap-1 text-xs opacity-80">
+          {/* Row 2: pts on LEFT, label on RIGHT */}
+          <div dir="ltr" className="flex items-center gap-1 text-xs opacity-80">
             <span className="font-bold">{effectivePts}</span>
             <span className="opacity-50">:</span>
             <span>נקודות</span>

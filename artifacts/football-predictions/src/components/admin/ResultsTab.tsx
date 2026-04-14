@@ -192,7 +192,7 @@ export default function ResultsTab() {
                           </div>
 
                           <div className="flex flex-col items-center gap-0.5 shrink-0">
-                            <div dir="ltr" className="flex items-center gap-1">
+                            <div dir="rtl" className="flex items-center gap-1">
                               <div className="flex flex-col items-center gap-0.5">
                                 <span className="text-[10px] text-muted-foreground font-medium">בית</span>
                                 <Input
