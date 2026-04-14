@@ -40,18 +40,24 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
     "bg-muted border-muted-foreground/20 text-muted-foreground";
 
   const renderFinishedScore = () => {
-    if (match.homeScore == null || match.awayScore == null) {
+    const hasScore = match.homeScore != null && match.awayScore != null;
+    const hasPred = !!match.userPrediction;
+
+    if (!hasScore) {
       return <div className="text-sm text-muted-foreground bg-muted px-3 py-2 rounded-lg">ממתין לתוצאה</div>;
     }
+
     return (
       <div className="flex flex-col items-center gap-2">
+        {/* Actual result */}
         <div dir="ltr" className="flex items-center gap-1 text-3xl font-black tracking-tight font-mono">
           <span>{match.homeScore}</span>
           <span className="text-muted-foreground/50 text-xl">-</span>
           <span>{match.awayScore}</span>
         </div>
 
-        {pts != null && (
+        {/* Points badge */}
+        {hasPred && pts != null ? (
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -68,20 +74,30 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               {pts === 3 ? "בול פגיעה! (3 נק')" : pts === 1 ? "כיוון נכון (1 נק')" : "פספוס (0 נק')"}
             </span>
           </motion.div>
-        )}
-
-        {match.userPrediction && (
-          <div
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold ${predictionColorClass}`}
+        ) : !hasPred ? (
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border text-red-700 bg-red-50 border-red-200"
           >
+            <XCircle className="w-3 h-3" />
+            <span>לא שלחת ניחוש (0 נק')</span>
+          </motion.div>
+        ) : null}
+
+        {/* User's prediction — or "no prediction" note */}
+        {hasPred ? (
+          <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold ${predictionColorClass}`}>
             <span>הניחוש שלך:</span>
             <span dir="ltr" className="font-mono text-sm">
-              {match.userPrediction.predictedHome}-{match.userPrediction.predictedAway}
+              {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
             </span>
             {pts === 3 && <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />}
             {pts === 1 && <Check className="w-3.5 h-3.5 text-amber-600" />}
             {pts === 0 && <XCircle className="w-3.5 h-3.5 text-red-600" />}
           </div>
+        ) : (
+          <div className="text-[11px] text-red-500 font-medium">לא שלחת ניחוש במחזור זה</div>
         )}
       </div>
     );
@@ -103,8 +119,10 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
       );
     }
     return (
-      <div dir="ltr" className="text-2xl font-black font-mono text-muted-foreground/30">
-        - : -
+      <div className="flex flex-col items-center gap-1.5">
+        <div dir="ltr" className="text-2xl font-black font-mono text-muted-foreground/25">- : -</div>
+        <span className="text-[11px] text-red-500 font-medium">לא שלחת ניחוש</span>
+        <span className="text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">0 נק'</span>
       </div>
     );
   };
