@@ -4,14 +4,52 @@ import {
   getAdminGetUsersQueryKey,
   useAdminDeleteUser
 } from "@workspace/api-client-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Trash2, KeyRound } from "lucide-react";
+import { Trash2, KeyRound, History, ChevronDown, ChevronUp } from "lucide-react";
+
+function LoginLogs({ userId, username }: { userId: number; username: string }) {
+  const token = localStorage.getItem("auth_token");
+  const { data: logs, isLoading } = useQuery<{ id: number; loginAt: string }[]>({
+    queryKey: ["login-logs", userId],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/users/${userId}/login-logs`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error("Failed to load");
+      return res.json();
+    }
+  });
+
+  if (isLoading) return <div className="text-xs text-muted-foreground px-4 py-2">טוען לוגים...</div>;
+  if (!logs?.length) return <div className="text-xs text-muted-foreground px-4 py-3 text-center">אין לוגים עבור {username}</div>;
+
+  return (
+    <div className="border-t bg-muted/20">
+      <div className="px-4 py-2 text-xs font-semibold text-muted-foreground border-b">
+        היסטוריית התחברויות ({logs.length})
+      </div>
+      <div className="max-h-48 overflow-y-auto">
+        {logs.map(log => {
+          const d = new Date(log.loginAt);
+          const date = d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: "numeric" });
+          const time = d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          return (
+            <div key={log.id} className="flex items-center justify-between px-4 py-1.5 text-xs border-b last:border-0 hover:bg-muted/30">
+              <span className="text-muted-foreground font-mono">{time}</span>
+              <span className="text-foreground font-medium">{date}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export default function UsersTab() {
   const { toast } = useToast();
@@ -21,6 +59,7 @@ export default function UsersTab() {
   });
   const [newPassword, setNewPassword] = useState("");
   const [isResetting, setIsResetting] = useState(false);
+  const [expandedLogs, setExpandedLogs] = useState<Set<number>>(new Set());
 
   const { data: users, isLoading } = useAdminGetUsers({
     query: { queryKey: getAdminGetUsersQueryKey() }
@@ -73,6 +112,15 @@ export default function UsersTab() {
     }
   };
 
+  const toggleLogs = (userId: number) => {
+    setExpandedLogs(prev => {
+      const next = new Set(prev);
+      if (next.has(userId)) next.delete(userId);
+      else next.add(userId);
+      return next;
+    });
+  };
+
   return (
     <>
       <Card>
@@ -86,46 +134,65 @@ export default function UsersTab() {
           ) : !users?.length ? (
             <div className="text-center p-4 text-muted-foreground border border-dashed rounded-lg">אין משתמשים במערכת</div>
           ) : (
-            <div className="rounded-md border">
+            <div className="rounded-md border overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="text-right w-[60px]">ID</TableHead>
                     <TableHead className="text-right">שם משתמש</TableHead>
                     <TableHead className="text-right">נקודות</TableHead>
-                    <TableHead className="text-right w-[140px]">פעולות</TableHead>
+                    <TableHead className="text-right w-[160px]">פעולות</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {users.map(user => (
-                    <TableRow key={user.id}>
-                      <TableCell className="font-mono text-muted-foreground text-sm">{user.id}</TableCell>
-                      <TableCell className="font-medium">{user.username}</TableCell>
-                      <TableCell className="font-bold text-primary">{user.totalPoints}</TableCell>
-                      <TableCell>
-                        <div className="flex gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => openResetDialog(user.id, user.username)}
-                            className="h-8 px-2 text-muted-foreground hover:text-foreground"
-                            title="איפוס סיסמה"
-                          >
-                            <KeyRound className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDelete(user.id, user.username)}
-                            disabled={deleteMutation.isPending}
-                            className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 px-2"
-                            title="מחק משתמש"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
+                    <>
+                      <TableRow key={user.id}>
+                        <TableCell className="font-mono text-muted-foreground text-sm">{user.id}</TableCell>
+                        <TableCell className="font-medium">{user.username}</TableCell>
+                        <TableCell className="font-bold text-primary">{user.totalPoints}</TableCell>
+                        <TableCell>
+                          <div className="flex gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => toggleLogs(user.id)}
+                              className="h-8 px-2 text-muted-foreground hover:text-foreground"
+                              title="לוג התחברויות"
+                            >
+                              <History className="w-4 h-4" />
+                              {expandedLogs.has(user.id) ? <ChevronUp className="w-3 h-3 mr-0.5" /> : <ChevronDown className="w-3 h-3 mr-0.5" />}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openResetDialog(user.id, user.username)}
+                              className="h-8 px-2 text-muted-foreground hover:text-foreground"
+                              title="איפוס סיסמה"
+                            >
+                              <KeyRound className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDelete(user.id, user.username)}
+                              disabled={deleteMutation.isPending}
+                              className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 px-2"
+                              title="מחק משתמש"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                      {expandedLogs.has(user.id) && (
+                        <TableRow key={`logs-${user.id}`}>
+                          <TableCell colSpan={4} className="p-0">
+                            <LoginLogs userId={user.id} username={user.username} />
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </>
                   ))}
                 </TableBody>
               </Table>

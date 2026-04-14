@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
-import { db, usersTable, roundsTable, matchesTable, predictionsTable, pointsTable } from "@workspace/db";
+import { db, usersTable, roundsTable, matchesTable, predictionsTable, pointsTable, loginLogsTable } from "@workspace/db";
 import { eq, and, desc, asc } from "drizzle-orm";
 import {
   AdminLoginBody,
@@ -287,6 +287,17 @@ router.post("/admin/reset/full", requireAdmin, async (_req, res): Promise<void> 
   await db.delete(roundsTable);
   await db.delete(pointsTable);
   res.json({ success: true, message: "Full reset done" });
+});
+
+router.get("/admin/users/:userId/login-logs", requireAdmin, async (req, res): Promise<void> => {
+  const userId = parseInt(req.params.userId);
+  if (isNaN(userId)) { res.status(400).json({ error: "Invalid userId" }); return; }
+  const logs = await db
+    .select()
+    .from(loginLogsTable)
+    .where(eq(loginLogsTable.userId, userId))
+    .orderBy(desc(loginLogsTable.loginAt));
+  res.json(logs.map(l => ({ id: l.id, loginAt: l.loginAt })));
 });
 
 async function recalculateAllPoints(): Promise<void> {

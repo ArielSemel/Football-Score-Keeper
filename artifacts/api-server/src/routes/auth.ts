@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
-import { db, usersTable, pointsTable } from "@workspace/db";
+import { db, usersTable, pointsTable, loginLogsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import {
   RegisterBody,
@@ -56,6 +56,8 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     res.status(401).json({ error: "שם משתמש או סיסמה שגויים" });
     return;
   }
+
+  await db.insert(loginLogsTable).values({ userId: user.id });
 
   const token = signToken({ userId: user.id, username: user.username, isAdmin: user.isAdmin });
   res.json(LoginResponse.parse({ token, userId: user.id, username: user.username, isAdmin: user.isAdmin }));
