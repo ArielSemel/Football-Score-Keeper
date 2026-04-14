@@ -3,18 +3,32 @@ import CurrentRound from "@/components/home/CurrentRound";
 import PreviousRound from "@/components/home/PreviousRound";
 import { useAuth } from "@/lib/auth";
 
+const LIGA_LOGO_URL = "https://upload.wikimedia.org/wikipedia/he/c/c7/Logo_winner_ligat.png";
+
 export default function Home() {
   const { user } = useAuth();
+  const loggedIn = !!user;
 
   return (
-    <div className="animate-in fade-in duration-500 pb-20">
+    <div className="animate-in fade-in duration-500 pb-20 relative">
       <LeaderboardPreview />
-      {user && !user.isAdmin && (
+
+      {loggedIn && !user.isAdmin ? (
         <>
           <CurrentRound />
           <PreviousRound />
         </>
-      )}
+      ) : !loggedIn ? (
+        <div className="flex flex-col items-center justify-center mt-6 select-none pointer-events-none">
+          <img
+            src={LIGA_LOGO_URL}
+            alt="ליגת העל"
+            className="w-52 max-w-[65vw] opacity-20"
+            draggable={false}
+            onError={e => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
