@@ -70,25 +70,32 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
           <span>{match.awayScore}</span>
         </div>
 
-        {/* Single combined prediction badge */}
+        {/* Prediction badge */}
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-semibold ${badgeColor}`}
+          className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-sm font-semibold ${badgeColor}`}
         >
-          {icon}
-          <span className="text-sm font-semibold">(נקודות {effectivePts})</span>
-          {hasPred ? (
-            <>
-              <span className="font-black font-mono text-base leading-none tracking-tight">
-                {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
-              </span>
-              <span className="opacity-50">:</span>
-              <span className="font-medium">הניחוש שלך</span>
-            </>
-          ) : (
-            <span className="font-medium">לא שלחת ניחוש</span>
-          )}
+          {/* Row 1: label + score */}
+          <div className="flex items-center gap-1">
+            {icon}
+            {hasPred ? (
+              <>
+                <span className="font-medium">הניחוש שלך</span>
+                <span className="opacity-50">:</span>
+                <span dir="ltr" className="font-black font-mono text-base leading-none tracking-tight">
+                  {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
+                </span>
+              </>
+            ) : (
+              <span className="font-medium">לא שלחת ניחוש</span>
+            )}
+          </div>
+          {/* Row 2: points on separate line */}
+          <div className="flex items-center gap-1 text-xs opacity-80">
+            <span dir="ltr" className="font-bold">{effectivePts}</span>
+            <span>נקודות</span>
+          </div>
         </motion.div>
       </div>
     );
