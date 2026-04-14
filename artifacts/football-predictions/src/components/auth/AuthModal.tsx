@@ -11,7 +11,7 @@ import { useLogin, useRegister, getGetCurrentRoundQueryKey, getGetLeaderboardQue
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { Trophy, LogIn, UserPlus } from "lucide-react";
+import { Trophy, LogIn, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const authSchema = z.object({
@@ -94,12 +94,12 @@ export default function AuthModal({ open, onOpenChange }: { open: boolean; onOpe
         <div className="px-6 pt-5 pb-6">
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-5 rounded-xl bg-muted h-10">
-              <TabsTrigger value="login" className="rounded-lg text-sm font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                <LogIn className="w-3.5 h-3.5 ml-2 shrink-0" />
+              <TabsTrigger value="login" className="rounded-lg text-sm font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2">
+                <LogIn className="w-3.5 h-3.5 shrink-0" />
                 התחברות
               </TabsTrigger>
-              <TabsTrigger value="register" className="rounded-lg text-sm font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                <UserPlus className="w-3.5 h-3.5 ml-2 shrink-0" />
+              <TabsTrigger value="register" className="rounded-lg text-sm font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2">
+                <User className="w-3.5 h-3.5 shrink-0" />
                 הרשמה
               </TabsTrigger>
             </TabsList>
