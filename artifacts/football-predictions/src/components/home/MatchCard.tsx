@@ -76,14 +76,17 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
           animate={{ scale: 1, opacity: 1 }}
           className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-sm font-semibold ${badgeColor}`}
         >
-          {/* Row 1: icon+score on LEFT, label on RIGHT */}
+          {/* Row 1: icon + score (RTL so home=right, away=left, matching score display) + label */}
           <div dir="ltr" className="flex items-center gap-1">
             {icon}
             {hasPred ? (
               <>
-                <span className="font-black font-mono text-base leading-none tracking-tight">
-                  {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
-                </span>
+                {/* Use RTL flex so predictedHome appears on RIGHT (home side) and predictedAway on LEFT (away side) */}
+                <div dir="rtl" className="flex items-center gap-0.5 font-black font-mono text-base leading-none tracking-tight">
+                  <span>{match.userPrediction!.predictedHome}</span>
+                  <span className="opacity-60">-</span>
+                  <span>{match.userPrediction!.predictedAway}</span>
+                </div>
                 <span className="opacity-50">:</span>
                 <span className="font-medium">הניחוש שלך</span>
               </>
@@ -173,25 +176,33 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
                 renderLockedPrediction()
               ) : (
                 <div dir="rtl" className="flex items-center gap-2">
-                  <Input
-                    type="number"
-                    min="0"
-                    max="20"
-                    className="w-12 h-14 text-center text-xl font-bold p-0 rounded-xl bg-muted/20 border-2 focus-visible:ring-accent font-mono"
-                    value={predictedHome !== undefined && predictedHome !== null ? predictedHome : ""}
-                    onChange={(e) => handleHomeChange(e.target.value)}
-                    placeholder="-"
-                  />
-                  <span className="text-muted-foreground font-bold">-</span>
-                  <Input
-                    type="number"
-                    min="0"
-                    max="20"
-                    className="w-12 h-14 text-center text-xl font-bold p-0 rounded-xl bg-muted/20 border-2 focus-visible:ring-accent font-mono"
-                    value={predictedAway !== undefined && predictedAway !== null ? predictedAway : ""}
-                    onChange={(e) => handleAwayChange(e.target.value)}
-                    placeholder="-"
-                  />
+                  {/* Home input — right side in RTL, matching home team column */}
+                  <div className="flex flex-col items-center gap-0.5">
+                    <Input
+                      type="number"
+                      min="0"
+                      max="20"
+                      className="w-12 h-14 text-center text-xl font-bold p-0 rounded-xl bg-muted/20 border-2 focus-visible:ring-accent font-mono"
+                      value={predictedHome !== undefined && predictedHome !== null ? predictedHome : ""}
+                      onChange={(e) => handleHomeChange(e.target.value)}
+                      placeholder="-"
+                    />
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">בית</span>
+                  </div>
+                  <span className="text-muted-foreground font-bold mb-4">-</span>
+                  {/* Away input — left side in RTL, matching away team column */}
+                  <div className="flex flex-col items-center gap-0.5">
+                    <Input
+                      type="number"
+                      min="0"
+                      max="20"
+                      className="w-12 h-14 text-center text-xl font-bold p-0 rounded-xl bg-muted/20 border-2 focus-visible:ring-accent font-mono"
+                      value={predictedAway !== undefined && predictedAway !== null ? predictedAway : ""}
+                      onChange={(e) => handleAwayChange(e.target.value)}
+                      placeholder="-"
+                    />
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">חוץ</span>
+                  </div>
                 </div>
               )}
             </div>
@@ -210,15 +221,16 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
           </div>
         </div>
 
-        {/* Stats Bar */}
+        {/* Stats Bar — RTL: home label on RIGHT, away label on LEFT, matching team columns */}
         {match.stats.totalPredictions > 0 && (
           <div className="px-4 pb-3">
-            <div className="flex justify-between text-[10px] text-muted-foreground mb-1 font-medium px-1">
+            <div dir="rtl" className="flex justify-between text-[10px] text-muted-foreground mb-1 font-medium px-1">
               <span className="text-green-700 font-semibold">{match.homeTeam} ({homeWinPct}%)</span>
               <span>תיקו ({drawPct}%)</span>
               <span className="text-blue-600 font-semibold">{match.awayTeam} ({awayWinPct}%)</span>
             </div>
-            <div className="flex h-1.5 w-full rounded-full overflow-hidden bg-muted">
+            {/* Bar also RTL: home (green) starts from RIGHT, away (blue) from LEFT */}
+            <div dir="rtl" className="flex h-1.5 w-full rounded-full overflow-hidden bg-muted">
               <div style={{ width: `${homeWinPct}%` }} className="bg-green-500 transition-all duration-500" />
               <div style={{ width: `${drawPct}%` }} className="bg-slate-300 transition-all duration-500" />
               <div style={{ width: `${awayWinPct}%` }} className="bg-blue-500 transition-all duration-500" />
