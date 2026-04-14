@@ -88,10 +88,10 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
         {/* User's prediction — or "no prediction" note */}
         {hasPred ? (
           <div
-            style={{ display: 'inline-grid', gridTemplateColumns: 'auto auto auto auto', alignItems: 'center', gap: '4px' }}
-            className={`px-3 py-1.5 rounded-lg border text-xs font-bold ${predictionColorClass}`}
+            dir="ltr"
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold ${predictionColorClass}`}
           >
-            <bdi>הניחוש שלך</bdi>
+            <span>הניחוש שלך</span>
             <span>:</span>
             <span className="font-mono text-sm">
               {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
