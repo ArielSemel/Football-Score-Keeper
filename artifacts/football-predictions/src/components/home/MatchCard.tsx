@@ -77,11 +77,9 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
           className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-semibold ${badgeColor}`}
         >
           {icon}
-          <span className="font-black text-base leading-none">{effectivePts}</span>
-          <span className="text-xs font-medium opacity-75">נק׳</span>
+          <span className="text-sm font-semibold">(נק׳ {effectivePts})</span>
           {hasPred ? (
             <>
-              <span className="mx-1 opacity-30">|</span>
               <span className="font-black font-mono text-base leading-none tracking-tight">
                 {match.userPrediction!.predictedHome}-{match.userPrediction!.predictedAway}
               </span>
@@ -89,10 +87,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               <span className="font-medium">הניחוש שלך</span>
             </>
           ) : (
-            <>
-              <span className="mx-1 opacity-30">|</span>
-              <span className="font-medium">לא שלחת ניחוש</span>
-            </>
+            <span className="font-medium">לא שלחת ניחוש</span>
           )}
         </motion.div>
       </div>
