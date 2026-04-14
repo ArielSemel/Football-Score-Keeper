@@ -127,18 +127,18 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
           const dateStr = d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric" });
           const timeStr = d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
           return (
-            <div className="flex items-center gap-2 px-4 py-2 bg-primary/5 border-b border-primary/10">
-              <div className="flex-1 h-px bg-primary/15" />
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-primary/50 shrink-0">
-                <Calendar className="w-3 h-3" />
+            <div className="flex items-center gap-3 px-4 py-2.5 bg-primary/10 border-b border-primary/20">
+              <div className="flex-1 h-px bg-primary/30" />
+              <div className="flex items-center gap-2 text-xs font-bold text-primary/70 shrink-0">
+                <Calendar className="w-3.5 h-3.5" />
                 <span>{dayName}</span>
-                <span className="text-primary/25">·</span>
+                <span className="text-primary/40">·</span>
                 <span>{dateStr}</span>
-                <span className="text-primary/25">·</span>
-                <Clock className="w-3 h-3" />
+                <span className="text-primary/40">·</span>
+                <Clock className="w-3.5 h-3.5" />
                 <span>{timeStr}</span>
               </div>
-              <div className="flex-1 h-px bg-primary/15" />
+              <div className="flex-1 h-px bg-primary/30" />
             </div>
           );
         })()}
