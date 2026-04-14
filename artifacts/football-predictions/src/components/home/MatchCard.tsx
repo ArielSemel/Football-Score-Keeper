@@ -152,9 +152,9 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
         })()}
 
         <div className="p-4">
-          <div className="flex items-center justify-between gap-4" dir="ltr">
+          <div className="flex items-center justify-between gap-4">
 
-            {/* Home Team */}
+            {/* Home Team — right side in RTL */}
             <div className="flex flex-col items-center flex-1 gap-2">
               <Avatar className="w-12 h-12 border-2 border-muted shadow-sm">
                 <AvatarImage src={match.homeLogoUrl || undefined} alt={match.homeTeam} />
@@ -196,7 +196,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               )}
             </div>
 
-            {/* Away Team */}
+            {/* Away Team — left side in RTL */}
             <div className="flex flex-col items-center flex-1 gap-2">
               <Avatar className="w-12 h-12 border-2 border-muted shadow-sm">
                 <AvatarImage src={match.awayLogoUrl || undefined} alt={match.awayTeam} />
@@ -212,8 +212,8 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
 
         {/* Stats Bar */}
         {match.stats.totalPredictions > 0 && (
-          <div className="px-4 pb-3" style={{ direction: 'ltr' }}>
-            <div className="flex justify-between text-[10px] text-muted-foreground mb-1 font-medium px-1" style={{ direction: 'ltr' }}>
+          <div className="px-4 pb-3">
+            <div className="flex justify-between text-[10px] text-muted-foreground mb-1 font-medium px-1">
               <span className="text-green-700 font-semibold">{match.homeTeam} ({homeWinPct}%)</span>
               <span>תיקו ({drawPct}%)</span>
               <span className="text-blue-600 font-semibold">{match.awayTeam} ({awayWinPct}%)</span>
