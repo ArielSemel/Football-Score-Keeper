@@ -283,9 +283,11 @@ router.post("/admin/reset/predictions", requireAdmin, async (_req, res): Promise
 
 router.post("/admin/reset/full", requireAdmin, async (_req, res): Promise<void> => {
   await db.delete(predictionsTable);
+  await db.delete(pointsTable);
+  await db.delete(loginLogsTable);
+  await db.delete(usersTable);
   await db.delete(matchesTable);
   await db.delete(roundsTable);
-  await db.delete(pointsTable);
   res.json({ success: true, message: "Full reset done" });
 });
 
