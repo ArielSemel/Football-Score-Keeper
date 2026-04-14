@@ -77,7 +77,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
           className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-semibold ${badgeColor}`}
         >
           {icon}
-          <span dir="ltr" className="text-sm font-semibold">({effectivePts} נק׳)</span>
+          <span dir="ltr" className="text-sm font-semibold">({effectivePts} נקודות)</span>
           {hasPred ? (
             <>
               <span className="font-black font-mono text-base leading-none tracking-tight">
