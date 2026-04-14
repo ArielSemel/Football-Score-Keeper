@@ -2,9 +2,7 @@ import { useToast } from "@/hooks/use-toast"
 import {
   Toast,
   ToastClose,
-  ToastDescription,
   ToastProvider,
-  ToastTitle,
   ToastViewport,
 } from "@/components/ui/toast"
 
@@ -16,14 +14,17 @@ export function Toaster() {
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
           <Toast key={id} {...props}>
-            <div className="grid gap-1">
-              {title && <ToastTitle>{title}</ToastTitle>}
+            <div className="flex items-center gap-2 text-sm font-medium whitespace-nowrap" dir="rtl">
+              {title && <span>{title}</span>}
+              {title && description && (
+                <span className="opacity-40 text-xs">·</span>
+              )}
               {description && (
-                <ToastDescription>{description}</ToastDescription>
+                <span className="opacity-75 font-normal">{description}</span>
               )}
             </div>
             {action}
-            <ToastClose />
+            <ToastClose className="relative opacity-60 hover:opacity-100 mr-1" />
           </Toast>
         )
       })}
