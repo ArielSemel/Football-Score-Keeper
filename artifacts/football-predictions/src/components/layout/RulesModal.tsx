@@ -47,17 +47,25 @@ export default function RulesModal({ open, onOpenChange }: RulesModalProps) {
 
           <section className="space-y-2">
             <h3 className="font-bold text-base text-primary border-b pb-1">⭐ מערכת הניקוד</h3>
-            <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
-              <span className="font-black text-green-700 text-lg">3 נק'</span>
-              <span className="text-green-800 font-medium text-right">ניחשת את התוצאה המדויקת</span>
+            <div dir="rtl" className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-lg px-3 py-2.5">
+              <span className="font-black text-green-700 text-xl w-10 shrink-0 text-center">3</span>
+              <div className="flex flex-col">
+                <span className="text-green-800 font-semibold">ניחשת את התוצאה המדויקת</span>
+                <span className="text-green-700/70 text-xs">לדוגמה: ניחשת 2-1 והסתיים 2-1</span>
+              </div>
             </div>
-            <div className="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-              <span className="font-black text-amber-700 text-lg">1 נק'</span>
-              <span className="text-amber-800 font-medium text-right">ניחשת נכון מי ניצח או תיקו, אבל לא את התוצאה המדויקת</span>
+            <div dir="rtl" className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5">
+              <span className="font-black text-amber-700 text-xl w-10 shrink-0 text-center">1</span>
+              <div className="flex flex-col">
+                <span className="text-amber-800 font-semibold">ניחשת נכון את הכיוון</span>
+                <span className="text-amber-700/70 text-xs">מי ניצח או תיקו — אבל לא את התוצאה המדויקת</span>
+              </div>
             </div>
-            <div className="flex items-center justify-between bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-              <span className="font-black text-red-700 text-lg">0 נק'</span>
-              <span className="text-red-800 font-medium text-right">הניחוש שגוי לחלוטין</span>
+            <div dir="rtl" className="flex items-center gap-3 bg-red-50 border border-red-200 rounded-lg px-3 py-2.5">
+              <span className="font-black text-red-700 text-xl w-10 shrink-0 text-center">0</span>
+              <div className="flex flex-col">
+                <span className="text-red-800 font-semibold">הניחוש שגוי לחלוטין</span>
+              </div>
             </div>
           </section>
 
