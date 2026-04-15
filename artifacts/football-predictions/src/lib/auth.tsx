@@ -19,14 +19,17 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const getStoredToken = () =>
-  sessionStorage.getItem("auth_token") ?? localStorage.getItem("auth_token");
-
-// Initialize token getter for the API client
-setAuthTokenGetter(getStoredToken);
+// Token getter for API client:
+// Checks admin token first (so admin API calls work when on /admin),
+// then falls back to the regular user token.
+// Admin token is stored under a different key so it never overwrites user token.
+setAuthTokenGetter(() =>
+  sessionStorage.getItem("admin_auth_token") ?? localStorage.getItem("auth_token")
+);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState<string | null>(getStoredToken);
+  // Only tracks REGULAR USER token — never the admin token
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem("auth_token"));
   const queryClient = useQueryClient();
 
   const { data: user, isLoading, isError } = useGetMe({
@@ -39,29 +42,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isError) {
-      // Token might be invalid
       logout();
     }
   }, [isError]);
 
   const login = (newToken: string, newUser: User) => {
-    if (newUser.isAdmin) {
-      // Admin token stored only in sessionStorage (tab-scoped) so it never
-      // overwrites a regular user's token in another tab.
-      sessionStorage.setItem("auth_token", newToken);
-    } else {
-      localStorage.setItem("auth_token", newToken);
-    }
+    // Only for regular (non-admin) users
+    localStorage.setItem("auth_token", newToken);
     setToken(newToken);
     queryClient.setQueryData(getGetMeQueryKey(), newUser);
   };
 
   const logout = () => {
     localStorage.removeItem("auth_token");
-    sessionStorage.removeItem("auth_token");
+    sessionStorage.removeItem("admin_auth_token");
     setToken(null);
     queryClient.removeQueries({ queryKey: getGetMeQueryKey() });
-    queryClient.clear(); // Clear all cached data on logout
+    queryClient.clear();
   };
 
   return (

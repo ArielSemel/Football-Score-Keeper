@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { useAuth } from "@/lib/auth";
 import { useAdminLogin } from "@workspace/api-client-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, LayoutDashboard, DatabaseBackup, Users, History, Trophy } from "lucide-react";
+import { Shield, LayoutDashboard, DatabaseBackup, Users, History, Trophy, LogOut } from "lucide-react";
 import RoundsTab from "@/components/admin/RoundsTab";
 import MatchesTab from "@/components/admin/MatchesTab";
 import ResultsTab from "@/components/admin/ResultsTab";
@@ -13,7 +12,12 @@ import UsersTab from "@/components/admin/UsersTab";
 import ResetTab from "@/components/admin/ResetTab";
 
 export default function Admin() {
-  const { user, login } = useAuth();
+  // Admin auth is completely independent from the shared user AuthProvider.
+  // Token is stored in sessionStorage under a separate key so it never
+  // overwrites the regular user's token in localStorage.
+  const [adminToken, setAdminToken] = useState<string | null>(() =>
+    sessionStorage.getItem("admin_auth_token")
+  );
   const [password, setPassword] = useState("");
   const adminLoginMutation = useAdminLogin();
 
@@ -21,12 +25,18 @@ export default function Admin() {
     e.preventDefault();
     adminLoginMutation.mutate({ data: { password } }, {
       onSuccess: (res) => {
-        login(res.token, { id: res.userId, username: res.username, isAdmin: res.isAdmin });
+        sessionStorage.setItem("admin_auth_token", res.token);
+        setAdminToken(res.token);
       }
     });
   };
 
-  if (!user?.isAdmin) {
+  const handleAdminLogout = () => {
+    sessionStorage.removeItem("admin_auth_token");
+    setAdminToken(null);
+  };
+
+  if (!adminToken) {
     return (
       <div className="flex justify-center items-center min-h-[60vh]">
         <Card className="w-full max-w-md border-primary/20 shadow-lg">
@@ -39,9 +49,9 @@ export default function Admin() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-4">
-              <Input 
-                type="password" 
-                placeholder="סיסמת מנהל" 
+              <Input
+                type="password"
+                placeholder="סיסמת מנהל"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="text-center text-lg tracking-widest"
@@ -59,14 +69,20 @@ export default function Admin() {
 
   return (
     <div className="space-y-6 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex items-center gap-3 border-b pb-4">
-        <div className="p-2 bg-primary text-primary-foreground rounded-lg">
-          <LayoutDashboard className="w-6 h-6" />
+      <div className="flex items-center justify-between border-b pb-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-primary text-primary-foreground rounded-lg">
+            <LayoutDashboard className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">פאנל ניהול</h1>
+            <p className="text-sm text-muted-foreground">ניהול מחזורים, משחקים ומשתמשים</p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">פאנל ניהול</h1>
-          <p className="text-sm text-muted-foreground">ניהול מחזורים, משחקים ומשתמשים</p>
-        </div>
+        <Button variant="ghost" size="sm" onClick={handleAdminLogout} className="text-muted-foreground gap-1.5">
+          <LogOut className="w-4 h-4" />
+          יציאה
+        </Button>
       </div>
 
       <Tabs defaultValue="rounds" className="w-full" dir="rtl">
@@ -87,7 +103,7 @@ export default function Admin() {
             <DatabaseBackup className="w-4 h-4 ml-1.5 hidden sm:inline-block" /> איפוס
           </TabsTrigger>
         </TabsList>
-        
+
         <TabsContent value="rounds" className="mt-0 focus-visible:outline-none focus-visible:ring-0">
           <RoundsTab />
         </TabsContent>
