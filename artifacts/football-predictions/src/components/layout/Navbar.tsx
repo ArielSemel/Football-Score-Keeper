@@ -36,15 +36,17 @@ export default function Navbar() {
             כיצד משחקים?
           </Button>
 
-          {user ? (
-            <Button variant="ghost" size="icon" onClick={() => logout()} className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground w-8 h-8" title="התנתק">
-              <LogOut className="w-4 h-4" />
-            </Button>
-          ) : !isAdminPage ? (
-            <Button variant="secondary" size="sm" onClick={() => setAuthModalOpen(true)} className="font-semibold text-primary h-8 text-xs px-3">
-              התחברות
-            </Button>
-          ) : null}
+          {!isAdminPage && (
+            user ? (
+              <Button variant="ghost" size="icon" onClick={() => logout()} className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground w-8 h-8" title="התנתק">
+                <LogOut className="w-4 h-4" />
+              </Button>
+            ) : (
+              <Button variant="secondary" size="sm" onClick={() => setAuthModalOpen(true)} className="font-semibold text-primary h-8 text-xs px-3">
+                התחברות
+              </Button>
+            )
+          )}
         </div>
       </div>
 
