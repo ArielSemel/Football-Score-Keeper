@@ -21,78 +21,84 @@ export default function RulesModal({ open, onOpenChange }: RulesModalProps) {
 
           <section className="space-y-1.5">
             <h3 className="font-bold text-base text-primary border-b pb-1">🎯 מטרת המשחק</h3>
-            <p className="text-muted-foreground">יבוא בקרוב...</p>
+            <p>נחש את תוצאות משחקי הפלייאוף של ליגת העל וצבור כמה שיותר נקודות. בסיום כל המחזורים, שלושת המובילים בטבלה יזכו בפרסים.</p>
           </section>
 
           <section className="space-y-1.5">
             <h3 className="font-bold text-base text-primary border-b pb-1">📝 כיצד מנחשים?</h3>
-            <p className="text-muted-foreground">יבוא בקרוב...</p>
+            <p>בכל מחזור יפורסמו 7 משחקים. עליך להכניס את התוצאה שאתה צופה לכל משחק — כמה שערים תשיג קבוצת הבית וכמה קבוצת החוץ — ולשלוח את הניחושים לפני נעילת המחזור. ניתן לשנות את הניחושים כמה פעמים שרוצים עד שהמחזור יינעל.</p>
           </section>
 
-          <section className="space-y-1.5">
+          <section className="space-y-2">
             <h3 className="font-bold text-base text-primary border-b pb-1">🔄 סטטוס מחזור</h3>
-            <div className="space-y-2">
-              <div className="flex items-start gap-2">
-                <span className="bg-green-100 text-green-800 text-xs font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5">פתוח</span>
-                <p className="text-muted-foreground">יבוא בקרוב...</p>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5">נעול</span>
-                <p className="text-muted-foreground">יבוא בקרוב...</p>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5">הסתיים</span>
-                <p className="text-muted-foreground">יבוא בקרוב...</p>
-              </div>
+            <div className="flex items-start gap-2">
+              <span className="bg-green-100 text-green-800 text-xs font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5">פתוח</span>
+              <p>המחזור פעיל וניתן להגיש ולעדכן ניחושים עד לשלב נעילת המחזור.</p>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5">נעול</span>
+              <p>המחזור נסגר להגשות, הניחושים קפואים. המשחקים עדיין לא הסתיימו.</p>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5">הסתיים</span>
+              <p>כל המשחקים של המחזור הסתיימו, התוצאות והנקודות יוצגו בכל משחק וטבלת הניקוד תתעדכן בהתאם לניקוד שצברת.</p>
             </div>
           </section>
 
-          <section className="space-y-1.5">
+          <section className="space-y-2">
             <h3 className="font-bold text-base text-primary border-b pb-1">⭐ מערכת הניקוד</h3>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
-                <span className="font-black text-green-700 text-lg">3 נק'</span>
-                <span className="text-green-800 font-medium">יבוא בקרוב...</span>
-              </div>
-              <div className="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                <span className="font-black text-amber-700 text-lg">1 נק'</span>
-                <span className="text-amber-800 font-medium">יבוא בקרוב...</span>
-              </div>
-              <div className="flex items-center justify-between bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-                <span className="font-black text-red-700 text-lg">0 נק'</span>
-                <span className="text-red-800 font-medium">יבוא בקרוב...</span>
-              </div>
+            <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+              <span className="font-black text-green-700 text-lg">3 נק'</span>
+              <span className="text-green-800 font-medium text-right">ניחשת את התוצאה המדויקת</span>
+            </div>
+            <div className="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              <span className="font-black text-amber-700 text-lg">1 נק'</span>
+              <span className="text-amber-800 font-medium text-right">ניחשת נכון מי ניצח או תיקו, אבל לא את התוצאה המדויקת</span>
+            </div>
+            <div className="flex items-center justify-between bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              <span className="font-black text-red-700 text-lg">0 נק'</span>
+              <span className="text-red-800 font-medium text-right">הניחוש שגוי לחלוטין</span>
             </div>
           </section>
 
           <section className="space-y-1.5">
             <h3 className="font-bold text-base text-primary border-b pb-1">🏆 טבלת הדירוג</h3>
-            <p className="text-muted-foreground">יבוא בקרוב...</p>
+            <p>הטבלה מציגה את כל המשתתפים ממוינים לפי נקודות מהגבוה לנמוך. הטבלה מתעדכנת בסיום כל מחזור.</p>
+            <p className="font-semibold mt-1">שיוויון בנקודות:</p>
+            <p>במקרה של שיוויון, הקדימות נקבעת לפי הסדר הבא:</p>
+            <ol className="list-decimal list-inside space-y-1 pr-1">
+              <li>מספר הניחושים המדויקים (פגיעות של 3 נקודות) — מי שיש לו יותר — קודם.</li>
+              <li>מספר ניחושי הכיוון הנכון (פגיעות של 1 נקודה) — מי שיש לו יותר — קודם.</li>
+              <li>אם עדיין שיוויון — שני המשתתפים חולקים את המקום.</li>
+            </ol>
           </section>
 
           <section className="space-y-1.5">
+            <h3 className="font-bold text-base text-primary border-b pb-1">📊 סטטיסטיקה</h3>
+            <p>בכל משחק מוצג גרף המראה כיצד המשתתפים ניחשו — כמה אחוזים ניחשו ניצחון לקבוצת הבית, תיקו, או ניצחון לקבוצת האורחים. הגרף מתעדכן בזמן אמת עם הגשת הניחושים.</p>
+          </section>
+
+          <section className="space-y-2">
             <h3 className="font-bold text-base text-primary border-b pb-1">🎁 הפרסים</h3>
-            <div className="space-y-2">
-              <div className="flex items-center gap-3 bg-accent/10 border border-accent/20 rounded-lg px-3 py-2">
-                <span className="text-2xl">🥇</span>
-                <div>
-                  <div className="font-bold">מקום ראשון</div>
-                  <div className="text-xs text-muted-foreground">פרס חתול 🐱</div>
-                </div>
+            <div className="flex items-center gap-3 bg-accent/10 border border-accent/20 rounded-lg px-3 py-2">
+              <span className="text-2xl">🥇</span>
+              <div>
+                <div className="font-bold">מקום ראשון</div>
+                <div className="text-xs text-muted-foreground">פרס חתול 🐱</div>
               </div>
-              <div className="flex items-center gap-3 bg-muted/50 border border-muted rounded-lg px-3 py-2">
-                <span className="text-2xl">🥈</span>
-                <div>
-                  <div className="font-bold">מקום שני</div>
-                  <div className="text-xs text-muted-foreground">פרס ליוויתן 🐋</div>
-                </div>
+            </div>
+            <div className="flex items-center gap-3 bg-muted/50 border border-muted rounded-lg px-3 py-2">
+              <span className="text-2xl">🥈</span>
+              <div>
+                <div className="font-bold">מקום שני</div>
+                <div className="text-xs text-muted-foreground">פרס ליוויתן 🐋</div>
               </div>
-              <div className="flex items-center gap-3 bg-amber-700/10 border border-amber-700/20 rounded-lg px-3 py-2">
-                <span className="text-2xl">🥉</span>
-                <div>
-                  <div className="font-bold">מקום שלישי</div>
-                  <div className="text-xs text-muted-foreground">פרס רכבת 🚂</div>
-                </div>
+            </div>
+            <div className="flex items-center gap-3 bg-amber-700/10 border border-amber-700/20 rounded-lg px-3 py-2">
+              <span className="text-2xl">🥉</span>
+              <div>
+                <div className="font-bold">מקום שלישי</div>
+                <div className="text-xs text-muted-foreground">פרס רכבת 🚂</div>
               </div>
             </div>
           </section>
