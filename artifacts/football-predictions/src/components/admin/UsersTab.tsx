@@ -13,8 +13,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { useToast } from "@/hooks/use-toast";
 import { Trash2, KeyRound, History, ChevronDown, ChevronUp } from "lucide-react";
 
+function getAdminToken() {
+  return sessionStorage.getItem("admin_auth_token") ?? localStorage.getItem("auth_token");
+}
+
 function LoginLogs({ userId, username }: { userId: number; username: string }) {
-  const token = localStorage.getItem("auth_token");
+  const token = getAdminToken();
   const { data: logs, isLoading } = useQuery<{ id: number; loginAt: string }[]>({
     queryKey: ["login-logs", userId],
     queryFn: async () => {
@@ -92,7 +96,7 @@ export default function UsersTab() {
     }
     setIsResetting(true);
     try {
-      const token = localStorage.getItem("auth_token");
+      const token = getAdminToken();
       const res = await fetch(`/api/admin/users/${resetDialog.userId}/password`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
