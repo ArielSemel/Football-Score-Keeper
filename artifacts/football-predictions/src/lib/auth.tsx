@@ -19,11 +19,14 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const getStoredToken = () =>
+  sessionStorage.getItem("auth_token") ?? localStorage.getItem("auth_token");
+
 // Initialize token getter for the API client
-setAuthTokenGetter(() => localStorage.getItem("auth_token"));
+setAuthTokenGetter(getStoredToken);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState<string | null>(localStorage.getItem("auth_token"));
+  const [token, setToken] = useState<string | null>(getStoredToken);
   const queryClient = useQueryClient();
 
   const { data: user, isLoading, isError } = useGetMe({
@@ -42,13 +45,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [isError]);
 
   const login = (newToken: string, newUser: User) => {
-    localStorage.setItem("auth_token", newToken);
+    if (newUser.isAdmin) {
+      // Admin token stored only in sessionStorage (tab-scoped) so it never
+      // overwrites a regular user's token in another tab.
+      sessionStorage.setItem("auth_token", newToken);
+    } else {
+      localStorage.setItem("auth_token", newToken);
+    }
     setToken(newToken);
     queryClient.setQueryData(getGetMeQueryKey(), newUser);
   };
 
   const logout = () => {
     localStorage.removeItem("auth_token");
+    sessionStorage.removeItem("auth_token");
     setToken(null);
     queryClient.removeQueries({ queryKey: getGetMeQueryKey() });
     queryClient.clear(); // Clear all cached data on logout
