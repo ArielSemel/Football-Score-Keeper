@@ -77,7 +77,7 @@ export default function RulesModal({ open, onOpenChange }: RulesModalProps) {
             <ol className="list-decimal list-inside space-y-1 pr-1">
               <li>מספר הניחושים המדויקים (פגיעות של 3 נקודות) — מי שיש לו יותר — קודם.</li>
               <li>מספר ניחושי הכיוון הנכון (פגיעות של 1 נקודה) — מי שיש לו יותר — קודם.</li>
-              <li>אם עדיין שיוויון — שני המשתתפים חולקים את המקום.</li>
+              <li>תאריך הרשמה — מי שנרשם קודם למערכת — קודם.</li>
             </ol>
           </section>
 

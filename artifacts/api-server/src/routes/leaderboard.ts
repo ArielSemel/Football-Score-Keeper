@@ -46,28 +46,18 @@ router.get("/leaderboard", async (_req, res): Promise<void> => {
     .sort((a, b) => {
       if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
       if (b.exactCount !== a.exactCount) return b.exactCount - a.exactCount;
-      return b.directionCount - a.directionCount;
+      if (b.directionCount !== a.directionCount) return b.directionCount - a.directionCount;
+      // 4th tiebreaker: earlier registration (lower userId) wins
+      return a.userId - b.userId;
     });
 
-  // Assign ranks with proper tie handling:
-  // Users tied on all 3 criteria share the same rank.
-  // The next different user gets rank = (position in array + 1), not (shared_rank + 1).
-  const rankedEntries = entries.map((entry, index) => {
-    let rank = index + 1;
-    for (let i = index - 1; i >= 0; i--) {
-      const prev = entries[i];
-      if (
-        prev.totalPoints === entry.totalPoints &&
-        prev.exactCount === entry.exactCount &&
-        prev.directionCount === entry.directionCount
-      ) {
-        rank = i + 1;
-      } else {
-        break;
-      }
-    }
-    return { userId: entry.userId, username: entry.username, totalPoints: entry.totalPoints, rank };
-  });
+  // Since the 4th tiebreaker (userId) is always unique, every user has a unique rank.
+  const rankedEntries = entries.map((entry, index) => ({
+    userId: entry.userId,
+    username: entry.username,
+    totalPoints: entry.totalPoints,
+    rank: index + 1,
+  }));
 
   res.json(GetLeaderboardResponse.parse({ entries: rankedEntries }));
 });
