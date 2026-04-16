@@ -91,7 +91,7 @@ export default function CountdownTimer({ matches }: CountdownTimerProps) {
         <span className="text-slate-300 text-xs font-semibold tracking-widest uppercase">זמן שנותר להגשת ניחושים</span>
       </div>
 
-      <div className="px-5 py-4 flex items-center justify-center gap-2">
+      <div dir="ltr" className="px-5 py-4 flex items-center justify-center gap-2">
         {days > 0 && (
           <>
             <TimeBlock value={days} label="ימים" urgency={urgency} />
