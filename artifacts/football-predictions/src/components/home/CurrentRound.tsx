@@ -7,6 +7,7 @@ import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { Lock, Target } from "lucide-react";
+import CountdownTimer from "./CountdownTimer";
 
 export default function CurrentRound() {
   const { user } = useAuth();
@@ -106,6 +107,10 @@ export default function CurrentRound() {
           {round.usersSubmittedCount} שחקנים שלחו ניחושים
         </div>
       </div>
+
+      {round.status === "OPEN" && (
+        <CountdownTimer matches={round.matches} />
+      )}
 
       {isLocked && !isFinished && (
         <div className="bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-lg mb-4 text-center font-medium text-sm flex items-center justify-center gap-2">
