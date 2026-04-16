@@ -27,24 +27,33 @@ function formatTimeLeft(ms: number) {
   };
 }
 
-function TimeBlock({ value, label, urgent }: { value: number; label: string; urgent: "red" | "amber" | "green" }) {
-  const bg = urgent === "red" ? "bg-red-600" : urgent === "amber" ? "bg-amber-500" : "bg-primary";
+type UrgencyLevel = "normal" | "amber" | "red";
+
+function TimeBlock({ value, label, urgency }: { value: number; label: string; urgency: UrgencyLevel }) {
+  const blockBg =
+    urgency === "red" ? "bg-red-700/90" :
+    urgency === "amber" ? "bg-amber-600/90" :
+    "bg-slate-700";
+
   return (
-    <div className="flex flex-col items-center gap-1">
-      <div className={`${bg} rounded-xl w-[3.25rem] h-[3.25rem] flex items-center justify-center shadow-md transition-colors duration-1000`}>
-        <span className="text-white text-2xl font-black font-mono tracking-tight leading-none">
+    <div className="flex flex-col items-center gap-1.5">
+      <div className={`${blockBg} rounded-lg w-14 h-14 flex items-center justify-center shadow-inner border border-white/10 transition-colors duration-700`}>
+        <span className="text-white text-2xl font-black font-mono tracking-tight leading-none tabular-nums">
           {String(value).padStart(2, "0")}
         </span>
       </div>
-      <span className="text-[10px] font-semibold text-muted-foreground">{label}</span>
+      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{label}</span>
     </div>
   );
 }
 
-function Colon({ urgent }: { urgent: "red" | "amber" | "green" }) {
-  const color = urgent === "red" ? "text-red-500" : urgent === "amber" ? "text-amber-500" : "text-primary";
+function Colon({ urgency }: { urgency: UrgencyLevel }) {
+  const color =
+    urgency === "red" ? "text-red-400" :
+    urgency === "amber" ? "text-amber-400" :
+    "text-slate-400";
   return (
-    <span className={`${color} font-black text-xl mb-4 select-none opacity-70`}>:</span>
+    <span className={`${color} font-black text-lg mb-5 select-none`}>:</span>
   );
 }
 
@@ -64,41 +73,36 @@ export default function CountdownTimer({ matches }: CountdownTimerProps) {
 
   if (timeLeft <= 0) {
     return (
-      <div className="mb-4 rounded-xl overflow-hidden border border-red-200 shadow-sm">
-        <div className="bg-red-600 px-4 py-3 flex items-center justify-center gap-2">
-          <Timer className="w-4 h-4 text-white" />
-          <span className="text-white font-bold text-sm">הניחושים ננעלו</span>
-        </div>
+      <div className="mb-4 rounded-xl bg-slate-800 border border-slate-700 shadow px-4 py-3 flex items-center justify-center gap-2">
+        <Timer className="w-4 h-4 text-red-400" />
+        <span className="text-red-400 font-bold text-sm tracking-wide">הניחושים ננעלו</span>
       </div>
     );
   }
 
   const { days, hours, minutes, seconds } = formatTimeLeft(timeLeft);
   const totalMinutes = Math.floor(timeLeft / 60000);
-  const urgent = totalMinutes <= 30 ? "red" : totalMinutes <= 120 ? "amber" : "green";
-
-  const headerBg = urgent === "red" ? "bg-red-600" : urgent === "amber" ? "bg-amber-500" : "bg-primary";
-  const borderColor = urgent === "red" ? "border-red-200" : urgent === "amber" ? "border-amber-200" : "border-primary/20";
+  const urgency: UrgencyLevel = totalMinutes <= 30 ? "red" : totalMinutes <= 120 ? "amber" : "normal";
 
   return (
-    <div dir="rtl" className={`mb-4 rounded-xl overflow-hidden border ${borderColor} shadow-sm`}>
-      <div className={`${headerBg} px-4 py-2 flex items-center justify-center gap-2 transition-colors duration-1000`}>
-        <Timer className="w-3.5 h-3.5 text-white/90" />
-        <span className="text-white/95 text-xs font-semibold tracking-wide">זמן שנותר להגשת ניחושים</span>
+    <div className="mb-4 rounded-xl bg-slate-800 border border-slate-700 shadow-md overflow-hidden">
+      <div className="px-4 py-2 flex items-center justify-center gap-2 border-b border-slate-700/60">
+        <Timer className="w-3.5 h-3.5 text-slate-400" />
+        <span className="text-slate-300 text-xs font-semibold tracking-widest uppercase">זמן שנותר להגשת ניחושים</span>
       </div>
 
-      <div className="bg-white px-4 py-3 flex items-center justify-center gap-2">
+      <div className="px-5 py-4 flex items-center justify-center gap-2">
         {days > 0 && (
           <>
-            <TimeBlock value={days} label="ימים" urgent={urgent} />
-            <Colon urgent={urgent} />
+            <TimeBlock value={days} label="ימים" urgency={urgency} />
+            <Colon urgency={urgency} />
           </>
         )}
-        <TimeBlock value={hours} label="שעות" urgent={urgent} />
-        <Colon urgent={urgent} />
-        <TimeBlock value={minutes} label="דקות" urgent={urgent} />
-        <Colon urgent={urgent} />
-        <TimeBlock value={seconds} label="שניות" urgent={urgent} />
+        <TimeBlock value={hours} label="שעות" urgency={urgency} />
+        <Colon urgency={urgency} />
+        <TimeBlock value={minutes} label="דקות" urgency={urgency} />
+        <Colon urgency={urgency} />
+        <TimeBlock value={seconds} label="שניות" urgency={urgency} />
       </div>
     </div>
   );
