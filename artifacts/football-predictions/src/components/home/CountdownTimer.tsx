@@ -10,13 +10,11 @@ interface CountdownTimerProps {
 }
 
 function getDeadline(matches: Match[]): Date | null {
-  const dates = matches
-    .map(m => m.matchDate ? new Date(m.matchDate) : null)
-    .filter((d): d is Date => d !== null && !isNaN(d.getTime()));
-  if (dates.length === 0) return null;
-  const earliest = new Date(Math.min(...dates.map(d => d.getTime())));
-  earliest.setHours(earliest.getHours() - 1);
-  return earliest;
+  const timestamps = matches
+    .map(m => m.matchDate ? new Date(m.matchDate).getTime() : NaN)
+    .filter(t => !isNaN(t));
+  if (timestamps.length === 0) return null;
+  return new Date(Math.min(...timestamps) - 3_600_000);
 }
 
 function formatTimeLeft(ms: number): { days: number; hours: number; minutes: number; seconds: number } {
@@ -34,12 +32,7 @@ export default function CountdownTimer({ matches }: CountdownTimerProps) {
 
   useEffect(() => {
     if (!deadline) return;
-
-    const tick = () => {
-      const diff = deadline.getTime() - Date.now();
-      setTimeLeft(diff);
-    };
-
+    const tick = () => setTimeLeft(deadline.getTime() - Date.now());
     tick();
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
@@ -70,11 +63,9 @@ export default function CountdownTimer({ matches }: CountdownTimerProps) {
 
   const parts: string[] = [];
   if (days > 0) parts.push(`${days} ${days === 1 ? "יום" : "ימים"}`);
-  if (hours > 0) parts.push(`${hours} ${hours === 1 ? "שעה" : "שעות"}`);
-  if (days === 0) {
-    parts.push(`${String(minutes).padStart(2, "0")} דק׳`);
-    parts.push(`${String(seconds).padStart(2, "0")} שנ׳`);
-  }
+  parts.push(`${String(hours).padStart(2, "0")} ${hours === 1 ? "שעה" : "שעות"}`);
+  parts.push(`${String(minutes).padStart(2, "0")} דק׳`);
+  parts.push(`${String(seconds).padStart(2, "0")} שנ׳`);
 
   return (
     <div dir="rtl" className={`flex items-center justify-center gap-2 border rounded-lg px-4 py-2.5 mb-4 text-sm font-semibold ${colorClasses}`}>
