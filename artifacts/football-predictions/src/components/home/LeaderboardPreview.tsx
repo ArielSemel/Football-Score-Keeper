@@ -20,7 +20,7 @@ export default function LeaderboardPreview() {
         <CardHeader className="pb-2">
           <CardTitle className="text-lg flex items-center gap-2">
             <Trophy className="w-5 h-5 text-accent" />
-            <span>טבלת מובילים</span>
+            <span>צמרת הטבלה</span>
           </CardTitle>
         </CardHeader>
         <CardContent>

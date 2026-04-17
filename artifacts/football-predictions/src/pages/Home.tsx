@@ -6,14 +6,14 @@ import { useAuth } from "@/lib/auth";
 const LIGA_LOGO_URL = "https://upload.wikimedia.org/wikipedia/he/c/c7/Logo_winner_ligat.png";
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const loggedIn = !!user;
 
   return (
     <div className="animate-in fade-in duration-500 pb-20 relative">
       <LeaderboardPreview />
 
-      {loggedIn && !user.isAdmin ? (
+      {isLoading ? null : loggedIn && !user.isAdmin ? (
         <>
           <CurrentRound />
           <PreviousRound />
