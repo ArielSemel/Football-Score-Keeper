@@ -126,7 +126,7 @@ export default function ResultsTab() {
             <SelectTrigger className="max-w-xs">
               <SelectValue placeholder="בחר מחזור" />
             </SelectTrigger>
-            <SelectContent dir="rtl">
+            <SelectContent dir="rtl" position="popper" className="max-h-64 overflow-y-auto">
               {rounds?.map(r => (
                 <SelectItem key={r.id} value={r.id.toString()}>
                   מחזור {r.number} —{" "}
