@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { KeyRound, Eye, EyeOff, Copy, RefreshCw } from "lucide-react";
+import { KeyRound, Eye, EyeOff, Copy, RefreshCw, Share2, MessageCircle } from "lucide-react";
 
 function getAdminToken() {
   return sessionStorage.getItem("admin_auth_token") ?? localStorage.getItem("auth_token");
@@ -62,6 +62,22 @@ export default function SettingsTab() {
     }
   };
 
+  const handleShareWhatsApp = () => {
+    if (!data?.inviteCode) return;
+    const appUrl = window.location.origin;
+    const message = `הוזמנת להשתתף בניחוש כדורגל! 🏆\n\nלכניסה לאפליקציה:\n${appUrl}\n\nקוד ההצטרפות שלך: *${data.inviteCode}*\n\nהירשם עם הקוד הזה ותתחיל לנחש!`;
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, "_blank");
+  };
+
+  const handleCopyShareMessage = () => {
+    if (!data?.inviteCode) return;
+    const appUrl = window.location.origin;
+    const message = `הוזמנת להשתתף בניחוש כדורגל! 🏆\n\nלכניסה לאפליקציה:\n${appUrl}\n\nקוד ההצטרפות שלך: ${data.inviteCode}\n\nהירשם עם הקוד הזה ותתחיל לנחש!`;
+    navigator.clipboard.writeText(message);
+    toast({ title: "הועתק", description: "הודעת ההזמנה הועתקה ללוח" });
+  };
+
   const handleUpdate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCode.trim()) return;
@@ -114,6 +130,38 @@ export default function SettingsTab() {
                 </Button>
               </div>
             )}
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <Share2 className="w-4 h-4 text-muted-foreground" />
+              <p className="text-sm font-medium">שיתוף עם משתתפים</p>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              שלח את קוד ההצטרפות לכל משתתף בנפרד. אפשר לשלוח בוואטסאפ או להעתיק את ההודעה.
+            </p>
+            <div className="flex gap-2 flex-wrap">
+              <Button
+                type="button"
+                variant="default"
+                className="gap-2 bg-green-600 hover:bg-green-700 text-white"
+                onClick={handleShareWhatsApp}
+                disabled={!data?.inviteCode}
+              >
+                <MessageCircle className="w-4 h-4" />
+                שלח בוואטסאפ
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="gap-2"
+                onClick={handleCopyShareMessage}
+                disabled={!data?.inviteCode}
+              >
+                <Copy className="w-4 h-4" />
+                העתק הודעת הזמנה
+              </Button>
+            </div>
           </div>
 
           <form onSubmit={handleUpdate} className="space-y-3">
