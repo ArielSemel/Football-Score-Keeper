@@ -8,7 +8,15 @@ import Admin from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
 import Navbar from "@/components/layout/Navbar";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
+      retry: 1,
+    },
+  },
+});
 
 function Router() {
   return (

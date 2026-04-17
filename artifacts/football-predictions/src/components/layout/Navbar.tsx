@@ -7,7 +7,7 @@ import RulesModal from "@/components/layout/RulesModal";
 import { useState } from "react";
 
 export default function Navbar() {
-  const { user, logout, isLoading } = useAuth();
+  const { user, token, logout, isLoading } = useAuth();
   const [location] = useLocation();
   const isAdminPage = location.startsWith("/admin");
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -36,16 +36,16 @@ export default function Navbar() {
             כיצד משחקים?
           </Button>
 
-          {!isAdminPage && !isLoading && (
-            user ? (
+          {!isAdminPage && (
+            (user || (!!token && isLoading)) ? (
               <Button variant="ghost" size="icon" onClick={() => logout()} className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground w-8 h-8" title="התנתק">
                 <LogOut className="w-4 h-4" />
               </Button>
-            ) : (
+            ) : !isLoading ? (
               <Button variant="secondary" size="sm" onClick={() => setAuthModalOpen(true)} className="font-semibold text-primary h-8 text-xs px-3">
                 התחברות
               </Button>
-            )
+            ) : null
           )}
         </div>
       </div>
