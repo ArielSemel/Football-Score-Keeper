@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
-import { db, usersTable, roundsTable, matchesTable, predictionsTable, pointsTable, loginLogsTable, settingsTable } from "@workspace/db";
+import { db, usersTable, roundsTable, matchesTable, predictionsTable, pointsTable, loginLogsTable, settingsTable, inviteCodesTable } from "@workspace/db";
 import { eq, and, desc, asc } from "drizzle-orm";
 import {
   AdminLoginBody,
@@ -362,6 +362,69 @@ router.put("/admin/settings/invite-code", requireAdmin, async (req, res): Promis
     await db.insert(settingsTable).values({ key: "invite_code", value: trimmed });
   }
   res.json({ inviteCode: trimmed });
+});
+
+router.get("/admin/settings/invite-codes", requireAdmin, async (_req, res): Promise<void> => {
+  const codes = await db.select().from(inviteCodesTable).orderBy(desc(inviteCodesTable.createdAt));
+  res.json(codes.map(c => ({
+    id: c.id,
+    code: c.code,
+    label: c.label,
+    isActive: c.isActive,
+    createdAt: c.createdAt,
+  })));
+});
+
+router.post("/admin/settings/invite-codes", requireAdmin, async (req, res): Promise<void> => {
+  const { code, label } = req.body;
+  if (!code || typeof code !== "string" || code.trim().length < 4) {
+    res.status(400).json({ error: "קוד הצטרפות חייב להכיל לפחות 4 תווים" });
+    return;
+  }
+  if (!label || typeof label !== "string" || label.trim().length < 1) {
+    res.status(400).json({ error: "יש להזין שם לקוד" });
+    return;
+  }
+  const trimmedCode = code.trim();
+  const trimmedLabel = label.trim();
+
+  const existing = await db.select().from(inviteCodesTable).where(eq(inviteCodesTable.code, trimmedCode));
+  if (existing.length > 0) {
+    res.status(400).json({ error: "קוד זה כבר קיים" });
+    return;
+  }
+
+  const [created] = await db.insert(inviteCodesTable).values({ code: trimmedCode, label: trimmedLabel }).returning();
+  res.json({ id: created.id, code: created.code, label: created.label, isActive: created.isActive, createdAt: created.createdAt });
+});
+
+router.delete("/admin/settings/invite-codes/:id", requireAdmin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id);
+  if (isNaN(id)) {
+    res.status(400).json({ error: "Invalid id" });
+    return;
+  }
+  await db.delete(inviteCodesTable).where(eq(inviteCodesTable.id, id));
+  res.json({ success: true });
+});
+
+router.patch("/admin/settings/invite-codes/:id", requireAdmin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id);
+  if (isNaN(id)) {
+    res.status(400).json({ error: "Invalid id" });
+    return;
+  }
+  const { isActive } = req.body;
+  if (typeof isActive !== "boolean") {
+    res.status(400).json({ error: "Invalid isActive" });
+    return;
+  }
+  const [updated] = await db.update(inviteCodesTable).set({ isActive }).where(eq(inviteCodesTable.id, id)).returning();
+  if (!updated) {
+    res.status(404).json({ error: "Code not found" });
+    return;
+  }
+  res.json({ id: updated.id, code: updated.code, label: updated.label, isActive: updated.isActive, createdAt: updated.createdAt });
 });
 
 export default router;

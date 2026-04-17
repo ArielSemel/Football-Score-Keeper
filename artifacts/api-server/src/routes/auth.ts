@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
-import { db, usersTable, pointsTable, loginLogsTable, settingsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { db, usersTable, pointsTable, loginLogsTable, settingsTable, inviteCodesTable } from "@workspace/db";
+import { eq, and } from "drizzle-orm";
 import {
   RegisterBody,
   RegisterResponse,
@@ -14,9 +14,19 @@ import type { Request } from "express";
 
 const DEFAULT_INVITE_CODE = process.env.INVITE_CODE ?? "playoff2025";
 
-async function getInviteCode(): Promise<string> {
+async function isValidInviteCode(code: string): Promise<boolean> {
+  const activeCodes = await db
+    .select()
+    .from(inviteCodesTable)
+    .where(eq(inviteCodesTable.isActive, true));
+
+  if (activeCodes.length > 0) {
+    return activeCodes.some(row => row.code === code);
+  }
+
   const [row] = await db.select().from(settingsTable).where(eq(settingsTable.key, "invite_code"));
-  return row?.value ?? DEFAULT_INVITE_CODE;
+  const legacyCode = row?.value ?? DEFAULT_INVITE_CODE;
+  return code === legacyCode;
 }
 
 const router: IRouter = Router();
@@ -29,8 +39,8 @@ router.post("/auth/register", async (req, res): Promise<void> => {
   }
   const { username, password, inviteCode } = parsed.data;
 
-  const validCode = await getInviteCode();
-  if (inviteCode !== validCode) {
+  const valid = await isValidInviteCode(inviteCode);
+  if (!valid) {
     res.status(400).json({ error: "קוד הצטרפות שגוי" });
     return;
   }
