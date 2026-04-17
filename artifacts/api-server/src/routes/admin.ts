@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
-import { db, usersTable, roundsTable, matchesTable, predictionsTable, pointsTable, loginLogsTable } from "@workspace/db";
+import { db, usersTable, roundsTable, matchesTable, predictionsTable, pointsTable, loginLogsTable, settingsTable } from "@workspace/db";
 import { eq, and, desc, asc } from "drizzle-orm";
 import {
   AdminLoginBody,
@@ -340,5 +340,28 @@ async function recalculateAllPoints(): Promise<void> {
     }
   }
 }
+
+const DEFAULT_INVITE_CODE = process.env.INVITE_CODE ?? "playoff2025";
+
+router.get("/admin/settings/invite-code", requireAdmin, async (_req, res): Promise<void> => {
+  const [row] = await db.select().from(settingsTable).where(eq(settingsTable.key, "invite_code"));
+  res.json({ inviteCode: row?.value ?? DEFAULT_INVITE_CODE });
+});
+
+router.put("/admin/settings/invite-code", requireAdmin, async (req, res): Promise<void> => {
+  const { inviteCode } = req.body;
+  if (!inviteCode || typeof inviteCode !== "string" || inviteCode.trim().length < 4) {
+    res.status(400).json({ error: "קוד הצטרפות חייב להכיל לפחות 4 תווים" });
+    return;
+  }
+  const trimmed = inviteCode.trim();
+  const existing = await db.select().from(settingsTable).where(eq(settingsTable.key, "invite_code"));
+  if (existing.length > 0) {
+    await db.update(settingsTable).set({ value: trimmed, updatedAt: new Date() }).where(eq(settingsTable.key, "invite_code"));
+  } else {
+    await db.insert(settingsTable).values({ key: "invite_code", value: trimmed });
+  }
+  res.json({ inviteCode: trimmed });
+});
 
 export default router;

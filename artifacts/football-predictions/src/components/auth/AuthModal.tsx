@@ -17,6 +17,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const authSchema = z.object({
   username: z.string().min(3, "שם משתמש חייב להכיל לפחות 3 תווים"),
   password: z.string().min(6, "סיסמה חייבת להכיל לפחות 6 תווים"),
+  inviteCode: z.string().optional(),
 });
 
 type AuthValues = z.infer<typeof authSchema>;
@@ -32,31 +33,52 @@ export default function AuthModal({ open, onOpenChange }: { open: boolean; onOpe
 
   const form = useForm<AuthValues>({
     resolver: zodResolver(authSchema),
-    defaultValues: { username: "", password: "" },
+    defaultValues: { username: "", password: "", inviteCode: "" },
   });
 
   const onSubmit = (data: AuthValues) => {
-    const mutation = activeTab === "login" ? loginMutation : registerMutation;
-    mutation.mutate({ data }, {
-      onSuccess: (res) => {
-        login(res.token, { id: res.userId, username: res.username, isAdmin: res.isAdmin });
-        toast({
-          title: activeTab === "login" ? "התחברת בהצלחה" : "נרשמת בהצלחה",
-          description: `ברוך הבא, ${res.username}`,
-        });
-        onOpenChange(false);
-        form.reset();
-        queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getGetLeaderboardQueryKey() });
-      },
-      onError: (err) => {
-        toast({
-          title: "שגיאה",
-          description: (err as any).response?.data?.error || "אירעה שגיאה",
-          variant: "destructive",
-        });
-      }
-    });
+    if (activeTab === "register" && !data.inviteCode?.trim()) {
+      form.setError("inviteCode", { message: "יש להזין קוד הצטרפות" });
+      return;
+    }
+
+    if (activeTab === "login") {
+      loginMutation.mutate({ data: { username: data.username, password: data.password } }, {
+        onSuccess: (res) => {
+          login(res.token, { id: res.userId, username: res.username, isAdmin: res.isAdmin });
+          toast({ title: "התחברת בהצלחה", description: `ברוך הבא, ${res.username}` });
+          onOpenChange(false);
+          form.reset();
+          queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getGetLeaderboardQueryKey() });
+        },
+        onError: (err) => {
+          toast({
+            title: "שגיאה",
+            description: (err as any).response?.data?.error || "אירעה שגיאה",
+            variant: "destructive",
+          });
+        }
+      });
+    } else {
+      registerMutation.mutate({ data: { username: data.username, password: data.password, inviteCode: data.inviteCode } }, {
+        onSuccess: (res) => {
+          login(res.token, { id: res.userId, username: res.username, isAdmin: res.isAdmin });
+          toast({ title: "נרשמת בהצלחה", description: `ברוך הבא, ${res.username}` });
+          onOpenChange(false);
+          form.reset();
+          queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getGetLeaderboardQueryKey() });
+        },
+        onError: (err) => {
+          toast({
+            title: "שגיאה",
+            description: (err as any).response?.data?.error || "אירעה שגיאה",
+            variant: "destructive",
+          });
+        }
+      });
+    }
   };
 
   const isPending = loginMutation.isPending || registerMutation.isPending;
@@ -65,6 +87,7 @@ export default function AuthModal({ open, onOpenChange }: { open: boolean; onOpe
   const handleTabChange = (v: string) => {
     setActiveTab(v as "login" | "register");
     form.reset();
+    form.clearErrors();
   };
 
   return (
@@ -151,6 +174,27 @@ export default function AuthModal({ open, onOpenChange }: { open: boolean; onOpe
                         </FormItem>
                       )}
                     />
+
+                    {isRegister && (
+                      <FormField
+                        control={form.control}
+                        name="inviteCode"
+                        render={({ field }) => (
+                          <FormItem className="text-right">
+                            <FormLabel className="text-sm font-medium text-foreground block text-right">קוד הצטרפות</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="הזן קוד הצטרפות"
+                                className="h-11 rounded-xl border-muted-foreground/20 bg-muted/40 focus-visible:ring-primary/40 text-right font-mono tracking-wider"
+                                autoComplete="off"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage className="text-right" />
+                          </FormItem>
+                        )}
+                      />
+                    )}
 
                     <Button
                       type="submit"

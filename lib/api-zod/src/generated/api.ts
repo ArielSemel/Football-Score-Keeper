@@ -20,6 +20,7 @@ export const HealthCheckResponse = zod.object({
 export const RegisterBody = zod.object({
   username: zod.string(),
   password: zod.string(),
+  inviteCode: zod.string(),
 });
 
 export const RegisterResponse = zod.object({

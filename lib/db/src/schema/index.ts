@@ -4,3 +4,4 @@ export * from "./matches";
 export * from "./predictions";
 export * from "./points";
 export * from "./login-logs";
+export * from "./settings";

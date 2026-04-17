@@ -21,6 +21,7 @@ export interface SuccessResponse {
 export interface AuthCredentials {
   username: string;
   password: string;
+  inviteCode?: string;
 }
 
 export interface AdminLoginBody {
