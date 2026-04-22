@@ -100,6 +100,26 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
   };
 }
 
+router.post("/rounds/auto-lock", requireAuth, async (_req, res): Promise<void> => {
+  const [round] = await db
+    .select()
+    .from(roundsTable)
+    .where(and(eq(roundsTable.isCurrent, true), eq(roundsTable.status, "OPEN")));
+
+  if (!round) {
+    res.status(404).json({ error: "No open current round" });
+    return;
+  }
+
+  const [locked] = await db
+    .update(roundsTable)
+    .set({ status: "LOCKED" })
+    .where(eq(roundsTable.id, round.id))
+    .returning();
+
+  res.json({ id: locked.id, status: locked.status });
+});
+
 router.get("/rounds/current", requireAuth, async (req, res): Promise<void> => {
   const user = (req as Request & { user: AuthPayload }).user;
   const [round] = await db.select().from(roundsTable).where(eq(roundsTable.isCurrent, true));

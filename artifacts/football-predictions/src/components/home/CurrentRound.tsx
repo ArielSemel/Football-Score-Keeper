@@ -111,7 +111,16 @@ export default function CurrentRound() {
       {round.status === "OPEN" && (
         <CountdownTimer
           matches={round.matches}
-          onExpire={() => queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() })}
+          onExpire={async () => {
+            try {
+              const token = localStorage.getItem("auth_token");
+              await fetch("/api/rounds/auto-lock", {
+                method: "POST",
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+              });
+            } catch {}
+            queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() });
+          }}
         />
       )}
 
