@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
 import { db, usersTable, roundsTable, matchesTable, predictionsTable, pointsTable, loginLogsTable, settingsTable, inviteCodesTable } from "@workspace/db";
+import { scheduleAutoLock } from "../lib/autoLock";
 import { eq, and, desc, asc } from "drizzle-orm";
 import {
   AdminLoginBody,
@@ -97,6 +98,8 @@ router.patch("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<v
     await recalculateAllPoints();
   }
 
+  scheduleAutoLock().catch(() => {});
+
   res.json({ id: round.id, number: round.number, isCurrent: round.isCurrent, status: round.status });
 });
 
@@ -149,6 +152,7 @@ router.post("/admin/rounds/:roundId/matches", requireAdmin, async (req, res): Pr
     awayLogoUrl: body.data.awayLogoUrl ?? null,
     matchDate: body.data.matchDate ?? null,
   }).returning();
+  scheduleAutoLock().catch(() => {});
   res.json({
     id: match.id,
     roundId: match.roundId,
@@ -185,6 +189,7 @@ router.patch("/admin/matches/:matchId", requireAdmin, async (req, res): Promise<
     res.status(404).json({ error: "Match not found" });
     return;
   }
+  scheduleAutoLock().catch(() => {});
   res.json({
     id: match.id,
     roundId: match.roundId,
@@ -205,6 +210,7 @@ router.delete("/admin/matches/:matchId", requireAdmin, async (req, res): Promise
     return;
   }
   await db.delete(matchesTable).where(eq(matchesTable.id, params.data.matchId));
+  scheduleAutoLock().catch(() => {});
   res.json({ success: true, message: "Match deleted" });
 });
 

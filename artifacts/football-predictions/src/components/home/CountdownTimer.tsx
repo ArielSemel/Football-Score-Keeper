@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Timer } from "lucide-react";
 
 interface Match {
@@ -7,6 +7,7 @@ interface Match {
 
 interface CountdownTimerProps {
   matches: Match[];
+  onExpire?: () => void;
 }
 
 function getDeadline(matches: Match[]): Date | null {
@@ -57,28 +58,28 @@ function Colon({ urgency }: { urgency: UrgencyLevel }) {
   );
 }
 
-export default function CountdownTimer({ matches }: CountdownTimerProps) {
+export default function CountdownTimer({ matches, onExpire }: CountdownTimerProps) {
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const deadline = getDeadline(matches);
+  const hasExpiredRef = useRef(false);
 
   useEffect(() => {
     if (!deadline) return;
-    const tick = () => setTimeLeft(deadline.getTime() - Date.now());
+    hasExpiredRef.current = false;
+    const tick = () => {
+      const remaining = deadline.getTime() - Date.now();
+      setTimeLeft(remaining);
+      if (remaining <= 0 && !hasExpiredRef.current) {
+        hasExpiredRef.current = true;
+        onExpire?.();
+      }
+    };
     tick();
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
   }, [deadline?.getTime()]);
 
-  if (!deadline || timeLeft === null) return null;
-
-  if (timeLeft <= 0) {
-    return (
-      <div className="mb-4 rounded-xl bg-slate-800 border border-slate-700 shadow px-4 py-3 flex items-center justify-center gap-2">
-        <Timer className="w-4 h-4 text-red-400" />
-        <span className="text-red-400 font-bold text-sm tracking-wide">הניחושים ננעלו</span>
-      </div>
-    );
-  }
+  if (!deadline || timeLeft === null || timeLeft <= 0) return null;
 
   const { days, hours, minutes, seconds } = formatTimeLeft(timeLeft);
   const totalMinutes = Math.floor(timeLeft / 60000);

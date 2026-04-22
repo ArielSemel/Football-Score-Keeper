@@ -109,7 +109,10 @@ export default function CurrentRound() {
       </div>
 
       {round.status === "OPEN" && (
-        <CountdownTimer matches={round.matches} />
+        <CountdownTimer
+          matches={round.matches}
+          onExpire={() => queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() })}
+        />
       )}
 
       {isLocked && !isFinished && (
