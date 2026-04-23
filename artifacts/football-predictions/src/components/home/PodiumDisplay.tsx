@@ -1,9 +1,9 @@
 type PodiumEntry = { userId: number; username: string; totalPoints: number; rank: number };
 
 const PLATFORM = {
-  1: { height: "h-24", bg: "bg-gradient-to-b from-yellow-300 to-yellow-500", border: "border-yellow-400", numColor: "text-yellow-900", medal: "🥇" },
-  2: { height: "h-16", bg: "bg-gradient-to-b from-slate-300 to-slate-400", border: "border-slate-400", numColor: "text-slate-800", medal: "🥈" },
-  3: { height: "h-12", bg: "bg-gradient-to-b from-amber-600 to-amber-700", border: "border-amber-700", numColor: "text-amber-100", medal: "🥉" },
+  1: { height: "h-24", bg: "bg-gradient-to-b from-yellow-300 to-yellow-500", border: "border-yellow-400", textColor: "text-yellow-900", medal: "🥇" },
+  2: { height: "h-16", bg: "bg-gradient-to-b from-slate-300 to-slate-400", border: "border-slate-400", textColor: "text-slate-800", medal: "🥈" },
+  3: { height: "h-12", bg: "bg-gradient-to-b from-amber-600 to-amber-700", border: "border-amber-700", textColor: "text-amber-50", medal: "🥉" },
 } as const;
 
 function PodiumColumn({ entry, isEmpty }: { entry?: PodiumEntry; isEmpty?: boolean }) {
@@ -13,10 +13,8 @@ function PodiumColumn({ entry, isEmpty }: { entry?: PodiumEntry; isEmpty?: boole
   if (isEmpty || !entry) {
     return (
       <div className="flex flex-col items-center flex-1 max-w-[90px]">
-        <div className="h-8" />
-        <div className={`w-full ${style.height} ${style.bg} border-t-2 ${style.border} rounded-t-sm opacity-30 flex items-center justify-center`}>
-          <span className={`text-2xl font-black ${style.numColor} opacity-50`}>{rank}</span>
-        </div>
+        <div className="h-10" />
+        <div className={`w-full ${style.height} ${style.bg} border-t-2 ${style.border} rounded-t-sm opacity-30`} />
       </div>
     );
   }
@@ -27,9 +25,10 @@ function PodiumColumn({ entry, isEmpty }: { entry?: PodiumEntry; isEmpty?: boole
       <span className="text-xs font-bold text-foreground text-center leading-tight mb-1 truncate w-full text-center px-1">
         {entry.username}
       </span>
-      <div className={`w-full ${style.height} ${style.bg} border-t-2 ${style.border} rounded-t-sm flex flex-col items-center justify-center gap-0.5`}>
-        <span className={`text-xl font-black ${style.numColor}`}>{rank}</span>
-        <span className={`text-xs font-bold ${style.numColor} opacity-80`}>{entry.totalPoints} נק'</span>
+      <div className={`w-full ${style.height} ${style.bg} border-t-2 ${style.border} rounded-t-sm flex flex-col items-center justify-center gap-0.5 px-1`}>
+        <span dir="rtl" className={`text-xs font-bold ${style.textColor} text-center leading-tight`}>
+          {entry.totalPoints} נקודות
+        </span>
       </div>
     </div>
   );

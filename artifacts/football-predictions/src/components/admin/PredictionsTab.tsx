@@ -49,7 +49,7 @@ function CellContent({ pred }: { pred: UserPredictions["predictions"][0] }) {
   const result = scorePrediction(pred);
   return (
     <span className={`text-xs px-1.5 py-0.5 rounded font-mono ${SCORE_STYLE[result]}`} dir="ltr">
-      {pred.predictedHome}-{pred.predictedAway}
+      {pred.predictedAway}-{pred.predictedHome}
     </span>
   );
 }
