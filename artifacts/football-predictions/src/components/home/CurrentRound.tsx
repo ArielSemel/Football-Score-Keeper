@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { Lock, Target } from "lucide-react";
 import CountdownTimer from "./CountdownTimer";
+import PodiumDisplay from "./PodiumDisplay";
 
 export default function CurrentRound() {
   const { user } = useAuth();
@@ -136,6 +137,10 @@ export default function CurrentRound() {
           <span className="text-sm font-semibold opacity-80">סך הנקודות שצברת במחזור</span>
           <span className="text-3xl font-black">{round.totalPointsForUser ?? 0}</span>
         </div>
+      )}
+
+      {isFinished && round.podium && round.podium.length > 0 && (
+        <PodiumDisplay podium={round.podium} />
       )}
 
       <div className="space-y-4">

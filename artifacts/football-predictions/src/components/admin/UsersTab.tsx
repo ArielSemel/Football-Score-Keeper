@@ -21,6 +21,7 @@ function parseUserAgent(ua: string | null): string {
   if (!ua) return "לא ידוע";
   if (/WhatsApp/i.test(ua)) return "📱 WhatsApp";
   if (/Telegram/i.test(ua)) return "✈️ Telegram";
+  if (/TikTok|musical_ly/i.test(ua)) return "🎵 TikTok";
   if (/Instagram/i.test(ua)) return "📸 Instagram";
   if (/FBAN|FBAV|FB_IAB/i.test(ua)) return "📘 Facebook";
   const isIOS = /iPhone|iPad|iPod/i.test(ua);
