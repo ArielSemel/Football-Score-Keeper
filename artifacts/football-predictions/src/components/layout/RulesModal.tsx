@@ -13,7 +13,7 @@ export default function RulesModal({ open, onOpenChange }: RulesModalProps) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             <BookOpen className="w-5 h-5 text-primary" />
-            כיצד משחקים?
+            איך מתחרים?
           </DialogTitle>
         </DialogHeader>
 
@@ -33,7 +33,7 @@ export default function RulesModal({ open, onOpenChange }: RulesModalProps) {
             <h3 className="font-bold text-base text-primary border-b pb-1">🔄 סטטוס מחזור</h3>
             <div className="flex items-start gap-2">
               <span className="bg-green-100 text-green-800 text-xs font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5">פתוח</span>
-              <p>המחזור פעיל וניתן להגיש ולעדכן ניחושים עד לשלב נעילת המחזור.</p>
+              <p>המחזור פעיל וניתן להגיש ולעדכן ניחושים. <span className="font-semibold">המחזור נועל אוטומטית שעה אחת לפני תחילת המשחק הראשון של המחזור.</span> שעון הספירה לאחור מוצג בראש העמוד.</p>
             </div>
             <div className="flex items-start gap-2">
               <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full shrink-0 mt-0.5">נעול</span>

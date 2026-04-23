@@ -8,6 +8,13 @@
 import type { MatchWithDetails } from "./matchWithDetails";
 import type { RoundWithDetailsStatus } from "./roundWithDetailsStatus";
 
+export interface PodiumEntry {
+  userId: number;
+  username: string;
+  totalPoints: number;
+  rank: number;
+}
+
 export interface RoundWithDetails {
   id: number;
   number: number;
@@ -16,4 +23,5 @@ export interface RoundWithDetails {
   matches: MatchWithDetails[];
   totalPointsForUser?: number | null;
   usersSubmittedCount: number;
+  podium: PodiumEntry[];
 }

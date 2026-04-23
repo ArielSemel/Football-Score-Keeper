@@ -17,9 +17,29 @@ function getAdminToken() {
   return sessionStorage.getItem("admin_auth_token") ?? localStorage.getItem("auth_token");
 }
 
+function parseUserAgent(ua: string | null): string {
+  if (!ua) return "לא ידוע";
+  if (/WhatsApp/i.test(ua)) return "📱 WhatsApp";
+  if (/Telegram/i.test(ua)) return "✈️ Telegram";
+  if (/Instagram/i.test(ua)) return "📸 Instagram";
+  if (/FBAN|FBAV|FB_IAB/i.test(ua)) return "📘 Facebook";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const isAndroid = /Android/i.test(ua);
+  const isMobile = isIOS || isAndroid;
+  const platform = isIOS ? "iPhone" : isAndroid ? "Android" : "מחשב";
+  if (/CriOS/i.test(ua)) return `${isMobile ? "📱" : "💻"} Chrome (${platform})`;
+  if (/FxiOS/i.test(ua)) return `${isMobile ? "📱" : "💻"} Firefox (${platform})`;
+  if (/EdgA|EdgIOS/i.test(ua)) return `${isMobile ? "📱" : "💻"} Edge (${platform})`;
+  if (/Chrome/i.test(ua) && !/Chromium/i.test(ua)) return `${isMobile ? "📱" : "💻"} Chrome (${platform})`;
+  if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) return `${isMobile ? "📱" : "💻"} Safari (${platform})`;
+  if (/Firefox/i.test(ua)) return `${isMobile ? "📱" : "💻"} Firefox (${platform})`;
+  if (/Edge/i.test(ua)) return `${isMobile ? "📱" : "💻"} Edge (${platform})`;
+  return `${isMobile ? "📱" : "💻"} ${platform}`;
+}
+
 function LoginLogs({ userId, username }: { userId: number; username: string }) {
   const token = getAdminToken();
-  const { data: logs, isLoading } = useQuery<{ id: number; loginAt: string }[]>({
+  const { data: logs, isLoading } = useQuery<{ id: number; loginAt: string; userAgent: string | null }[]>({
     queryKey: ["login-logs", userId],
     queryFn: async () => {
       const res = await fetch(`/api/admin/users/${userId}/login-logs`, {
@@ -43,10 +63,12 @@ function LoginLogs({ userId, username }: { userId: number; username: string }) {
           const d = new Date(log.loginAt);
           const date = d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: "numeric" });
           const time = d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          const device = parseUserAgent(log.userAgent);
           return (
-            <div key={log.id} className="flex items-center justify-between px-4 py-1.5 text-xs border-b last:border-0 hover:bg-muted/30">
-              <span className="text-muted-foreground font-mono">{time}</span>
-              <span className="text-foreground font-medium">{date}</span>
+            <div key={log.id} className="flex items-center justify-between px-4 py-1.5 text-xs border-b last:border-0 hover:bg-muted/30 gap-2">
+              <span className="text-muted-foreground font-mono shrink-0">{time}</span>
+              <span className="text-foreground font-medium shrink-0">{date}</span>
+              <span className="text-muted-foreground truncate text-left" dir="ltr">{device}</span>
             </div>
           );
         })}

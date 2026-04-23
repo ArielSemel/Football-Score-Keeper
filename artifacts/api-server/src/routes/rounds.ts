@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, roundsTable, matchesTable, predictionsTable, pointsTable } from "@workspace/db";
+import { db, roundsTable, matchesTable, predictionsTable, pointsTable, usersTable } from "@workspace/db";
 import { eq, and, desc, asc } from "drizzle-orm";
 import {
   GetCurrentRoundResponse,
@@ -89,6 +89,46 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
     };
   });
 
+  let podium: Array<{ userId: number; username: string; totalPoints: number; rank: number }> = [];
+
+  if (round.status === "FINISHED") {
+    const allUsers = await db.select({ id: usersTable.id, username: usersTable.username, isAdmin: usersTable.isAdmin }).from(usersTable);
+    const roundMatchIds = new Set(matches.map(m => m.id));
+    const finishedMatches = matches.filter(m => m.homeScore != null && m.awayScore != null);
+
+    const scores = allUsers
+      .filter(u => !u.isAdmin)
+      .map(u => {
+        const userPreds = allMatchPredictions.filter(p => roundMatchIds.has(p.matchId) && p.userId === u.id);
+        let pts = 0, exact = 0, direction = 0;
+        for (const pred of userPreds) {
+          const match = finishedMatches.find(m => m.id === pred.matchId);
+          if (!match) continue;
+          if (pred.predictedHome === match.homeScore && pred.predictedAway === match.awayScore) {
+            pts += 3; exact++;
+          } else {
+            const pw = pred.predictedHome > pred.predictedAway ? "home" : pred.predictedHome < pred.predictedAway ? "away" : "draw";
+            const aw = match.homeScore! > match.awayScore! ? "home" : match.homeScore! < match.awayScore! ? "away" : "draw";
+            if (pw === aw) { pts += 1; direction++; }
+          }
+        }
+        return { userId: u.id, username: u.username, totalPoints: pts, exactCount: exact, directionCount: direction };
+      })
+      .sort((a, b) => {
+        if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+        if (b.exactCount !== a.exactCount) return b.exactCount - a.exactCount;
+        if (b.directionCount !== a.directionCount) return b.directionCount - a.directionCount;
+        return a.userId - b.userId;
+      });
+
+    podium = scores.slice(0, 3).map((s, i) => ({
+      userId: s.userId,
+      username: s.username,
+      totalPoints: s.totalPoints,
+      rank: i + 1,
+    }));
+  }
+
   return {
     id: round.id,
     number: round.number,
@@ -97,6 +137,7 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
     matches: matchesWithDetails,
     totalPointsForUser: round.status === "FINISHED" ? totalPointsForUser : null,
     usersSubmittedCount,
+    podium,
   };
 }
 

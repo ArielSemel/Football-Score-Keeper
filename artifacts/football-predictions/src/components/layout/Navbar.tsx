@@ -33,7 +33,7 @@ export default function Navbar() {
             onClick={() => setRulesModalOpen(true)}
             className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 text-xs px-2 h-8"
           >
-            כיצד משחקים?
+            איך מתחרים?
           </Button>
 
           {!isAdminPage && (

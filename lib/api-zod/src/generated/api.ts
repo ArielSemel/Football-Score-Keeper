@@ -136,6 +136,14 @@ export const GetPreviousRoundSingleRound = zod.object({
   ),
   totalPointsForUser: zod.number().nullish(),
   usersSubmittedCount: zod.number(),
+  podium: zod.array(
+    zod.object({
+      userId: zod.number(),
+      username: zod.string(),
+      totalPoints: zod.number(),
+      rank: zod.number(),
+    }),
+  ),
 });
 
 export const GetPreviousRoundResponse = zod.array(GetPreviousRoundSingleRound);

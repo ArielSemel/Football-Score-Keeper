@@ -163,6 +163,13 @@ export const RoundWithDetailsStatus = {
   FINISHED: "FINISHED",
 } as const;
 
+export interface PodiumEntry {
+  userId: number;
+  username: string;
+  totalPoints: number;
+  rank: number;
+}
+
 export interface RoundWithDetails {
   id: number;
   number: number;
@@ -171,6 +178,7 @@ export interface RoundWithDetails {
   matches: MatchWithDetails[];
   totalPointsForUser?: number | null;
   usersSubmittedCount: number;
+  podium: PodiumEntry[];
 }
 
 export interface LeaderboardEntry {

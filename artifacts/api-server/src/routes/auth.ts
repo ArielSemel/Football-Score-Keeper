@@ -80,7 +80,8 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     return;
   }
 
-  await db.insert(loginLogsTable).values({ userId: user.id });
+  const userAgent = req.headers["user-agent"] ?? null;
+  await db.insert(loginLogsTable).values({ userId: user.id, userAgent });
 
   const token = signToken({ userId: user.id, username: user.username, isAdmin: user.isAdmin });
   res.json(LoginResponse.parse({ token, userId: user.id, username: user.username, isAdmin: user.isAdmin }));

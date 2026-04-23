@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
 import { db, usersTable, roundsTable, matchesTable, predictionsTable, pointsTable, loginLogsTable, settingsTable, inviteCodesTable } from "@workspace/db";
-import { eq, and, desc, asc } from "drizzle-orm";
+import { eq, and, desc, asc, inArray } from "drizzle-orm";
 import {
   AdminLoginBody,
   AdminLoginResponse,
@@ -300,7 +300,38 @@ router.get("/admin/users/:userId/login-logs", requireAdmin, async (req, res): Pr
     .from(loginLogsTable)
     .where(eq(loginLogsTable.userId, userId))
     .orderBy(desc(loginLogsTable.loginAt));
-  res.json(logs.map(l => ({ id: l.id, loginAt: l.loginAt })));
+  res.json(logs.map(l => ({ id: l.id, loginAt: l.loginAt, userAgent: l.userAgent ?? null })));
+});
+
+router.get("/admin/rounds/:roundId/predictions", requireAdmin, async (req, res): Promise<void> => {
+  const roundId = parseInt(req.params.roundId);
+  if (isNaN(roundId)) { res.status(400).json({ error: "Invalid roundId" }); return; }
+
+  const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, roundId)).orderBy(asc(matchesTable.id));
+  const users = await db.select({ id: usersTable.id, username: usersTable.username }).from(usersTable).where(eq(usersTable.isAdmin, false)).orderBy(asc(usersTable.id));
+  const matchIds = matches.map(m => m.id);
+  const allPreds = matchIds.length > 0
+    ? await db.select().from(predictionsTable).where(inArray(predictionsTable.matchId, matchIds))
+    : [];
+
+  const predsByUser = users.map(u => ({
+    userId: u.id,
+    username: u.username,
+    predictions: matches.map(m => {
+      const p = allPreds.find(p => p.userId === u.id && p.matchId === m.id);
+      return {
+        matchId: m.id,
+        homeTeam: m.homeTeam,
+        awayTeam: m.awayTeam,
+        homeScore: m.homeScore ?? null,
+        awayScore: m.awayScore ?? null,
+        predictedHome: p?.predictedHome ?? null,
+        predictedAway: p?.predictedAway ?? null,
+      };
+    }),
+  }));
+
+  res.json({ matches: matches.map(m => ({ id: m.id, homeTeam: m.homeTeam, awayTeam: m.awayTeam, homeScore: m.homeScore ?? null, awayScore: m.awayScore ?? null })), users: predsByUser });
 });
 
 async function recalculateAllPoints(): Promise<void> {

@@ -4,13 +4,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, LayoutDashboard, DatabaseBackup, Users, History, Trophy, LogOut, Settings } from "lucide-react";
+import { Shield, LayoutDashboard, DatabaseBackup, Users, History, Trophy, LogOut, Settings, ClipboardList } from "lucide-react";
 import RoundsTab from "@/components/admin/RoundsTab";
 import MatchesTab from "@/components/admin/MatchesTab";
 import ResultsTab from "@/components/admin/ResultsTab";
 import UsersTab from "@/components/admin/UsersTab";
 import ResetTab from "@/components/admin/ResetTab";
 import SettingsTab from "@/components/admin/SettingsTab";
+import PredictionsTab from "@/components/admin/PredictionsTab";
 
 export default function Admin() {
   // Admin auth is completely independent from the shared user AuthProvider.
@@ -87,24 +88,27 @@ export default function Admin() {
       </div>
 
       <Tabs defaultValue="rounds" className="w-full" dir="rtl">
-        <TabsList className="grid w-full grid-cols-6 h-auto p-1 bg-muted/50 mb-6">
-          <TabsTrigger value="rounds" className="py-2.5 text-xs sm:text-sm font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            <History className="w-4 h-4 ml-1.5 hidden sm:inline-block" /> מחזורים
+        <TabsList className="grid w-full grid-cols-7 h-auto p-1 bg-muted/50 mb-6">
+          <TabsTrigger value="rounds" className="py-2.5 text-xs font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <History className="w-4 h-4 ml-1 hidden sm:inline-block" /> מחזורים
           </TabsTrigger>
-          <TabsTrigger value="matches" className="py-2.5 text-xs sm:text-sm font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            <Trophy className="w-4 h-4 ml-1.5 hidden sm:inline-block" /> משחקים
+          <TabsTrigger value="matches" className="py-2.5 text-xs font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <Trophy className="w-4 h-4 ml-1 hidden sm:inline-block" /> משחקים
           </TabsTrigger>
-          <TabsTrigger value="results" className="py-2.5 text-xs sm:text-sm font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            <Trophy className="w-4 h-4 ml-1.5 hidden sm:inline-block" /> תוצאות
+          <TabsTrigger value="results" className="py-2.5 text-xs font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <Trophy className="w-4 h-4 ml-1 hidden sm:inline-block" /> תוצאות
           </TabsTrigger>
-          <TabsTrigger value="users" className="py-2.5 text-xs sm:text-sm font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            <Users className="w-4 h-4 ml-1.5 hidden sm:inline-block" /> משתמשים
+          <TabsTrigger value="predictions" className="py-2.5 text-xs font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <ClipboardList className="w-4 h-4 ml-1 hidden sm:inline-block" /> ניחושים
           </TabsTrigger>
-          <TabsTrigger value="settings" className="py-2.5 text-xs sm:text-sm font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            <Settings className="w-4 h-4 ml-1.5 hidden sm:inline-block" /> הגדרות
+          <TabsTrigger value="users" className="py-2.5 text-xs font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <Users className="w-4 h-4 ml-1 hidden sm:inline-block" /> משתמשים
           </TabsTrigger>
-          <TabsTrigger value="reset" className="py-2.5 text-xs sm:text-sm font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm text-destructive data-[state=active]:text-destructive">
-            <DatabaseBackup className="w-4 h-4 ml-1.5 hidden sm:inline-block" /> איפוס
+          <TabsTrigger value="settings" className="py-2.5 text-xs font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <Settings className="w-4 h-4 ml-1 hidden sm:inline-block" /> הגדרות
+          </TabsTrigger>
+          <TabsTrigger value="reset" className="py-2.5 text-xs font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm text-destructive data-[state=active]:text-destructive">
+            <DatabaseBackup className="w-4 h-4 ml-1 hidden sm:inline-block" /> איפוס
           </TabsTrigger>
         </TabsList>
 
@@ -116,6 +120,9 @@ export default function Admin() {
         </TabsContent>
         <TabsContent value="results" className="mt-0 focus-visible:outline-none focus-visible:ring-0">
           <ResultsTab />
+        </TabsContent>
+        <TabsContent value="predictions" className="mt-0 focus-visible:outline-none focus-visible:ring-0">
+          <PredictionsTab />
         </TabsContent>
         <TabsContent value="users" className="mt-0 focus-visible:outline-none focus-visible:ring-0">
           <UsersTab />
