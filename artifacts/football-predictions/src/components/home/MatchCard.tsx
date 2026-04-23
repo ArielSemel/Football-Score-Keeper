@@ -63,6 +63,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
 
     return (
       <div className="flex flex-col items-center gap-2">
+        <div className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-widest">תוצאה סופית</div>
         {/* Actual result — home on right (RTL first=right), away on left */}
         <div dir="rtl" className="flex items-center gap-1 text-3xl font-black tracking-tight font-mono">
           <span>{match.homeScore}</span>
@@ -135,21 +136,20 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
         {match.matchDate && (() => {
           const d = new Date(match.matchDate);
           const dayName = d.toLocaleDateString("he-IL", { weekday: "long" });
-          const dateStr = d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric" });
+          const fullDate = d.toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" });
           const timeStr = d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
           return (
-            <div className="flex items-center gap-3 px-4 py-2.5 bg-primary/10 border-b border-primary/20">
-              <div className="flex-1 h-px bg-primary/30" />
-              <div className="flex items-center gap-2 text-xs font-bold text-primary/70 shrink-0">
-                <Calendar className="w-3.5 h-3.5" />
+            <div className="flex items-center justify-between px-4 py-2 bg-primary/10 border-b border-primary/20 gap-2">
+              <div className="flex items-center gap-1.5 text-xs text-primary/75 font-semibold shrink-0">
+                <Calendar className="w-3 h-3" />
                 <span>{dayName}</span>
-                <span className="text-primary/40">·</span>
-                <span>{dateStr}</span>
-                <span className="text-primary/40">·</span>
-                <Clock className="w-3.5 h-3.5" />
-                <span>{timeStr}</span>
+                <span className="text-primary/30 font-light">|</span>
+                <span className="font-medium">{fullDate}</span>
               </div>
-              <div className="flex-1 h-px bg-primary/30" />
+              <div className="flex items-center gap-1.5 text-xs text-primary/75 font-semibold shrink-0">
+                <Clock className="w-3 h-3" />
+                <span dir="ltr">{timeStr}</span>
+              </div>
             </div>
           );
         })()}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -57,6 +57,13 @@ function CellContent({ pred }: { pred: UserPredictions["predictions"][0] }) {
 export default function PredictionsTab() {
   const [selectedRoundId, setSelectedRoundId] = useState<number | null>(null);
   const token = getAdminToken();
+  const topRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (selectedRoundId !== null) {
+      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [selectedRoundId]);
 
   const { data: rounds } = useQuery<RoundSummary[]>({
     queryKey: ["admin-rounds-list"],
@@ -90,6 +97,7 @@ export default function PredictionsTab() {
         <CardDescription>צפה בניחושים של כל המשתתפים לכל משחק במחזור שנבחר</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        <div ref={topRef} />
         <div className="flex items-center gap-3">
           <Select
             value={selectedRoundId?.toString() ?? ""}
@@ -135,7 +143,10 @@ export default function PredictionsTab() {
                       <div className="text-muted-foreground">נגד</div>
                       <div className="text-foreground">{m.awayTeam}</div>
                       {m.homeScore !== null && (
-                        <div className="mt-1 font-black text-primary text-sm">{m.homeScore}-{m.awayScore}</div>
+                        <div className="mt-1 space-y-0.5">
+                          <div className="text-[9px] text-muted-foreground font-medium">תוצאה</div>
+                          <div className="font-black text-primary text-sm" dir="ltr">{m.awayScore}-{m.homeScore}</div>
+                        </div>
                       )}
                     </th>
                   ))}

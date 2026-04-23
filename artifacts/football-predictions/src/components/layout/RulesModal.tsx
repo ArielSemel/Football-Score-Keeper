@@ -82,6 +82,12 @@ export default function RulesModal({ open, onOpenChange }: RulesModalProps) {
           </section>
 
           <section className="space-y-1.5">
+            <h3 className="font-bold text-base text-primary border-b pb-1">🥇 פודיום המחזור</h3>
+            <p>בסיום כל מחזור מוצג <span className="font-semibold">פודיום המחזור</span> — שלושת המשתתפים שצברו את הכי הרבה נקודות באותו מחזור ספציפי. הפודיום מופיע בראש דף המחזור שהסתיים ובסיכום המחזורים הקודמים.</p>
+            <p className="text-muted-foreground text-xs">שים לב: הפודיום מחושב לפי נקודות של המחזור הנוכחי בלבד, ולא לפי הטבלה הכוללת.</p>
+          </section>
+
+          <section className="space-y-1.5">
             <h3 className="font-bold text-base text-primary border-b pb-1">📊 סטטיסטיקה</h3>
             <p>בכל משחק מוצג גרף המראה כיצד המשתתפים ניחשו — כמה אחוזים ניחשו ניצחון לקבוצת הבית, תיקו, או ניצחון לקבוצת האורחים. הגרף מתעדכן בזמן אמת עם הגשת הניחושים.</p>
           </section>

@@ -43,7 +43,7 @@ export default function PodiumDisplay({ podium }: { podium: PodiumEntry[] }) {
 
   return (
     <div className="mb-4 px-2 pt-3 pb-0 bg-gradient-to-b from-primary/5 to-transparent rounded-xl border border-primary/10">
-      <div className="text-xs font-semibold text-muted-foreground mb-2 text-center tracking-wide">🏆 פודיום המחזור</div>
+      <div className="text-sm font-bold text-foreground mb-2 text-center tracking-wide">פודיום המחזור</div>
       <div className="flex items-end gap-1 justify-center" dir="ltr">
         <PodiumColumn entry={second} isEmpty={!second} />
         <PodiumColumn entry={first} isEmpty={!first} />
