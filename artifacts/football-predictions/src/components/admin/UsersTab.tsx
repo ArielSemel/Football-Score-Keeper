@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Trash2, KeyRound, History, ChevronDown, ChevronUp } from "lucide-react";
+import { Trash2, KeyRound, History, ChevronDown, ChevronUp, Pencil } from "lucide-react";
 
 function getAdminToken() {
   return sessionStorage.getItem("admin_auth_token") ?? localStorage.getItem("auth_token");
@@ -88,6 +88,12 @@ export default function UsersTab() {
   const [isResetting, setIsResetting] = useState(false);
   const [expandedLogs, setExpandedLogs] = useState<Set<number>>(new Set());
 
+  const [renameDialog, setRenameDialog] = useState<{ open: boolean; userId: number; username: string }>({
+    open: false, userId: 0, username: ""
+  });
+  const [newUsername, setNewUsername] = useState("");
+  const [isRenaming, setIsRenaming] = useState(false);
+
   const { data: users, isLoading } = useAdminGetUsers({
     query: { queryKey: getAdminGetUsersQueryKey() }
   });
@@ -139,6 +145,39 @@ export default function UsersTab() {
     }
   };
 
+  const openRenameDialog = (userId: number, username: string) => {
+    setRenameDialog({ open: true, userId, username });
+    setNewUsername(username);
+  };
+
+  const handleRenameUser = async () => {
+    if (!newUsername || newUsername.trim().length < 2) {
+      toast({ title: "שגיאה", description: "שם משתמש חייב להכיל לפחות 2 תווים", variant: "destructive" });
+      return;
+    }
+    setIsRenaming(true);
+    try {
+      const token = getAdminToken();
+      const res = await fetch(`/api/admin/users/${renameDialog.userId}/username`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify({ newUsername: newUsername.trim() })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "שגיאה");
+      }
+      toast({ title: "שם עודכן", description: `שם המשתמש עודכן בהצלחה` });
+      queryClient.invalidateQueries({ queryKey: getAdminGetUsersQueryKey() });
+      setRenameDialog({ open: false, userId: 0, username: "" });
+      setNewUsername("");
+    } catch (e: any) {
+      toast({ title: "שגיאה", description: e.message || "לא ניתן לשנות שם", variant: "destructive" });
+    } finally {
+      setIsRenaming(false);
+    }
+  };
+
   const toggleLogs = (userId: number) => {
     setExpandedLogs(prev => {
       const next = new Set(prev);
@@ -168,7 +207,7 @@ export default function UsersTab() {
                     <TableHead className="text-right w-[60px]">ID</TableHead>
                     <TableHead className="text-right">שם משתמש</TableHead>
                     <TableHead className="text-right">נקודות</TableHead>
-                    <TableHead className="text-right w-[160px]">פעולות</TableHead>
+                    <TableHead className="text-right w-[190px]">פעולות</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -189,6 +228,15 @@ export default function UsersTab() {
                             >
                               <History className="w-4 h-4" />
                               {expandedLogs.has(user.id) ? <ChevronUp className="w-3 h-3 mr-0.5" /> : <ChevronDown className="w-3 h-3 mr-0.5" />}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openRenameDialog(user.id, user.username)}
+                              className="h-8 px-2 text-muted-foreground hover:text-foreground"
+                              title="שינוי שם משתמש"
+                            >
+                              <Pencil className="w-4 h-4" />
                             </Button>
                             <Button
                               variant="ghost"
@@ -247,6 +295,31 @@ export default function UsersTab() {
               {isResetting ? "מאפס..." : "אפס סיסמה"}
             </Button>
             <Button variant="outline" onClick={() => setResetDialog(d => ({ ...d, open: false }))}>
+              ביטול
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={renameDialog.open} onOpenChange={(o) => setRenameDialog(d => ({ ...d, open: o }))}>
+        <DialogContent dir="rtl">
+          <DialogHeader>
+            <DialogTitle>שינוי שם משתמש — {renameDialog.username}</DialogTitle>
+            <DialogDescription>הכנס שם חדש עבור המשתמש. חייב להכיל לפחות 2 תווים.</DialogDescription>
+          </DialogHeader>
+          <Input
+            type="text"
+            placeholder="שם משתמש חדש"
+            value={newUsername}
+            onChange={e => setNewUsername(e.target.value)}
+            onKeyDown={e => e.key === "Enter" && handleRenameUser()}
+            autoFocus
+          />
+          <DialogFooter className="gap-2 flex-row-reverse sm:flex-row-reverse">
+            <Button onClick={handleRenameUser} disabled={isRenaming || !newUsername.trim()}>
+              {isRenaming ? "מעדכן..." : "עדכן שם"}
+            </Button>
+            <Button variant="outline" onClick={() => setRenameDialog(d => ({ ...d, open: false }))}>
               ביטול
             </Button>
           </DialogFooter>

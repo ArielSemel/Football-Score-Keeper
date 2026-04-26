@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Lock, Target } from "lucide-react";
 import CountdownTimer from "./CountdownTimer";
 import PodiumDisplay from "./PodiumDisplay";
+import GoldenBadge from "./GoldenBadge";
 
 export default function CurrentRound() {
   const { user } = useAuth();
@@ -108,6 +109,8 @@ export default function CurrentRound() {
           {round.usersSubmittedCount} שחקנים שלחו ניחושים
         </div>
       </div>
+
+      {round.isGolden && <GoldenBadge />}
 
       {round.status === "OPEN" && (
         <CountdownTimer

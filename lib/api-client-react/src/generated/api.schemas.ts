@@ -60,10 +60,12 @@ export interface Round {
   number: number;
   isCurrent: boolean;
   status: RoundStatus;
+  isGolden: boolean;
 }
 
 export interface CreateRoundBody {
   number: number;
+  isGolden?: boolean;
 }
 
 export type UpdateRoundBodyStatus =
@@ -78,6 +80,7 @@ export const UpdateRoundBodyStatus = {
 export interface UpdateRoundBody {
   status?: UpdateRoundBodyStatus;
   isCurrent?: boolean;
+  isGolden?: boolean;
 }
 
 export interface Match {
@@ -178,6 +181,7 @@ export interface RoundWithDetails {
   matches: MatchWithDetails[];
   totalPointsForUser?: number | null;
   usersSubmittedCount: number;
+  isGolden: boolean;
   podium: PodiumEntry[];
 }
 

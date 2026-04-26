@@ -15,9 +15,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { CheckCircle2, Circle, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
 export default function RoundsTab() {
   const [newRoundNum, setNewRoundNum] = useState("");
+  const [newRoundGolden, setNewRoundGolden] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
@@ -34,10 +37,11 @@ export default function RoundsTab() {
     const num = parseInt(newRoundNum);
     if (isNaN(num)) return;
     
-    createMutation.mutate({ data: { number: num } }, {
+    createMutation.mutate({ data: { number: num, isGolden: newRoundGolden } }, {
       onSuccess: () => {
-        toast({ title: "מחזור נוצר", description: `מחזור ${num} נוצר בהצלחה` });
+        toast({ title: "מחזור נוצר", description: `מחזור ${num} נוצר בהצלחה${newRoundGolden ? " (מחזור זהב!)" : ""}` });
         setNewRoundNum("");
+        setNewRoundGolden(false);
         queryClient.invalidateQueries({ queryKey: getAdminGetRoundsQueryKey() });
       },
       onError: () => {
@@ -98,18 +102,31 @@ export default function RoundsTab() {
           <CardDescription>הזן מספר מחזור ליצירה</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleCreate} className="flex gap-4">
-            <Input 
-              type="number" 
-              placeholder="מספר מחזור" 
-              value={newRoundNum} 
-              onChange={(e) => setNewRoundNum(e.target.value)}
-              className="max-w-[200px]"
-              min={1}
-            />
-            <Button type="submit" disabled={!newRoundNum || createMutation.isPending}>
-              {createMutation.isPending ? "יוצר..." : "צור מחזור"}
-            </Button>
+          <form onSubmit={handleCreate} className="flex flex-col gap-4">
+            <div className="flex gap-4 items-center">
+              <Input 
+                type="number" 
+                placeholder="מספר מחזור" 
+                value={newRoundNum} 
+                onChange={(e) => setNewRoundNum(e.target.value)}
+                className="max-w-[200px]"
+                min={1}
+              />
+              <Button type="submit" disabled={!newRoundNum || createMutation.isPending}>
+                {createMutation.isPending ? "יוצר..." : "צור מחזור"}
+              </Button>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="golden-round"
+                checked={newRoundGolden}
+                onCheckedChange={(v) => setNewRoundGolden(!!v)}
+              />
+              <Label htmlFor="golden-round" className="cursor-pointer flex items-center gap-2 font-medium">
+                <span style={{ color: "#c28500" }}>✨ מחזור זהב</span>
+                <span className="text-xs text-muted-foreground font-normal">(ניקוד כפול: 6 על מדויק, 2 על כיוון)</span>
+              </Label>
+            </div>
           </form>
         </CardContent>
       </Card>
@@ -136,7 +153,14 @@ export default function RoundsTab() {
               <TableBody>
                 {rounds.map(round => (
                   <TableRow key={round.id}>
-                    <TableCell className="font-bold text-lg">מחזור {round.number}</TableCell>
+                    <TableCell className="font-bold text-lg">
+                      <span>מחזור {round.number}</span>
+                      {round.isGolden && (
+                        <span className="mr-2 text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#fef3c7", color: "#92400e", border: "1px solid #d97706" }}>
+                          ✨ מחזור זהב
+                        </span>
+                      )}
+                    </TableCell>
                     <TableCell>
                       {round.isCurrent ? (
                         <div className="flex items-center gap-1 text-primary font-bold">

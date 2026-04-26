@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { History, Target, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import PodiumDisplay from "./PodiumDisplay";
+import GoldenBadge from "./GoldenBadge";
 
 function PreviousRoundSection({ round, isAdmin, defaultExpanded }: { round: any; isAdmin: boolean; defaultExpanded?: boolean }) {
   const [expanded, setExpanded] = useState(defaultExpanded ?? false);
@@ -20,6 +21,11 @@ function PreviousRoundSection({ round, isAdmin, defaultExpanded }: { round: any;
           <h2 className="text-xl font-bold text-muted-foreground flex items-center gap-2">
             מחזור {round.number}
             <Target className="w-4 h-4 text-green-600" />
+            {round.isGolden && (
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#fef3c7", color: "#92400e", border: "1px solid #d97706" }}>
+                ✨ זהב
+              </span>
+            )}
           </h2>
         </div>
         <div className="flex items-center gap-2">
@@ -37,6 +43,7 @@ function PreviousRoundSection({ round, isAdmin, defaultExpanded }: { round: any;
 
       {expanded && (
         <>
+          {round.isGolden && <GoldenBadge />}
           {round.podium && round.podium.length > 0 && (
             <PodiumDisplay podium={round.podium} />
           )}

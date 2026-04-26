@@ -94,6 +94,7 @@ export const GetCurrentRoundResponse = zod.object({
   ),
   totalPointsForUser: zod.number().nullish(),
   usersSubmittedCount: zod.number(),
+  isGolden: zod.boolean(),
   podium: zod.array(
     zod.object({
       userId: zod.number(),
@@ -144,6 +145,7 @@ export const GetPreviousRoundSingleRound = zod.object({
   ),
   totalPointsForUser: zod.number().nullish(),
   usersSubmittedCount: zod.number(),
+  isGolden: zod.boolean(),
   podium: zod.array(
     zod.object({
       userId: zod.number(),
@@ -210,6 +212,7 @@ export const AdminGetRoundsResponseItem = zod.object({
   number: zod.number(),
   isCurrent: zod.boolean(),
   status: zod.enum(["OPEN", "LOCKED", "FINISHED"]),
+  isGolden: zod.boolean(),
 });
 export const AdminGetRoundsResponse = zod.array(AdminGetRoundsResponseItem);
 
@@ -218,6 +221,7 @@ export const AdminGetRoundsResponse = zod.array(AdminGetRoundsResponseItem);
  */
 export const AdminCreateRoundBody = zod.object({
   number: zod.number(),
+  isGolden: zod.boolean().optional(),
 });
 
 export const AdminCreateRoundResponse = zod.object({
@@ -225,6 +229,7 @@ export const AdminCreateRoundResponse = zod.object({
   number: zod.number(),
   isCurrent: zod.boolean(),
   status: zod.enum(["OPEN", "LOCKED", "FINISHED"]),
+  isGolden: zod.boolean(),
 });
 
 /**
@@ -237,6 +242,7 @@ export const AdminUpdateRoundParams = zod.object({
 export const AdminUpdateRoundBody = zod.object({
   status: zod.enum(["OPEN", "LOCKED", "FINISHED"]).optional(),
   isCurrent: zod.boolean().optional(),
+  isGolden: zod.boolean().optional(),
 });
 
 export const AdminUpdateRoundResponse = zod.object({
@@ -244,6 +250,7 @@ export const AdminUpdateRoundResponse = zod.object({
   number: zod.number(),
   isCurrent: zod.boolean(),
   status: zod.enum(["OPEN", "LOCKED", "FINISHED"]),
+  isGolden: zod.boolean(),
 });
 
 /**

@@ -55,14 +55,15 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
     let pointsEarned: number | null = null;
 
     if (round.status === "FINISHED" && match.homeScore != null && match.awayScore != null && userPred) {
+      const multiplier = round.isGolden ? 2 : 1;
       if (userPred.predictedHome === match.homeScore && userPred.predictedAway === match.awayScore) {
-        pointsEarned = 3;
+        pointsEarned = 3 * multiplier;
       } else {
         const predWinner = userPred.predictedHome > userPred.predictedAway ? "home" :
           userPred.predictedHome < userPred.predictedAway ? "away" : "draw";
         const actualWinner = match.homeScore > match.awayScore ? "home" :
           match.homeScore < match.awayScore ? "away" : "draw";
-        pointsEarned = predWinner === actualWinner ? 1 : 0;
+        pointsEarned = predWinner === actualWinner ? 1 * multiplier : 0;
       }
       totalPointsForUser += pointsEarned;
     }
@@ -101,15 +102,16 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
       .map(u => {
         const userPreds = allMatchPredictions.filter(p => roundMatchIds.has(p.matchId) && p.userId === u.id);
         let pts = 0, exact = 0, direction = 0;
+        const multiplier = round.isGolden ? 2 : 1;
         for (const pred of userPreds) {
           const match = finishedMatches.find(m => m.id === pred.matchId);
           if (!match) continue;
           if (pred.predictedHome === match.homeScore && pred.predictedAway === match.awayScore) {
-            pts += 3; exact++;
+            pts += 3 * multiplier; exact++;
           } else {
             const pw = pred.predictedHome > pred.predictedAway ? "home" : pred.predictedHome < pred.predictedAway ? "away" : "draw";
             const aw = match.homeScore! > match.awayScore! ? "home" : match.homeScore! < match.awayScore! ? "away" : "draw";
-            if (pw === aw) { pts += 1; direction++; }
+            if (pw === aw) { pts += 1 * multiplier; direction++; }
           }
         }
         return { userId: u.id, username: u.username, totalPoints: pts, exactCount: exact, directionCount: direction };
@@ -134,6 +136,7 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
     number: round.number,
     isCurrent: round.isCurrent,
     status: round.status,
+    isGolden: round.isGolden,
     matches: matchesWithDetails,
     totalPointsForUser: round.status === "FINISHED" ? totalPointsForUser : null,
     usersSubmittedCount,

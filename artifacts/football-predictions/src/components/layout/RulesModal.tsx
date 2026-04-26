@@ -69,6 +69,26 @@ export default function RulesModal({ open, onOpenChange }: RulesModalProps) {
             </div>
           </section>
 
+          <section className="space-y-2">
+            <h3 className="font-bold text-base border-b pb-1" style={{ color: "#c28500" }}>✨ מחזור זהב</h3>
+            <p>בחלק מהמחזורים, המנהל יכול להכריז על <span className="font-semibold">מחזור זהב</span> — מחזור מיוחד בו הניקוד מוכפל:</p>
+            <div dir="rtl" className="flex items-center gap-3 rounded-lg px-3 py-2.5" style={{ background: "#fef9e7", border: "1.5px solid #d97706" }}>
+              <span className="font-black text-xl w-10 shrink-0 text-center" style={{ color: "#c28500" }}>6</span>
+              <div className="flex flex-col">
+                <span className="font-semibold" style={{ color: "#92400e" }}>ניחוש מדויק במחזור זהב</span>
+                <span className="text-xs" style={{ color: "#a16207" }}>במקום 3 נקודות — מקבלים 6!</span>
+              </div>
+            </div>
+            <div dir="rtl" className="flex items-center gap-3 rounded-lg px-3 py-2.5" style={{ background: "#fef9e7", border: "1.5px solid #d97706" }}>
+              <span className="font-black text-xl w-10 shrink-0 text-center" style={{ color: "#c28500" }}>2</span>
+              <div className="flex flex-col">
+                <span className="font-semibold" style={{ color: "#92400e" }}>ניחוש כיוון נכון במחזור זהב</span>
+                <span className="text-xs" style={{ color: "#a16207" }}>במקום נקודה אחת — מקבלים 2!</span>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">מחזור זהב יסומן בבאנר מיוחד בראש הדף ובתיק המחזורים הקודמים.</p>
+          </section>
+
           <section className="space-y-1.5">
             <h3 className="font-bold text-base text-primary border-b pb-1">🏆 טבלת הדירוג</h3>
             <p>הטבלה מציגה את כל המשתתפים ממוינים לפי נקודות מהגבוה לנמוך. הטבלה מתעדכנת בסיום כל מחזור.</p>

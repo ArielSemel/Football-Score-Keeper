@@ -51,6 +51,7 @@ router.get("/admin/rounds", requireAdmin, async (_req, res): Promise<void> => {
     number: r.number,
     isCurrent: r.isCurrent,
     status: r.status,
+    isGolden: r.isGolden,
   }))));
 });
 
@@ -60,8 +61,8 @@ router.post("/admin/rounds", requireAdmin, async (req, res): Promise<void> => {
     res.status(400).json({ error: "Invalid input" });
     return;
   }
-  const [round] = await db.insert(roundsTable).values({ number: parsed.data.number }).returning();
-  res.json({ id: round.id, number: round.number, isCurrent: round.isCurrent, status: round.status });
+  const [round] = await db.insert(roundsTable).values({ number: parsed.data.number, isGolden: parsed.data.isGolden ?? false }).returning();
+  res.json({ id: round.id, number: round.number, isCurrent: round.isCurrent, status: round.status, isGolden: round.isGolden });
 });
 
 router.patch("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<void> => {
@@ -77,7 +78,7 @@ router.patch("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<v
   }
 
   const { roundId } = params.data;
-  const { isCurrent, status } = body.data;
+  const { isCurrent, status, isGolden } = body.data;
 
   if (isCurrent === true) {
     await db.update(roundsTable).set({ isCurrent: false });
@@ -86,6 +87,7 @@ router.patch("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<v
   const updateData: Record<string, unknown> = {};
   if (status !== undefined) updateData.status = status;
   if (isCurrent !== undefined) updateData.isCurrent = isCurrent;
+  if (isGolden !== undefined) updateData.isGolden = isGolden;
 
   const [round] = await db.update(roundsTable).set(updateData).where(eq(roundsTable.id, roundId)).returning();
   if (!round) {
@@ -97,8 +99,7 @@ router.patch("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<v
     await recalculateAllPoints();
   }
 
-
-  res.json({ id: round.id, number: round.number, isCurrent: round.isCurrent, status: round.status });
+  res.json({ id: round.id, number: round.number, isCurrent: round.isCurrent, status: round.status, isGolden: round.isGolden });
 });
 
 router.delete("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<void> => {
@@ -276,6 +277,31 @@ router.patch("/admin/users/:userId/password", requireAdmin, async (req, res): Pr
   res.json({ success: true, message: "Password reset" });
 });
 
+router.patch("/admin/users/:userId/username", requireAdmin, async (req, res): Promise<void> => {
+  const userId = parseInt(req.params.userId);
+  if (isNaN(userId)) {
+    res.status(400).json({ error: "Invalid user ID" });
+    return;
+  }
+  const { newUsername } = req.body;
+  if (!newUsername || typeof newUsername !== "string" || newUsername.trim().length < 2) {
+    res.status(400).json({ error: "שם משתמש חייב להכיל לפחות 2 תווים" });
+    return;
+  }
+  const trimmed = newUsername.trim();
+  const existing = await db.select().from(usersTable).where(eq(usersTable.username, trimmed));
+  if (existing.length > 0 && existing[0].id !== userId) {
+    res.status(409).json({ error: "שם המשתמש כבר תפוס" });
+    return;
+  }
+  const [updated] = await db.update(usersTable).set({ username: trimmed }).where(eq(usersTable.id, userId)).returning();
+  if (!updated) {
+    res.status(404).json({ error: "משתמש לא נמצא" });
+    return;
+  }
+  res.json({ success: true, username: updated.username });
+});
+
 router.post("/admin/reset/predictions", requireAdmin, async (_req, res): Promise<void> => {
   await db.delete(predictionsTable);
   await db.update(pointsTable).set({ totalPoints: 0 });
@@ -342,6 +368,9 @@ async function recalculateAllPoints(): Promise<void> {
       eq(matchesTable.homeScore, matchesTable.homeScore),
     ));
 
+  const allRounds = await db.select().from(roundsTable);
+  const roundMap = new Map(allRounds.map(r => [r.id, r]));
+
   const allPredictions = await db.select().from(predictionsTable);
   const users = await db.select().from(usersTable).where(eq(usersTable.isAdmin, false));
 
@@ -353,14 +382,17 @@ async function recalculateAllPoints(): Promise<void> {
       const match = finishedMatches.find(m => m.id === pred.matchId && m.homeScore != null && m.awayScore != null);
       if (!match || match.homeScore == null || match.awayScore == null) continue;
 
+      const round = roundMap.get(match.roundId);
+      const multiplier = round?.isGolden ? 2 : 1;
+
       if (pred.predictedHome === match.homeScore && pred.predictedAway === match.awayScore) {
-        totalPoints += 3;
+        totalPoints += 3 * multiplier;
       } else {
         const predWinner = pred.predictedHome > pred.predictedAway ? "home" :
           pred.predictedHome < pred.predictedAway ? "away" : "draw";
         const actualWinner = match.homeScore > match.awayScore ? "home" :
           match.homeScore < match.awayScore ? "away" : "draw";
-        if (predWinner === actualWinner) totalPoints += 1;
+        if (predWinner === actualWinner) totalPoints += 1 * multiplier;
       }
     }
 

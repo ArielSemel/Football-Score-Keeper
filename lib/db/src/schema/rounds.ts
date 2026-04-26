@@ -7,6 +7,7 @@ export const roundsTable = pgTable("rounds", {
   number: integer("number").notNull(),
   isCurrent: boolean("is_current").notNull().default(false),
   status: text("status", { enum: ["OPEN", "LOCKED", "FINISHED"] }).notNull().default("OPEN"),
+  isGolden: boolean("is_golden").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
