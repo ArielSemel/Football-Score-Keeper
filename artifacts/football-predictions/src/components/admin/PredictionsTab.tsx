@@ -8,7 +8,7 @@ function getAdminToken() {
   return sessionStorage.getItem("admin_auth_token") ?? localStorage.getItem("auth_token");
 }
 
-type RoundSummary = { id: number; number: number; status: string };
+type RoundSummary = { id: number; number: number; status: string; isGolden: boolean };
 type Match = { id: number; homeTeam: string; awayTeam: string; homeScore: number | null; awayScore: number | null };
 type UserPredictions = {
   userId: number;
@@ -25,7 +25,7 @@ type UserPredictions = {
 };
 type PredictionsData = { matches: Match[]; users: UserPredictions[] };
 
-function scorePrediction(pred: UserPredictions["predictions"][0]): "exact" | "direction" | "wrong" | "none" {
+function scorePrediction(pred: UserPredictions["predictions"][0], isGolden: boolean): "exact" | "direction" | "wrong" | "none" {
   if (pred.predictedHome === null) return "none";
   if (pred.homeScore === null) return "none";
   if (pred.predictedHome === pred.homeScore && pred.predictedAway === pred.awayScore) return "exact";
@@ -35,6 +35,12 @@ function scorePrediction(pred: UserPredictions["predictions"][0]): "exact" | "di
   return "wrong";
 }
 
+function getPoints(result: "exact" | "direction" | "wrong" | "none", isGolden: boolean): number {
+  if (result === "exact") return isGolden ? 6 : 3;
+  if (result === "direction") return isGolden ? 2 : 1;
+  return 0;
+}
+
 const SCORE_STYLE: Record<string, string> = {
   exact: "bg-green-100 text-green-800 border border-green-300 font-bold",
   direction: "bg-amber-100 text-amber-800 border border-amber-300",
@@ -42,16 +48,21 @@ const SCORE_STYLE: Record<string, string> = {
   none: "bg-muted text-muted-foreground border border-muted-foreground/20",
 };
 
-function CellContent({ pred }: { pred: UserPredictions["predictions"][0] }) {
+function CellContent({ pred, isGolden }: { pred: UserPredictions["predictions"][0]; isGolden: boolean }) {
   if (pred.predictedHome === null) {
     return <span className={`text-xs px-1 py-0.5 rounded ${SCORE_STYLE.none}`}>—</span>;
   }
-  const result = scorePrediction(pred);
+  const result = scorePrediction(pred, isGolden);
   return (
     <span className={`text-xs px-1.5 py-0.5 rounded font-mono ${SCORE_STYLE[result]}`} dir="ltr">
       {pred.predictedAway}-{pred.predictedHome}
     </span>
   );
+}
+
+function roundLabel(r: RoundSummary): string {
+  const statusLabel = r.status === "OPEN" ? "פתוח" : r.status === "LOCKED" ? "נעול" : "הסתיים";
+  return `מחזור ${r.number}${r.isGolden ? " ✨" : ""} — ${statusLabel}`;
 }
 
 export default function PredictionsTab() {
@@ -86,6 +97,9 @@ export default function PredictionsTab() {
     enabled: selectedRoundId !== null,
   });
 
+  const selectedRound = rounds?.find(r => r.id === selectedRoundId);
+  const isGolden = selectedRound?.isGolden ?? false;
+
   const statusLabel = (s: string) => s === "OPEN" ? "פתוח" : s === "LOCKED" ? "נעול" : "הסתיים";
   const statusVariant = (s: string): "default" | "secondary" | "destructive" | "outline" =>
     s === "OPEN" ? "default" : s === "LOCKED" ? "secondary" : "outline";
@@ -98,26 +112,36 @@ export default function PredictionsTab() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div ref={topRef} />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <Select
             value={selectedRoundId?.toString() ?? ""}
             onValueChange={v => setSelectedRoundId(Number(v))}
           >
-            <SelectTrigger className="w-48" dir="rtl">
+            <SelectTrigger className="w-56" dir="rtl">
               <SelectValue placeholder="בחר מחזור" />
             </SelectTrigger>
             <SelectContent dir="rtl">
               {(rounds ?? []).map(r => (
                 <SelectItem key={r.id} value={r.id.toString()}>
-                  מחזור {r.number} — {statusLabel(r.status)}
+                  {roundLabel(r)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-          {selectedRoundId && rounds && (
-            <Badge variant={statusVariant(rounds.find(r => r.id === selectedRoundId)?.status ?? "")}>
-              {statusLabel(rounds.find(r => r.id === selectedRoundId)?.status ?? "")}
-            </Badge>
+          {selectedRoundId && selectedRound && (
+            <div className="flex items-center gap-2">
+              <Badge variant={statusVariant(selectedRound.status)}>
+                {statusLabel(selectedRound.status)}
+              </Badge>
+              {isGolden && (
+                <span
+                  className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                  style={{ background: "#fef3c7", color: "#92400e", border: "1px solid #d97706" }}
+                >
+                  ✨ מחזור זהב — ניקוד כפול
+                </span>
+              )}
+            </div>
           )}
         </div>
 
@@ -150,14 +174,16 @@ export default function PredictionsTab() {
                       )}
                     </th>
                   ))}
-                  <th className="text-center py-2 px-3 font-semibold text-muted-foreground min-w-[60px]">נק'</th>
+                  <th className="text-center py-2 px-3 font-semibold text-muted-foreground min-w-[60px]">
+                    נק'{isGolden && <span className="block text-[9px] text-amber-600">×2</span>}
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {predData.users.map(u => {
                   const totalPts = u.predictions.reduce((acc, p) => {
-                    const r = scorePrediction(p);
-                    return acc + (r === "exact" ? 3 : r === "direction" ? 1 : 0);
+                    const r = scorePrediction(p, isGolden);
+                    return acc + getPoints(r, isGolden);
                   }, 0);
                   const hasAny = u.predictions.some(p => p.predictedHome !== null);
                   return (
@@ -165,7 +191,7 @@ export default function PredictionsTab() {
                       <td className="py-2 px-3 font-medium sticky right-0 bg-background">{u.username}</td>
                       {u.predictions.map(pred => (
                         <td key={pred.matchId} className="py-2 px-2 text-center">
-                          <CellContent pred={pred} />
+                          <CellContent pred={pred} isGolden={isGolden} />
                         </td>
                       ))}
                       <td className="py-2 px-3 text-center">

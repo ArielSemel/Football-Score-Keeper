@@ -142,7 +142,9 @@ export default function MatchesTab() {
             </SelectTrigger>
             <SelectContent dir="rtl" position="popper" className="max-h-64 overflow-y-auto">
               {rounds?.map(r => (
-                <SelectItem key={r.id} value={r.id.toString()}>מחזור {r.number}</SelectItem>
+                <SelectItem key={r.id} value={r.id.toString()}>
+                  מחזור {r.number}{r.isGolden ? " ✨" : ""}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>

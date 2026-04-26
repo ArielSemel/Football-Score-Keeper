@@ -33,12 +33,6 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
 
   const pts = match.pointsEarned;
 
-  const predictionColorClass =
-    pts === 3 ? "bg-green-50 border-green-300 text-green-800" :
-    pts === 1 ? "bg-amber-50 border-amber-300 text-amber-800" :
-    pts === 0 ? "bg-red-50 border-red-300 text-red-800" :
-    "bg-muted border-muted-foreground/20 text-muted-foreground";
-
   const renderFinishedScore = () => {
     const hasScore = match.homeScore != null && match.awayScore != null;
     const hasPred = !!match.userPrediction;
@@ -48,17 +42,19 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
     }
 
     const effectivePts = hasPred ? (pts ?? 0) : 0;
+    const isExact = effectivePts > 0 && effectivePts % 3 === 0;
+    const isDirection = effectivePts > 0 && effectivePts % 3 !== 0;
     const badgeColor =
-      effectivePts === 3 ? "bg-green-100 text-green-900" :
-      effectivePts === 1 ? "bg-amber-100 text-amber-900" :
+      isExact ? "bg-green-100 text-green-900" :
+      isDirection ? "bg-amber-100 text-amber-900" :
       "bg-red-100 text-red-900";
     const iconColor =
-      effectivePts === 3 ? "text-green-600" :
-      effectivePts === 1 ? "text-amber-500" :
+      isExact ? "text-green-600" :
+      isDirection ? "text-amber-500" :
       "text-red-600";
     const icon =
-      effectivePts === 3 ? <CheckCircle2 className={`w-4 h-4 ${iconColor}`} /> :
-      effectivePts === 1 ? <Check className={`w-4 h-4 ${iconColor}`} /> :
+      isExact ? <CheckCircle2 className={`w-4 h-4 ${iconColor}`} /> :
+      isDirection ? <Check className={`w-4 h-4 ${iconColor}`} /> :
       <XCircle className={`w-4 h-4 ${iconColor}`} />;
 
     return (
