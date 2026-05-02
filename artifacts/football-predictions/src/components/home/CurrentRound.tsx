@@ -21,7 +21,7 @@ export default function CurrentRound() {
     query: {
       queryKey: getGetCurrentRoundQueryKey(),
       staleTime: 0,
-      refetchInterval: 10_000,
+      refetchInterval: 5_000,
       refetchOnWindowFocus: true,
       retry: false,
     }
@@ -115,20 +115,8 @@ export default function CurrentRound() {
       {round.status === "OPEN" && (
         <CountdownTimer
           matches={round.matches}
-          onExpire={async () => {
-            try {
-              const token = localStorage.getItem("auth_token");
-              const res = await fetch("/api/rounds/auto-lock", {
-                method: "POST",
-                headers: token ? { Authorization: `Bearer ${token}` } : {},
-              });
-              const data = await res.json().catch(() => ({}));
-              if (data?.skipped && data?.reason === "deadline_not_reached") {
-                await queryClient.resetQueries({ queryKey: getGetCurrentRoundQueryKey() });
-                return;
-              }
-            } catch {}
-            await queryClient.resetQueries({ queryKey: getGetCurrentRoundQueryKey() });
+          onExpire={() => {
+            queryClient.resetQueries({ queryKey: getGetCurrentRoundQueryKey() });
           }}
         />
       )}
