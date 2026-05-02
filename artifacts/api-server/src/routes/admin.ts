@@ -23,6 +23,7 @@ import {
   AdminGetUsersResponse,
 } from "@workspace/api-zod";
 import { signToken, requireAdmin, type AuthPayload } from "../middlewares/auth";
+import { scheduleAutoLock } from "../lib/autoLock";
 import type { Request } from "express";
 
 const router: IRouter = Router();
@@ -217,6 +218,11 @@ router.patch("/admin/matches/:matchId", requireAdmin, async (req, res): Promise<
     res.status(404).json({ error: "Match not found" });
     return;
   }
+
+  if (body.data.matchDate !== undefined) {
+    scheduleAutoLock().catch(() => {});
+  }
+
   res.json({
     id: match.id,
     roundId: match.roundId,
