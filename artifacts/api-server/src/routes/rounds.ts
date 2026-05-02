@@ -14,7 +14,14 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
   const [round] = await db.select().from(roundsTable).where(eq(roundsTable.id, roundId));
   if (!round) return null;
 
-  const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, roundId)).orderBy(asc(matchesTable.id));
+  const matchesRaw = await db.select().from(matchesTable).where(eq(matchesTable.roundId, roundId));
+  matchesRaw.sort((a, b) => {
+    if (!a.matchDate && !b.matchDate) return a.id - b.id;
+    if (!a.matchDate) return 1;
+    if (!b.matchDate) return -1;
+    return a.matchDate.localeCompare(b.matchDate) || a.id - b.id;
+  });
+  const matches = matchesRaw;
 
   const allUsers = await db.select().from(predictionsTable);
   const usersWithPredictions = new Set<number>();

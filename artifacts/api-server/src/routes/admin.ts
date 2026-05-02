@@ -142,7 +142,13 @@ router.get("/admin/rounds/:roundId/matches", requireAdmin, async (req, res): Pro
     res.status(400).json({ error: "Invalid params" });
     return;
   }
-  const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, params.data.roundId)).orderBy(asc(matchesTable.id));
+  const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, params.data.roundId));
+  matches.sort((a, b) => {
+    if (!a.matchDate && !b.matchDate) return a.id - b.id;
+    if (!a.matchDate) return 1;
+    if (!b.matchDate) return -1;
+    return a.matchDate.localeCompare(b.matchDate) || a.id - b.id;
+  });
   res.json(AdminGetMatchesResponse.parse(matches.map(m => ({
     id: m.id,
     roundId: m.roundId,
