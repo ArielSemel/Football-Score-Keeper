@@ -30,6 +30,8 @@ export default function ResultsTab() {
   const roundIdNum = selectedRoundId ? parseInt(selectedRoundId) : 0;
   const selectedRound = rounds?.find(r => r.id.toString() === selectedRoundId);
   const isRoundLocked = selectedRound?.status === "LOCKED";
+  const isRoundFinished = selectedRound?.status === "FINISHED";
+  const canEditResults = isRoundLocked || isRoundFinished;
 
   const { data: matches, isLoading: isLoadingMatches } = useAdminGetMatches(
     roundIdNum,
@@ -56,7 +58,7 @@ export default function ResultsTab() {
   }, [matches]);
 
   const handleSaveAll = async () => {
-    if (!matches?.length || !isRoundLocked) return;
+    if (!matches?.length || !canEditResults) return;
 
     const toSave = matches.filter(m => {
       const s = scores[m.id];
@@ -140,16 +142,21 @@ export default function ResultsTab() {
 
       {selectedRoundId && (
         <>
-          {!isRoundLocked && (
+          {!canEditResults && (
             <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-4">
               <AlertTriangle className="w-5 h-5 shrink-0" />
               <div>
-                <p className="font-bold text-sm">המחזור אינו נעול</p>
-                <p className="text-xs mt-0.5">
-                  {selectedRound?.status === "OPEN"
-                    ? "יש לנעול את המחזור לפני הזנת תוצאות."
-                    : "לא ניתן לערוך תוצאות של מחזור שהסתיים."}
-                </p>
+                <p className="font-bold text-sm">המחזור פתוח לניחושים</p>
+                <p className="text-xs mt-0.5">יש לנעול את המחזור לפני הזנת תוצאות.</p>
+              </div>
+            </div>
+          )}
+          {isRoundFinished && (
+            <div className="flex items-center gap-3 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg p-4">
+              <AlertTriangle className="w-5 h-5 shrink-0" />
+              <div>
+                <p className="font-bold text-sm">מחזור שהסתיים — עריכת תוצאה תחשב מחדש נקודות</p>
+                <p className="text-xs mt-0.5">ניתן לתקן תוצאה שגויה. לאחר השמירה הנקודות יחושבו מחדש אוטומטית.</p>
               </div>
             </div>
           )}
@@ -157,7 +164,7 @@ export default function ResultsTab() {
           <Card>
             <CardHeader>
               <CardTitle>תוצאות מחזור {selectedRound?.number}</CardTitle>
-              {isRoundLocked && (
+              {canEditResults && (
                 <CardDescription>
                   הזן בית-חוץ עבור כל משחק. ✓ = תוצאה כבר שמורה.
                 </CardDescription>
@@ -198,7 +205,7 @@ export default function ResultsTab() {
                                 <Input
                                   type="number"
                                   min={0}
-                                  disabled={!isRoundLocked}
+                                  disabled={!canEditResults}
                                   className="w-12 text-center font-bold text-base h-9 px-1"
                                   placeholder="-"
                                   value={currentHome}
@@ -211,7 +218,7 @@ export default function ResultsTab() {
                                 <Input
                                   type="number"
                                   min={0}
-                                  disabled={!isRoundLocked}
+                                  disabled={!canEditResults}
                                   className="w-12 text-center font-bold text-base h-9 px-1"
                                   placeholder="-"
                                   value={currentAway}
@@ -242,7 +249,7 @@ export default function ResultsTab() {
                     );
                   })}
 
-                  {isRoundLocked && (
+                  {canEditResults && (
                     <div className="flex items-center justify-between pt-4 border-t">
                       <span className="text-sm text-muted-foreground">
                         {filledCount} מתוך {matches.length} תוצאות מולאו

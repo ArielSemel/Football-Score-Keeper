@@ -259,14 +259,18 @@ router.post("/admin/matches/:matchId/result", requireAdmin, async (req, res): Pr
   }
 
   const [round] = await db.select().from(roundsTable).where(eq(roundsTable.id, match.roundId));
-  if (!round || round.status !== "LOCKED") {
-    res.status(400).json({ error: "ניתן להזין תוצאות רק כאשר המחזור נעול" });
+  if (!round || round.status === "OPEN") {
+    res.status(400).json({ error: "ניתן להזין תוצאות רק כאשר המחזור נעול או הסתיים" });
     return;
   }
 
   await db.update(matchesTable)
     .set({ homeScore: body.data.homeScore, awayScore: body.data.awayScore })
     .where(eq(matchesTable.id, params.data.matchId));
+
+  if (round.status === "FINISHED") {
+    await recalculateAllPoints();
+  }
 
   res.json({ success: true, message: "Result saved" });
 });
