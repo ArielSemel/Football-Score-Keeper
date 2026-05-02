@@ -17,12 +17,6 @@ import { useToast } from "@/hooks/use-toast";
 import { CheckCircle2, Circle, Trash2, Clock } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 function getAdminToken() {
   return sessionStorage.getItem("admin_auth_token") ?? localStorage.getItem("auth_token");
@@ -238,30 +232,27 @@ export default function RoundsTab() {
                     </TableCell>
                     <TableCell>
                       {round.status !== "FINISHED" ? (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
+                        <div className="flex gap-1 flex-wrap">
+                          {EXTEND_OPTIONS.map(opt => (
                             <Button
+                              key={opt.minutes}
                               variant="outline"
                               size="sm"
                               disabled={extendingId === round.id}
-                              className="h-8 text-xs gap-1.5 border-blue-200 text-blue-700 hover:bg-blue-50"
+                              onClick={() => handleExtend(round.id, opt.minutes)}
+                              className="h-7 text-xs px-2 border-blue-200 text-blue-700 hover:bg-blue-50"
                             >
-                              <Clock className="w-3.5 h-3.5" />
-                              {extendingId === round.id ? "פותח..." : "פתח + הארך"}
+                              {extendingId === round.id ? (
+                                <Clock className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <>
+                                  <Clock className="w-3 h-3 ml-1" />
+                                  {opt.label}
+                                </>
+                              )}
                             </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent dir="rtl" align="end">
-                            {EXTEND_OPTIONS.map(opt => (
-                              <DropdownMenuItem
-                                key={opt.minutes}
-                                onClick={() => handleExtend(round.id, opt.minutes)}
-                              >
-                                <Clock className="w-3.5 h-3.5 ml-2 text-blue-600" />
-                                פתח למשך {opt.label}
-                              </DropdownMenuItem>
-                            ))}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                          ))}
+                        </div>
                       ) : (
                         <span className="text-xs text-muted-foreground">—</span>
                       )}

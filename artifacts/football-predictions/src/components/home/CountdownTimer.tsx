@@ -62,14 +62,17 @@ export default function CountdownTimer({ matches, onExpire }: CountdownTimerProp
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const deadline = getDeadline(matches);
   const hasExpiredRef = useRef(false);
+  const wasLiveRef = useRef(false);
 
   useEffect(() => {
     if (!deadline) return;
     hasExpiredRef.current = false;
+    wasLiveRef.current = false;
     const tick = () => {
       const remaining = deadline.getTime() - Date.now();
       setTimeLeft(remaining);
-      if (remaining <= 0 && !hasExpiredRef.current) {
+      if (remaining > 0) wasLiveRef.current = true;
+      if (remaining <= 0 && wasLiveRef.current && !hasExpiredRef.current) {
         hasExpiredRef.current = true;
         onExpire?.();
       }

@@ -6,6 +6,15 @@ const activeTimers = new Map<number, ReturnType<typeof setTimeout>>();
 
 async function lockRound(roundId: number): Promise<void> {
   try {
+    const [existing] = await db.select().from(roundsTable).where(eq(roundsTable.id, roundId));
+    if (!existing) return;
+    if (existing.lockOverrideUntil && existing.lockOverrideUntil > new Date()) {
+      const msLeft = existing.lockOverrideUntil.getTime() - Date.now();
+      logger.info({ roundId, overrideUntil: existing.lockOverrideUntil }, "Auto-lock skipped — lockOverrideUntil active, rescheduling");
+      const timer = setTimeout(() => lockRound(roundId), msLeft + 1000);
+      activeTimers.set(roundId, timer);
+      return;
+    }
     const [round] = await db
       .update(roundsTable)
       .set({ status: "LOCKED" })
