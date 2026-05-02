@@ -8,6 +8,7 @@ export const roundsTable = pgTable("rounds", {
   isCurrent: boolean("is_current").notNull().default(false),
   status: text("status", { enum: ["OPEN", "LOCKED", "FINISHED"] }).notNull().default("OPEN"),
   isGolden: boolean("is_golden").notNull().default(false),
+  lockOverrideUntil: timestamp("lock_override_until", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -155,6 +155,11 @@ router.post("/rounds/auto-lock", requireAuth, async (_req, res): Promise<void> =
     return;
   }
 
+  if (round.lockOverrideUntil && round.lockOverrideUntil > new Date()) {
+    res.json({ id: round.id, status: round.status, skipped: true, overrideUntil: round.lockOverrideUntil });
+    return;
+  }
+
   const [locked] = await db
     .update(roundsTable)
     .set({ status: "LOCKED" })

@@ -102,6 +102,30 @@ router.patch("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<v
   res.json({ id: round.id, number: round.number, isCurrent: round.isCurrent, status: round.status, isGolden: round.isGolden });
 });
 
+router.post("/admin/rounds/:roundId/extend", requireAdmin, async (req, res): Promise<void> => {
+  const roundId = parseInt(req.params.roundId);
+  if (isNaN(roundId)) {
+    res.status(400).json({ error: "Invalid roundId" });
+    return;
+  }
+  const minutes = parseInt(req.body?.minutes ?? "60");
+  if (isNaN(minutes) || minutes < 1 || minutes > 1440) {
+    res.status(400).json({ error: "minutes must be between 1 and 1440" });
+    return;
+  }
+  const overrideUntil = new Date(Date.now() + minutes * 60 * 1000);
+  const [round] = await db
+    .update(roundsTable)
+    .set({ status: "OPEN", lockOverrideUntil: overrideUntil })
+    .where(eq(roundsTable.id, roundId))
+    .returning();
+  if (!round) {
+    res.status(404).json({ error: "Round not found" });
+    return;
+  }
+  res.json({ id: round.id, status: round.status, lockOverrideUntil: round.lockOverrideUntil });
+});
+
 router.delete("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<void> => {
   const params = AdminDeleteRoundParams.safeParse(req.params);
   if (!params.success) {
