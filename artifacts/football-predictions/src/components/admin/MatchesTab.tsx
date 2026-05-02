@@ -4,6 +4,7 @@ import {
   getAdminGetRoundsQueryKey,
   useAdminGetMatches,
   getAdminGetMatchesQueryKey,
+  getGetCurrentRoundQueryKey,
   useAdminCreateMatch,
   useAdminDeleteMatch,
   useAdminUpdateMatch,
@@ -115,6 +116,7 @@ export default function MatchesTab() {
       });
       setMatchForms(Array.from({ length: MATCHES_PER_ROUND }, emptyMatch));
       queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(roundIdNum) });
+      queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() });
     } else {
       toast({ title: "שגיאה", description: "לא ניתן להוסיף משחקים", variant: "destructive" });
     }
@@ -126,6 +128,7 @@ export default function MatchesTab() {
       onSuccess: () => {
         toast({ title: "משחק נמחק", description: "המשחק נמחק בהצלחה" });
         queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(roundIdNum) });
+        queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() });
       },
       onError: () => {
         toast({ title: "שגיאה", description: "לא ניתן למחוק משחק", variant: "destructive" });
@@ -164,6 +167,7 @@ export default function MatchesTab() {
         toast({ title: "משחק עודכן", description: "פרטי המשחק עודכנו בהצלחה" });
         setEditingMatchId(null);
         queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(roundIdNum) });
+        queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() });
       },
       onError: () => {
         toast({ title: "שגיאה", description: "לא ניתן לעדכן משחק", variant: "destructive" });
