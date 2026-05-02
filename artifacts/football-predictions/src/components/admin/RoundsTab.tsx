@@ -14,25 +14,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { CheckCircle2, Circle, Trash2, Clock } from "lucide-react";
+import { CheckCircle2, Circle, Trash2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-
-function getAdminToken() {
-  return sessionStorage.getItem("admin_auth_token") ?? localStorage.getItem("auth_token");
-}
-
-const EXTEND_OPTIONS = [
-  { label: "30 דקות", minutes: 30 },
-  { label: "60 דקות", minutes: 60 },
-  { label: "2 שעות", minutes: 120 },
-  { label: "3 שעות", minutes: 180 },
-];
 
 export default function RoundsTab() {
   const [newRoundNum, setNewRoundNum] = useState("");
   const [newRoundGolden, setNewRoundGolden] = useState(false);
-  const [extendingId, setExtendingId] = useState<number | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
@@ -100,29 +88,6 @@ export default function RoundsTab() {
     });
   };
 
-  const handleExtend = async (roundId: number, minutes: number) => {
-    setExtendingId(roundId);
-    try {
-      const token = getAdminToken();
-      const res = await fetch(`/api/admin/rounds/${roundId}/extend`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ minutes }),
-      });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || "שגיאה");
-      }
-      const label = EXTEND_OPTIONS.find(o => o.minutes === minutes)?.label ?? `${minutes} דקות`;
-      toast({ title: "מחזור נפתח", description: `המחזור פתוח לניחושים למשך ${label}. הנעילה האוטומטית מושהית.` });
-      queryClient.invalidateQueries({ queryKey: getAdminGetRoundsQueryKey() });
-    } catch (e: any) {
-      toast({ title: "שגיאה", description: e.message || "לא ניתן להאריך", variant: "destructive" });
-    } finally {
-      setExtendingId(null);
-    }
-  };
-
   const getStatusBadge = (status: string) => {
     if (status === "OPEN") return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">פתוח</Badge>;
     if (status === "LOCKED") return <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">נעול</Badge>;
@@ -182,7 +147,6 @@ export default function RoundsTab() {
                   <TableHead className="text-right">מחזור</TableHead>
                   <TableHead className="text-right">נוכחי</TableHead>
                   <TableHead className="text-right">סטטוס</TableHead>
-                  <TableHead className="text-right">הארך</TableHead>
                   <TableHead className="text-right">מחיקה</TableHead>
                 </TableRow>
               </TableHeader>
@@ -229,33 +193,6 @@ export default function RoundsTab() {
                           <SelectItem value="FINISHED">הסתיים</SelectItem>
                         </SelectContent>
                       </Select>
-                    </TableCell>
-                    <TableCell>
-                      {round.status !== "FINISHED" ? (
-                        <div className="flex gap-1 flex-wrap">
-                          {EXTEND_OPTIONS.map(opt => (
-                            <Button
-                              key={opt.minutes}
-                              variant="outline"
-                              size="sm"
-                              disabled={extendingId === round.id}
-                              onClick={() => handleExtend(round.id, opt.minutes)}
-                              className="h-7 text-xs px-2 border-blue-200 text-blue-700 hover:bg-blue-50"
-                            >
-                              {extendingId === round.id ? (
-                                <Clock className="w-3 h-3 animate-spin" />
-                              ) : (
-                                <>
-                                  <Clock className="w-3 h-3 ml-1" />
-                                  {opt.label}
-                                </>
-                              )}
-                            </Button>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
-                      )}
                     </TableCell>
                     <TableCell>
                       <Button 
