@@ -118,12 +118,17 @@ export default function CurrentRound() {
           onExpire={async () => {
             try {
               const token = localStorage.getItem("auth_token");
-              await fetch("/api/rounds/auto-lock", {
+              const res = await fetch("/api/rounds/auto-lock", {
                 method: "POST",
                 headers: token ? { Authorization: `Bearer ${token}` } : {},
               });
+              const data = await res.json().catch(() => ({}));
+              if (data?.skipped && data?.reason === "deadline_not_reached") {
+                await queryClient.resetQueries({ queryKey: getGetCurrentRoundQueryKey() });
+                return;
+              }
             } catch {}
-            queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() });
+            await queryClient.resetQueries({ queryKey: getGetCurrentRoundQueryKey() });
           }}
         />
       )}

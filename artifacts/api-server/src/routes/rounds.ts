@@ -195,6 +195,7 @@ router.post("/rounds/auto-lock", requireAuth, async (req, res): Promise<void> =>
 });
 
 router.get("/rounds/current", requireAuth, async (req, res): Promise<void> => {
+  res.set("Cache-Control", "no-store");
   const user = (req as Request & { user: AuthPayload }).user;
   const [round] = await db.select().from(roundsTable).where(eq(roundsTable.isCurrent, true));
   if (!round) {
