@@ -100,6 +100,10 @@ router.patch("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<v
     await recalculateAllPoints();
   }
 
+  if (status === "OPEN") {
+    scheduleAutoLock().catch(() => {});
+  }
+
   res.json({ id: round.id, number: round.number, isCurrent: round.isCurrent, status: round.status, isGolden: round.isGolden });
 });
 
