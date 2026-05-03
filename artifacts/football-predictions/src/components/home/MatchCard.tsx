@@ -252,9 +252,6 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
 
 function MatchResultStats({ total, exactCount, directionCount }: { total: number; exactCount: number; directionCount: number }) {
   const missedCount = total - exactCount - directionCount;
-  const exactPct = Math.round((exactCount / total) * 100);
-  const directionPct = Math.round((directionCount / total) * 100);
-  const missedPct = 100 - exactPct - directionPct;
 
   return (
     <motion.div
@@ -263,18 +260,16 @@ function MatchResultStats({ total, exactCount, directionCount }: { total: number
       transition={{ duration: 0.4, ease: "easeOut" }}
       className="mx-3 mb-3 rounded-xl overflow-hidden border border-border/60 bg-gradient-to-b from-muted/30 to-muted/10"
     >
-      <div className="px-3 pt-2.5 pb-1.5">
+      <div className="px-3 pt-2.5 pb-2.5">
         <div className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-widest text-center mb-2">
           כיצד ניחשו המשתמשים
         </div>
 
-        {/* Three columns */}
-        <div className="grid grid-cols-3 gap-1.5 mb-2">
+        <div className="grid grid-cols-3 gap-1.5">
           {/* Exact */}
           <div className="flex flex-col items-center gap-0.5 bg-emerald-50 border border-emerald-200/70 rounded-lg px-1 py-2">
             <span className="text-[18px] leading-none">🎯</span>
             <span className="text-base font-black text-emerald-700 leading-tight">{exactCount}</span>
-            <span className="text-[10px] font-bold text-emerald-600">{exactPct}%</span>
             <span className="text-[9px] text-emerald-500/80 font-medium text-center leading-tight">מדויק</span>
           </div>
 
@@ -282,7 +277,6 @@ function MatchResultStats({ total, exactCount, directionCount }: { total: number
           <div className="flex flex-col items-center gap-0.5 bg-amber-50 border border-amber-200/70 rounded-lg px-1 py-2">
             <span className="text-[18px] leading-none">↗️</span>
             <span className="text-base font-black text-amber-700 leading-tight">{directionCount}</span>
-            <span className="text-[10px] font-bold text-amber-600">{directionPct}%</span>
             <span className="text-[9px] text-amber-500/80 font-medium text-center leading-tight">כיוון נכון</span>
           </div>
 
@@ -290,16 +284,8 @@ function MatchResultStats({ total, exactCount, directionCount }: { total: number
           <div className="flex flex-col items-center gap-0.5 bg-red-50 border border-red-200/70 rounded-lg px-1 py-2">
             <span className="text-[18px] leading-none">❌</span>
             <span className="text-base font-black text-red-700 leading-tight">{missedCount}</span>
-            <span className="text-[10px] font-bold text-red-600">{missedPct}%</span>
             <span className="text-[9px] text-red-500/80 font-medium text-center leading-tight">פספסו</span>
           </div>
-        </div>
-
-        {/* Color bar */}
-        <div className="flex h-1.5 w-full rounded-full overflow-hidden">
-          {exactPct > 0 && <div style={{ width: `${exactPct}%` }} className="bg-emerald-500 transition-all duration-700" />}
-          {directionPct > 0 && <div style={{ width: `${directionPct}%` }} className="bg-amber-400 transition-all duration-700" />}
-          {missedPct > 0 && <div style={{ width: `${missedPct}%` }} className="bg-red-400 transition-all duration-700" />}
         </div>
       </div>
     </motion.div>
