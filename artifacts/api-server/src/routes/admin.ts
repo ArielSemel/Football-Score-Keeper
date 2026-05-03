@@ -23,7 +23,6 @@ import {
   AdminGetUsersResponse,
 } from "@workspace/api-zod";
 import { signToken, requireAdmin, type AuthPayload } from "../middlewares/auth";
-import { scheduleAutoLock } from "../lib/autoLock";
 import type { Request } from "express";
 
 const router: IRouter = Router();
@@ -100,10 +99,6 @@ router.patch("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<v
     await recalculateAllPoints();
   }
 
-  if (status === "OPEN") {
-    scheduleAutoLock().catch(() => {});
-  }
-
   res.json({ id: round.id, number: round.number, isCurrent: round.isCurrent, status: round.status, isGolden: round.isGolden });
 });
 
@@ -147,13 +142,7 @@ router.get("/admin/rounds/:roundId/matches", requireAdmin, async (req, res): Pro
     res.status(400).json({ error: "Invalid params" });
     return;
   }
-  const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, params.data.roundId));
-  matches.sort((a, b) => {
-    if (!a.matchDate && !b.matchDate) return a.id - b.id;
-    if (!a.matchDate) return 1;
-    if (!b.matchDate) return -1;
-    return a.matchDate.localeCompare(b.matchDate) || a.id - b.id;
-  });
+  const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, params.data.roundId)).orderBy(asc(matchesTable.id));
   res.json(AdminGetMatchesResponse.parse(matches.map(m => ({
     id: m.id,
     roundId: m.roundId,
@@ -222,11 +211,6 @@ router.patch("/admin/matches/:matchId", requireAdmin, async (req, res): Promise<
     res.status(404).json({ error: "Match not found" });
     return;
   }
-
-  if (body.data.matchDate !== undefined) {
-    scheduleAutoLock().catch(() => {});
-  }
-
   res.json({
     id: match.id,
     roundId: match.roundId,
@@ -269,18 +253,14 @@ router.post("/admin/matches/:matchId/result", requireAdmin, async (req, res): Pr
   }
 
   const [round] = await db.select().from(roundsTable).where(eq(roundsTable.id, match.roundId));
-  if (!round || round.status === "OPEN") {
-    res.status(400).json({ error: "ניתן להזין תוצאות רק כאשר המחזור נעול או הסתיים" });
+  if (!round || round.status !== "LOCKED") {
+    res.status(400).json({ error: "ניתן להזין תוצאות רק כאשר המחזור נעול" });
     return;
   }
 
   await db.update(matchesTable)
     .set({ homeScore: body.data.homeScore, awayScore: body.data.awayScore })
     .where(eq(matchesTable.id, params.data.matchId));
-
-  if (round.status === "FINISHED") {
-    await recalculateAllPoints();
-  }
 
   res.json({ success: true, message: "Result saved" });
 });

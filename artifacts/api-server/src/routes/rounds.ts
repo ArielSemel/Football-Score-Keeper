@@ -14,14 +14,7 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
   const [round] = await db.select().from(roundsTable).where(eq(roundsTable.id, roundId));
   if (!round) return null;
 
-  const matchesRaw = await db.select().from(matchesTable).where(eq(matchesTable.roundId, roundId));
-  matchesRaw.sort((a, b) => {
-    if (!a.matchDate && !b.matchDate) return a.id - b.id;
-    if (!a.matchDate) return 1;
-    if (!b.matchDate) return -1;
-    return a.matchDate.localeCompare(b.matchDate) || a.id - b.id;
-  });
-  const matches = matchesRaw;
+  const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, roundId)).orderBy(asc(matchesTable.id));
 
   const allUsers = await db.select().from(predictionsTable);
   const usersWithPredictions = new Set<number>();
@@ -151,7 +144,7 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
   };
 }
 
-router.post("/rounds/auto-lock", requireAuth, async (req, res): Promise<void> => {
+router.post("/rounds/auto-lock", requireAuth, async (_req, res): Promise<void> => {
   const [round] = await db
     .select()
     .from(roundsTable)
@@ -167,24 +160,6 @@ router.post("/rounds/auto-lock", requireAuth, async (req, res): Promise<void> =>
     return;
   }
 
-  const matches = await db
-    .select({ matchDate: matchesTable.matchDate })
-    .from(matchesTable)
-    .where(eq(matchesTable.roundId, round.id));
-
-  const timestamps = matches
-    .map(m => (m.matchDate ? new Date(m.matchDate).getTime() : NaN))
-    .filter(t => !isNaN(t));
-
-  if (timestamps.length > 0) {
-    const currentDeadline = Math.min(...timestamps) - 3_600_000;
-    if (currentDeadline > Date.now()) {
-      req.log.info({ roundId: round.id, currentDeadline }, "Auto-lock rejected — deadline not yet reached per DB");
-      res.json({ id: round.id, status: round.status, skipped: true, reason: "deadline_not_reached" });
-      return;
-    }
-  }
-
   const [locked] = await db
     .update(roundsTable)
     .set({ status: "LOCKED" })
@@ -195,7 +170,6 @@ router.post("/rounds/auto-lock", requireAuth, async (req, res): Promise<void> =>
 });
 
 router.get("/rounds/current", requireAuth, async (req, res): Promise<void> => {
-  res.set("Cache-Control", "no-store");
   const user = (req as Request & { user: AuthPayload }).user;
   const [round] = await db.select().from(roundsTable).where(eq(roundsTable.isCurrent, true));
   if (!round) {
