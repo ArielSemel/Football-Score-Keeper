@@ -39,7 +39,7 @@ router.post("/auth/register", async (req, res): Promise<void> => {
   }
   const { username, password, inviteCode } = parsed.data;
 
-  const valid = await isValidInviteCode(inviteCode);
+  const valid = await isValidInviteCode(inviteCode ?? "");
   if (!valid) {
     res.status(400).json({ error: "קוד הצטרפות שגוי" });
     return;

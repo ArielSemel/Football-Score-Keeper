@@ -59,8 +59,8 @@ export interface Round {
   id: number;
   number: number;
   isCurrent: boolean;
-  status: RoundStatus;
   isGolden: boolean;
+  status: RoundStatus;
 }
 
 export interface CreateRoundBody {
@@ -140,6 +140,8 @@ export interface MatchStats {
   drawPct: number;
   awayWinPct: number;
   totalPredictions: number;
+  exactCount?: number | null;
+  directionCount?: number | null;
 }
 
 export interface MatchWithDetails {
@@ -166,23 +168,23 @@ export const RoundWithDetailsStatus = {
   FINISHED: "FINISHED",
 } as const;
 
-export interface PodiumEntry {
+export type RoundWithDetailsPodiumItem = {
   userId: number;
   username: string;
   totalPoints: number;
   rank: number;
-}
+};
 
 export interface RoundWithDetails {
   id: number;
   number: number;
   isCurrent: boolean;
   status: RoundWithDetailsStatus;
+  isGolden: boolean;
   matches: MatchWithDetails[];
   totalPointsForUser?: number | null;
   usersSubmittedCount: number;
-  isGolden: boolean;
-  podium: PodiumEntry[];
+  podium?: RoundWithDetailsPodiumItem[];
 }
 
 export interface LeaderboardEntry {

@@ -43,12 +43,33 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
       else awayWins++;
     }
 
+    let exactCount: number | null = null;
+    let directionCount: number | null = null;
+
+    if (round.status === "FINISHED" && match.homeScore != null && match.awayScore != null) {
+      exactCount = 0;
+      directionCount = 0;
+      const actualWinner = match.homeScore > match.awayScore ? "home" :
+        match.homeScore < match.awayScore ? "away" : "draw";
+      for (const p of matchPredictions) {
+        if (p.predictedHome === match.homeScore && p.predictedAway === match.awayScore) {
+          exactCount++;
+        } else {
+          const predWinner = p.predictedHome > p.predictedAway ? "home" :
+            p.predictedHome < p.predictedAway ? "away" : "draw";
+          if (predWinner === actualWinner) directionCount++;
+        }
+      }
+    }
+
     const stats = {
       matchId: match.id,
       homeWinPct: totalPreds > 0 ? Math.round((homeWins / totalPreds) * 100) : 0,
       drawPct: totalPreds > 0 ? Math.round((draws / totalPreds) * 100) : 0,
       awayWinPct: totalPreds > 0 ? Math.round((awayWins / totalPreds) * 100) : 0,
       totalPredictions: totalPreds,
+      exactCount,
+      directionCount,
     };
 
     const userPred = userPredictions.find(p => p.matchId === match.id);

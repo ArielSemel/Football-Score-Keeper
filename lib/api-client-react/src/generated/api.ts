@@ -432,7 +432,7 @@ export function useGetCurrentRound<
 }
 
 /**
- * @summary Get last finished round with matches and user predictions
+ * @summary Get all finished rounds with matches and user predictions
  */
 export const getGetPreviousRoundUrl = () => {
   return `/api/rounds/previous`;
@@ -483,7 +483,7 @@ export type GetPreviousRoundQueryResult = NonNullable<
 export type GetPreviousRoundQueryError = ErrorType<ErrorResponse>;
 
 /**
- * @summary Get last finished round with matches and user predictions
+ * @summary Get all finished rounds with matches and user predictions
  */
 
 export function useGetPreviousRound<

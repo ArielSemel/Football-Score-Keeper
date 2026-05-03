@@ -20,7 +20,7 @@ export const HealthCheckResponse = zod.object({
 export const RegisterBody = zod.object({
   username: zod.string(),
   password: zod.string(),
-  inviteCode: zod.string(),
+  inviteCode: zod.string().optional(),
 });
 
 export const RegisterResponse = zod.object({
@@ -36,6 +36,7 @@ export const RegisterResponse = zod.object({
 export const LoginBody = zod.object({
   username: zod.string(),
   password: zod.string(),
+  inviteCode: zod.string().optional(),
 });
 
 export const LoginResponse = zod.object({
@@ -62,6 +63,7 @@ export const GetCurrentRoundResponse = zod.object({
   number: zod.number(),
   isCurrent: zod.boolean(),
   status: zod.enum(["OPEN", "LOCKED", "FINISHED"]),
+  isGolden: zod.boolean(),
   matches: zod.array(
     zod.object({
       id: zod.number(),
@@ -88,31 +90,35 @@ export const GetCurrentRoundResponse = zod.object({
         drawPct: zod.number(),
         awayWinPct: zod.number(),
         totalPredictions: zod.number(),
+        exactCount: zod.number().nullish(),
+        directionCount: zod.number().nullish(),
       }),
       pointsEarned: zod.number().nullish(),
     }),
   ),
   totalPointsForUser: zod.number().nullish(),
   usersSubmittedCount: zod.number(),
-  isGolden: zod.boolean(),
-  podium: zod.array(
-    zod.object({
-      userId: zod.number(),
-      username: zod.string(),
-      totalPoints: zod.number(),
-      rank: zod.number(),
-    }),
-  ).optional(),
+  podium: zod
+    .array(
+      zod.object({
+        userId: zod.number(),
+        username: zod.string(),
+        totalPoints: zod.number(),
+        rank: zod.number(),
+      }),
+    )
+    .optional(),
 });
 
 /**
- * @summary Get last finished round with matches and user predictions
+ * @summary Get all finished rounds with matches and user predictions
  */
-export const GetPreviousRoundSingleRound = zod.object({
+export const GetPreviousRoundResponseItem = zod.object({
   id: zod.number(),
   number: zod.number(),
   isCurrent: zod.boolean(),
   status: zod.enum(["OPEN", "LOCKED", "FINISHED"]),
+  isGolden: zod.boolean(),
   matches: zod.array(
     zod.object({
       id: zod.number(),
@@ -139,24 +145,26 @@ export const GetPreviousRoundSingleRound = zod.object({
         drawPct: zod.number(),
         awayWinPct: zod.number(),
         totalPredictions: zod.number(),
+        exactCount: zod.number().nullish(),
+        directionCount: zod.number().nullish(),
       }),
       pointsEarned: zod.number().nullish(),
     }),
   ),
   totalPointsForUser: zod.number().nullish(),
   usersSubmittedCount: zod.number(),
-  isGolden: zod.boolean(),
-  podium: zod.array(
-    zod.object({
-      userId: zod.number(),
-      username: zod.string(),
-      totalPoints: zod.number(),
-      rank: zod.number(),
-    }),
-  ),
+  podium: zod
+    .array(
+      zod.object({
+        userId: zod.number(),
+        username: zod.string(),
+        totalPoints: zod.number(),
+        rank: zod.number(),
+      }),
+    )
+    .optional(),
 });
-
-export const GetPreviousRoundResponse = zod.array(GetPreviousRoundSingleRound);
+export const GetPreviousRoundResponse = zod.array(GetPreviousRoundResponseItem);
 
 /**
  * @summary Save user predictions for current round
@@ -211,8 +219,8 @@ export const AdminGetRoundsResponseItem = zod.object({
   id: zod.number(),
   number: zod.number(),
   isCurrent: zod.boolean(),
-  status: zod.enum(["OPEN", "LOCKED", "FINISHED"]),
   isGolden: zod.boolean(),
+  status: zod.enum(["OPEN", "LOCKED", "FINISHED"]),
 });
 export const AdminGetRoundsResponse = zod.array(AdminGetRoundsResponseItem);
 
@@ -228,8 +236,8 @@ export const AdminCreateRoundResponse = zod.object({
   id: zod.number(),
   number: zod.number(),
   isCurrent: zod.boolean(),
-  status: zod.enum(["OPEN", "LOCKED", "FINISHED"]),
   isGolden: zod.boolean(),
+  status: zod.enum(["OPEN", "LOCKED", "FINISHED"]),
 });
 
 /**
@@ -249,8 +257,8 @@ export const AdminUpdateRoundResponse = zod.object({
   id: zod.number(),
   number: zod.number(),
   isCurrent: zod.boolean(),
-  status: zod.enum(["OPEN", "LOCKED", "FINISHED"]),
   isGolden: zod.boolean(),
+  status: zod.enum(["OPEN", "LOCKED", "FINISHED"]),
 });
 
 /**

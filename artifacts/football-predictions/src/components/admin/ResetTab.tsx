@@ -16,7 +16,7 @@ export default function ResetTab() {
   const fullResetMutation = useAdminFullReset();
 
   const handleResetPredictions = () => {
-    if (!window.prompt('פעולה זו תמחק את כל הניחושים, התוצאות והנקודות! הקלד "איפוס" כדי לאשר:') === 'איפוס') return;
+    if (window.prompt('פעולה זו תמחק את כל הניחושים, התוצאות והנקודות! הקלד "איפוס" כדי לאשר:') !== 'איפוס') return;
     
     resetPredictionsMutation.mutate(undefined, {
       onSuccess: () => {
@@ -30,7 +30,7 @@ export default function ResetTab() {
   };
 
   const handleFullReset = () => {
-    if (!window.prompt('אזהרה חמורה! פעולה זו תמחק את כל המידע במסד הנתונים כולל משתמשים! הקלד "מחיקה מלאה" כדי לאשר:') === 'מחיקה מלאה') return;
+    if (window.prompt('אזהרה חמורה! פעולה זו תמחק את כל המידע במסד הנתונים כולל משתמשים! הקלד "מחיקה מלאה" כדי לאשר:') !== 'מחיקה מלאה') return;
     
     fullResetMutation.mutate(undefined, {
       onSuccess: () => {

@@ -103,7 +103,7 @@ router.patch("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<v
 });
 
 router.post("/admin/rounds/:roundId/extend", requireAdmin, async (req, res): Promise<void> => {
-  const roundId = parseInt(req.params.roundId);
+  const roundId = parseInt(String(req.params.roundId));
   if (isNaN(roundId)) {
     res.status(400).json({ error: "Invalid roundId" });
     return;
@@ -286,7 +286,7 @@ router.delete("/admin/users/:userId", requireAdmin, async (req, res): Promise<vo
 });
 
 router.patch("/admin/users/:userId/password", requireAdmin, async (req, res): Promise<void> => {
-  const userId = parseInt(req.params.userId);
+  const userId = parseInt(String(req.params.userId));
   if (isNaN(userId)) {
     res.status(400).json({ error: "Invalid user ID" });
     return;
@@ -302,7 +302,7 @@ router.patch("/admin/users/:userId/password", requireAdmin, async (req, res): Pr
 });
 
 router.patch("/admin/users/:userId/username", requireAdmin, async (req, res): Promise<void> => {
-  const userId = parseInt(req.params.userId);
+  const userId = parseInt(String(req.params.userId));
   if (isNaN(userId)) {
     res.status(400).json({ error: "Invalid user ID" });
     return;
@@ -343,7 +343,7 @@ router.post("/admin/reset/full", requireAdmin, async (_req, res): Promise<void> 
 });
 
 router.get("/admin/users/:userId/login-logs", requireAdmin, async (req, res): Promise<void> => {
-  const userId = parseInt(req.params.userId);
+  const userId = parseInt(String(req.params.userId));
   if (isNaN(userId)) { res.status(400).json({ error: "Invalid userId" }); return; }
   const logs = await db
     .select()
@@ -354,7 +354,7 @@ router.get("/admin/users/:userId/login-logs", requireAdmin, async (req, res): Pr
 });
 
 router.get("/admin/rounds/:roundId/predictions", requireAdmin, async (req, res): Promise<void> => {
-  const roundId = parseInt(req.params.roundId);
+  const roundId = parseInt(String(req.params.roundId));
   if (isNaN(roundId)) { res.status(400).json({ error: "Invalid roundId" }); return; }
 
   const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, roundId)).orderBy(asc(matchesTable.id));
@@ -487,7 +487,7 @@ router.post("/admin/settings/invite-codes", requireAdmin, async (req, res): Prom
 });
 
 router.delete("/admin/settings/invite-codes/:id", requireAdmin, async (req, res): Promise<void> => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(String(req.params.id));
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid id" });
     return;
@@ -497,7 +497,7 @@ router.delete("/admin/settings/invite-codes/:id", requireAdmin, async (req, res)
 });
 
 router.patch("/admin/settings/invite-codes/:id", requireAdmin, async (req, res): Promise<void> => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(String(req.params.id));
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid id" });
     return;

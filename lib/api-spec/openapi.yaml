@@ -127,16 +127,18 @@ paths:
     get:
       operationId: getPreviousRound
       tags: [rounds]
-      summary: Get last finished round with matches and user predictions
+      summary: Get all finished rounds with matches and user predictions
       responses:
         "200":
-          description: Previous round data
+          description: Previous rounds data
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RoundWithDetails"
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoundWithDetails"
         "404":
-          description: No previous round
+          description: No previous rounds
           content:
             application/json:
               schema:
@@ -485,6 +487,8 @@ components:
           type: string
         password:
           type: string
+        inviteCode:
+          type: string
       required:
         - username
         - password
@@ -551,6 +555,8 @@ components:
           type: integer
         isCurrent:
           type: boolean
+        isGolden:
+          type: boolean
         status:
           type: string
           enum: [OPEN, LOCKED, FINISHED]
@@ -558,6 +564,7 @@ components:
         - id
         - number
         - isCurrent
+        - isGolden
         - status
 
     CreateRoundBody:
@@ -565,6 +572,8 @@ components:
       properties:
         number:
           type: integer
+        isGolden:
+          type: boolean
       required:
         - number
 
@@ -575,6 +584,8 @@ components:
           type: string
           enum: [OPEN, LOCKED, FINISHED]
         isCurrent:
+          type: boolean
+        isGolden:
           type: boolean
 
     Match:
@@ -714,6 +725,12 @@ components:
           type: number
         totalPredictions:
           type: integer
+        exactCount:
+          type: integer
+          nullable: true
+        directionCount:
+          type: integer
+          nullable: true
       required:
         - matchId
         - homeWinPct
@@ -775,6 +792,8 @@ components:
         status:
           type: string
           enum: [OPEN, LOCKED, FINISHED]
+        isGolden:
+          type: boolean
         matches:
           type: array
           items:
@@ -784,11 +803,30 @@ components:
           nullable: true
         usersSubmittedCount:
           type: integer
+        podium:
+          type: array
+          items:
+            type: object
+            properties:
+              userId:
+                type: integer
+              username:
+                type: string
+              totalPoints:
+                type: integer
+              rank:
+                type: integer
+            required:
+              - userId
+              - username
+              - totalPoints
+              - rank
       required:
         - id
         - number
         - isCurrent
         - status
+        - isGolden
         - matches
         - usersSubmittedCount
 
