@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   useAdminGetStandings,
   useAdminUpdateStandings,
@@ -7,7 +7,6 @@ import {
 import type { AdminStandingsRow } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Trash2, ChevronUp, ChevronDown, Save, Loader2, Trophy } from "lucide-react";
@@ -23,6 +22,17 @@ type EditRow = {
   lost: string;
   goalDifference: string;
   points: string;
+};
+
+const NUMERIC_FIELDS: NumericField[] = ["played", "won", "drawn", "lost", "goalDifference", "points"];
+
+const FIELD_LABELS: Record<NumericField, string> = {
+  played: "מש'",
+  won: "ניצ'",
+  drawn: "תיקו",
+  lost: "הפס'",
+  goalDifference: "הפרש",
+  points: "נק'",
 };
 
 const emptyRow = (): EditRow => ({
@@ -68,21 +78,14 @@ export default function StandingsTab() {
     query: { queryKey: getAdminGetStandingsQueryKey(), staleTime: 0 },
   });
   const updateMutation = useAdminUpdateStandings();
-
-  const [upper, setUpper] = useState<EditRow[]>([]);
-  const [lower, setLower] = useState<EditRow[]>([]);
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
-    if (data) {
-      setUpper(data.upper.map(toEditRow));
-      setLower(data.lower.map(toEditRow));
-    }
-  }, [data]);
+  const upperRef = useRef<EditRow[]>([]);
+  const lowerRef = useRef<EditRow[]>([]);
 
   const handleSave = () => {
     updateMutation.mutate(
-      { data: { upper: upper.map(toApiRow), lower: lower.map(toApiRow) } },
+      { data: { upper: upperRef.current.map(toApiRow), lower: lowerRef.current.map(toApiRow) } },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getAdminGetStandingsQueryKey() });
@@ -108,69 +111,73 @@ export default function StandingsTab() {
           <h2 className="text-lg font-bold">עריכת טבלת ליגה</h2>
           <p className="text-sm text-muted-foreground">הזן את הנתונים ידנית ולחץ שמור</p>
         </div>
-        <Button
-          onClick={handleSave}
-          disabled={updateMutation.isPending}
-          className="gap-2"
-        >
-          {updateMutation.isPending ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Save className="w-4 h-4" />
-          )}
+        <Button onClick={handleSave} disabled={updateMutation.isPending} className="gap-2">
+          {updateMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {saved ? "נשמר!" : "שמור טבלה"}
         </Button>
       </div>
 
-      <GroupEditor title="פלייאוף עליון" accentColor="emerald" rows={upper} onChange={setUpper} />
-      <GroupEditor title="פלייאוף תחתון" accentColor="rose" rows={lower} onChange={setLower} />
+      <GroupEditor
+        title="פלייאוף עליון"
+        accentColor="emerald"
+        initialRows={(data?.upper ?? []).map(toEditRow)}
+        onRowsChange={(rows) => { upperRef.current = rows; }}
+      />
+      <GroupEditor
+        title="פלייאוף תחתון"
+        accentColor="rose"
+        initialRows={(data?.lower ?? []).map(toEditRow)}
+        onRowsChange={(rows) => { lowerRef.current = rows; }}
+      />
     </div>
   );
 }
 
-const NUMERIC_FIELDS: NumericField[] = ["played", "won", "drawn", "lost", "goalDifference", "points"];
-const FIELD_LABELS: Record<NumericField, string> = {
-  played: "מש'",
-  won: "ניצ'",
-  drawn: "תיקו",
-  lost: "הפס'",
-  goalDifference: "הפרש",
-  points: "נק'",
-};
-
 function GroupEditor({
   title,
   accentColor,
-  rows,
-  onChange,
+  initialRows,
+  onRowsChange,
 }: {
   title: string;
   accentColor: "emerald" | "rose";
-  rows: EditRow[];
-  onChange: (rows: EditRow[]) => void;
+  initialRows: EditRow[];
+  onRowsChange: (rows: EditRow[]) => void;
 }) {
+  const [rows, setRows] = useState<EditRow[]>([]);
   const headerClass = accentColor === "emerald" ? "text-emerald-700" : "text-rose-700";
 
+  useEffect(() => {
+    setRows(initialRows);
+    onRowsChange(initialRows);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialRows.length > 0 ? initialRows[0]._key : "empty"]);
+
+  const update = (rows: EditRow[]) => {
+    setRows(rows);
+    onRowsChange(rows);
+  };
+
   const updateField = (key: string, field: keyof EditRow, value: string) => {
-    onChange(rows.map((r) => (r._key === key ? { ...r, [field]: value } : r)));
+    update(rows.map((r) => (r._key === key ? { ...r, [field]: value } : r)));
   };
 
   const moveUp = (idx: number) => {
     if (idx === 0) return;
     const next = [...rows];
     [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
-    onChange(next);
+    update(next);
   };
 
   const moveDown = (idx: number) => {
     if (idx === rows.length - 1) return;
     const next = [...rows];
     [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
-    onChange(next);
+    update(next);
   };
 
-  const remove = (key: string) => onChange(rows.filter((r) => r._key !== key));
-  const add = () => onChange([...rows, emptyRow()]);
+  const remove = (key: string) => update(rows.filter((r) => r._key !== key));
+  const add = () => update([...rows, emptyRow()]);
 
   return (
     <Card>
@@ -195,7 +202,7 @@ function GroupEditor({
                     {FIELD_LABELS[f]}
                   </th>
                 ))}
-                <th className="text-center py-2 px-1 w-20 font-semibold text-muted-foreground" title="הזזת שורה מעלה/מטה">↕ הזזה</th>
+                <th className="text-center py-2 px-1 w-20 font-semibold text-muted-foreground">↕ הזזה</th>
                 <th className="w-8"></th>
               </tr>
             </thead>
@@ -204,56 +211,36 @@ function GroupEditor({
                 <tr key={row._key} className={idx % 2 === 0 ? "bg-white" : "bg-muted/10"}>
                   <td className="text-center px-1 py-1.5 text-muted-foreground font-medium">{idx + 1}</td>
                   <td className="px-2 py-1.5">
-                    <Input
+                    <input
+                      type="text"
                       value={row.teamName}
                       onChange={(e) => updateField(row._key, "teamName", e.target.value)}
                       placeholder="שם קבוצה"
-                      className="h-9 text-sm min-w-[120px]"
+                      className="h-9 text-sm px-3 w-full min-w-[120px] rounded-md border border-input bg-background ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                     />
                   </td>
                   {NUMERIC_FIELDS.map((field) => (
                     <td key={field} className="px-1 py-1.5">
-                      <Input
-                        inputMode="numeric"
+                      <input
+                        type="tel"
                         value={row[field]}
                         onChange={(e) => updateField(row._key, field, e.target.value)}
-                        onBlur={(e) => {
-                          const num = parseInt(e.target.value, 10);
-                          updateField(row._key, field, isNaN(num) ? "0" : String(num));
-                        }}
-                        className="h-9 text-sm text-center w-full px-2"
+                        className="h-9 text-sm text-center w-full px-1 rounded-md border border-input bg-background ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                       />
                     </td>
                   ))}
                   <td className="px-1 py-1.5">
                     <div className="flex items-center justify-center gap-0.5">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => moveUp(idx)}
-                        disabled={idx === 0}
-                      >
+                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => moveUp(idx)} disabled={idx === 0}>
                         <ChevronUp className="w-4 h-4" />
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => moveDown(idx)}
-                        disabled={idx === rows.length - 1}
-                      >
+                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => moveDown(idx)} disabled={idx === rows.length - 1}>
                         <ChevronDown className="w-4 h-4" />
                       </Button>
                     </div>
                   </td>
                   <td className="px-1 py-1.5 text-center">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 text-destructive hover:text-destructive"
-                      onClick={() => remove(row._key)}
-                    >
+                    <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => remove(row._key)}>
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </td>
