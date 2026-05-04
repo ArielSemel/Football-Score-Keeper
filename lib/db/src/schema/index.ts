@@ -6,3 +6,4 @@ export * from "./points";
 export * from "./login-logs";
 export * from "./settings";
 export * from "./invite-codes";
+export * from "./league-standings";

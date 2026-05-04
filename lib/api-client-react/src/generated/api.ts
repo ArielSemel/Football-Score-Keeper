@@ -31,6 +31,7 @@ import type {
   RoundWithDetails,
   SavePredictionsBody,
   SetResultBody,
+  StandingsResponse,
   SuccessResponse,
   UpdateMatchBody,
   UpdateRoundBody,
@@ -499,6 +500,81 @@ export function useGetPreviousRound<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetPreviousRoundQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get league standings (upper and lower playoff tables)
+ */
+export const getGetStandingsUrl = () => {
+  return `/api/standings`;
+};
+
+export const getStandings = async (
+  options?: RequestInit,
+): Promise<StandingsResponse> => {
+  return customFetch<StandingsResponse>(getGetStandingsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStandingsQueryKey = () => {
+  return [`/api/standings`] as const;
+};
+
+export const getGetStandingsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStandings>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStandings>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetStandingsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getStandings>>> = ({
+    signal,
+  }) => getStandings({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStandings>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStandingsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStandings>>
+>;
+export type GetStandingsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get league standings (upper and lower playoff tables)
+ */
+
+export function useGetStandings<
+  TData = Awaited<ReturnType<typeof getStandings>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStandings>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStandingsQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

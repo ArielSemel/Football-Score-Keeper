@@ -21,6 +21,8 @@ tags:
     description: Leaderboard
   - name: stats
     description: Personal statistics
+  - name: standings
+    description: League standings
   - name: admin
     description: Admin operations
 paths:
@@ -145,6 +147,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+
+  /standings:
+    get:
+      operationId: getStandings
+      tags: [standings]
+      summary: Get league standings (upper and lower playoff tables)
+      responses:
+        "200":
+          description: League standings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StandingsResponse"
 
   /stats/me:
     get:
@@ -877,6 +892,59 @@ components:
             $ref: "#/components/schemas/LeaderboardEntry"
       required:
         - entries
+
+    StandingRow:
+      type: object
+      properties:
+        position:
+          type: integer
+        teamName:
+          type: string
+        teamNameHe:
+          type: string
+        played:
+          type: integer
+        won:
+          type: integer
+        drawn:
+          type: integer
+        lost:
+          type: integer
+        goalDifference:
+          type: integer
+        points:
+          type: integer
+        form:
+          type: string
+          nullable: true
+      required:
+        - position
+        - teamName
+        - teamNameHe
+        - played
+        - won
+        - drawn
+        - lost
+        - goalDifference
+        - points
+
+    StandingsResponse:
+      type: object
+      properties:
+        upper:
+          type: array
+          items:
+            $ref: "#/components/schemas/StandingRow"
+        lower:
+          type: array
+          items:
+            $ref: "#/components/schemas/StandingRow"
+        scrapedAt:
+          type: string
+          nullable: true
+      required:
+        - upper
+        - lower
 
     RoundHistoryItem:
       type: object

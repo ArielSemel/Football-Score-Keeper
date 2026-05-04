@@ -167,6 +167,41 @@ export const GetPreviousRoundResponseItem = zod.object({
 export const GetPreviousRoundResponse = zod.array(GetPreviousRoundResponseItem);
 
 /**
+ * @summary Get league standings (upper and lower playoff tables)
+ */
+export const GetStandingsResponse = zod.object({
+  upper: zod.array(
+    zod.object({
+      position: zod.number(),
+      teamName: zod.string(),
+      teamNameHe: zod.string(),
+      played: zod.number(),
+      won: zod.number(),
+      drawn: zod.number(),
+      lost: zod.number(),
+      goalDifference: zod.number(),
+      points: zod.number(),
+      form: zod.string().nullish(),
+    }),
+  ),
+  lower: zod.array(
+    zod.object({
+      position: zod.number(),
+      teamName: zod.string(),
+      teamNameHe: zod.string(),
+      played: zod.number(),
+      won: zod.number(),
+      drawn: zod.number(),
+      lost: zod.number(),
+      goalDifference: zod.number(),
+      points: zod.number(),
+      form: zod.string().nullish(),
+    }),
+  ),
+  scrapedAt: zod.string().nullish(),
+});
+
+/**
  * @summary Get personal prediction statistics for the logged-in user
  */
 export const GetMyStatsResponse = zod.object({

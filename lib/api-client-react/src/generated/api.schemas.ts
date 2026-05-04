@@ -198,6 +198,25 @@ export interface LeaderboardResponse {
   entries: LeaderboardEntry[];
 }
 
+export interface StandingRow {
+  position: number;
+  teamName: string;
+  teamNameHe: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalDifference: number;
+  points: number;
+  form?: string | null;
+}
+
+export interface StandingsResponse {
+  upper: StandingRow[];
+  lower: StandingRow[];
+  scrapedAt?: string | null;
+}
+
 export interface RoundHistoryItem {
   roundNumber: number;
   points: number;
