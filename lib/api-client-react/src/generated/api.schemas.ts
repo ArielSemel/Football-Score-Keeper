@@ -229,3 +229,23 @@ export interface MyStatsResponse {
   totalMissed: number;
   roundsHistory: RoundHistoryItem[];
 }
+
+export interface AdminStandingsRow {
+  teamName: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalDifference: number;
+  points: number;
+}
+
+export interface AdminGetStandingsResponse {
+  upper: AdminStandingsRow[];
+  lower: AdminStandingsRow[];
+}
+
+export interface AdminUpdateStandingsBody {
+  upper: AdminStandingsRow[];
+  lower: AdminStandingsRow[];
+}

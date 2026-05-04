@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
-import { db, usersTable, roundsTable, matchesTable, predictionsTable, pointsTable, loginLogsTable, settingsTable, inviteCodesTable } from "@workspace/db";
+import { db, usersTable, roundsTable, matchesTable, predictionsTable, pointsTable, loginLogsTable, settingsTable, inviteCodesTable, leagueStandingsTable } from "@workspace/db";
 import { eq, and, desc, asc, inArray } from "drizzle-orm";
 import {
   AdminLoginBody,
@@ -513,6 +513,72 @@ router.patch("/admin/settings/invite-codes/:id", requireAdmin, async (req, res):
     return;
   }
   res.json({ id: updated.id, code: updated.code, label: updated.label, isActive: updated.isActive, createdAt: updated.createdAt });
+});
+
+router.get("/admin/standings", requireAdmin, async (_req, res): Promise<void> => {
+  const [upper, lower] = await Promise.all([
+    db.select().from(leagueStandingsTable).where(eq(leagueStandingsTable.group, "upper")).orderBy(asc(leagueStandingsTable.position)),
+    db.select().from(leagueStandingsTable).where(eq(leagueStandingsTable.group, "lower")).orderBy(asc(leagueStandingsTable.position)),
+  ]);
+  const toRow = (r: typeof upper[number]) => ({
+    teamName: r.teamNameHe,
+    played: r.played,
+    won: r.won,
+    drawn: r.drawn,
+    lost: r.lost,
+    goalDifference: r.goalDifference,
+    points: r.points,
+  });
+  res.json({ upper: upper.map(toRow), lower: lower.map(toRow) });
+});
+
+router.put("/admin/standings", requireAdmin, async (req, res): Promise<void> => {
+  const { upper, lower } = req.body as {
+    upper?: { teamName: string; played: number; won: number; drawn: number; lost: number; goalDifference: number; points: number }[];
+    lower?: { teamName: string; played: number; won: number; drawn: number; lost: number; goalDifference: number; points: number }[];
+  };
+  if (!Array.isArray(upper) || !Array.isArray(lower)) {
+    res.status(400).json({ error: "upper and lower must be arrays" });
+    return;
+  }
+  const now = new Date();
+  const toInsert = [
+    ...upper.map((r, i) => ({
+      group: "upper" as const,
+      position: i + 1,
+      teamName: r.teamName,
+      teamNameHe: r.teamName,
+      played: r.played ?? 0,
+      won: r.won ?? 0,
+      drawn: r.drawn ?? 0,
+      lost: r.lost ?? 0,
+      goalDifference: r.goalDifference ?? 0,
+      points: r.points ?? 0,
+      form: null,
+      scrapedAt: now,
+    })),
+    ...lower.map((r, i) => ({
+      group: "lower" as const,
+      position: i + 1,
+      teamName: r.teamName,
+      teamNameHe: r.teamName,
+      played: r.played ?? 0,
+      won: r.won ?? 0,
+      drawn: r.drawn ?? 0,
+      lost: r.lost ?? 0,
+      goalDifference: r.goalDifference ?? 0,
+      points: r.points ?? 0,
+      form: null,
+      scrapedAt: now,
+    })),
+  ];
+  await db.transaction(async (tx) => {
+    await tx.delete(leagueStandingsTable);
+    if (toInsert.length > 0) {
+      await tx.insert(leagueStandingsTable).values(toInsert);
+    }
+  });
+  res.json({ success: true, upper: upper.length, lower: lower.length });
 });
 
 export default router;

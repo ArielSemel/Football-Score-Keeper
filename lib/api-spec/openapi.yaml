@@ -475,6 +475,36 @@ paths:
               schema:
                 $ref: "#/components/schemas/SuccessResponse"
 
+  /admin/standings:
+    get:
+      operationId: adminGetStandings
+      tags: [admin]
+      summary: Get current standings for admin editing
+      responses:
+        "200":
+          description: Current standings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminGetStandingsResponse"
+    put:
+      operationId: adminUpdateStandings
+      tags: [admin]
+      summary: Replace all standings (manual update by admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUpdateStandingsBody"
+      responses:
+        "200":
+          description: Standings saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
   /admin/reset/full:
     post:
       operationId: adminFullReset
@@ -978,3 +1008,59 @@ components:
         - totalDirection
         - totalMissed
         - roundsHistory
+
+    AdminStandingsRow:
+      type: object
+      properties:
+        teamName:
+          type: string
+        played:
+          type: integer
+        won:
+          type: integer
+        drawn:
+          type: integer
+        lost:
+          type: integer
+        goalDifference:
+          type: integer
+        points:
+          type: integer
+      required:
+        - teamName
+        - played
+        - won
+        - drawn
+        - lost
+        - goalDifference
+        - points
+
+    AdminGetStandingsResponse:
+      type: object
+      properties:
+        upper:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminStandingsRow"
+        lower:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminStandingsRow"
+      required:
+        - upper
+        - lower
+
+    AdminUpdateStandingsBody:
+      type: object
+      properties:
+        upper:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminStandingsRow"
+        lower:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminStandingsRow"
+      required:
+        - upper
+        - lower

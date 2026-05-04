@@ -17,7 +17,9 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AdminGetStandingsResponse,
   AdminLoginBody,
+  AdminUpdateStandingsBody,
   AuthCredentials,
   AuthResponse,
   CreateMatchBody,
@@ -1908,6 +1910,168 @@ export const useAdminResetPredictions = <
   TContext
 > => {
   return useMutation(getAdminResetPredictionsMutationOptions(options));
+};
+
+/**
+ * @summary Get current standings for admin editing
+ */
+export const getAdminGetStandingsUrl = () => {
+  return `/api/admin/standings`;
+};
+
+export const adminGetStandings = async (
+  options?: RequestInit,
+): Promise<AdminGetStandingsResponse> => {
+  return customFetch<AdminGetStandingsResponse>(getAdminGetStandingsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getAdminGetStandingsQueryKey = () => {
+  return [`/api/admin/standings`] as const;
+};
+
+export const getAdminGetStandingsQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminGetStandings>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetStandings>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAdminGetStandingsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminGetStandings>>
+  > = ({ signal }) => adminGetStandings({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetStandings>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type AdminGetStandingsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminGetStandings>>
+>;
+export type AdminGetStandingsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get current standings for admin editing
+ */
+
+export function useAdminGetStandings<
+  TData = Awaited<ReturnType<typeof adminGetStandings>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetStandings>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getAdminGetStandingsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Replace all standings (manual update by admin)
+ */
+export const getAdminUpdateStandingsUrl = () => {
+  return `/api/admin/standings`;
+};
+
+export const adminUpdateStandings = async (
+  adminUpdateStandingsBody: AdminUpdateStandingsBody,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getAdminUpdateStandingsUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adminUpdateStandingsBody),
+  });
+};
+
+export const getAdminUpdateStandingsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateStandings>>,
+    TError,
+    { data: BodyType<AdminUpdateStandingsBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminUpdateStandings>>,
+  TError,
+  { data: BodyType<AdminUpdateStandingsBody> },
+  TContext
+> => {
+  const mutationKey = ["adminUpdateStandings"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminUpdateStandings>>,
+    { data: BodyType<AdminUpdateStandingsBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return adminUpdateStandings(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminUpdateStandingsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminUpdateStandings>>
+>;
+export type AdminUpdateStandingsMutationBody =
+  BodyType<AdminUpdateStandingsBody>;
+export type AdminUpdateStandingsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Replace all standings (manual update by admin)
+ */
+export const useAdminUpdateStandings = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateStandings>>,
+    TError,
+    { data: BodyType<AdminUpdateStandingsBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof adminUpdateStandings>>,
+  TError,
+  { data: BodyType<AdminUpdateStandingsBody> },
+  TContext
+> => {
+  return useMutation(getAdminUpdateStandingsMutationOptions(options));
 };
 
 /**

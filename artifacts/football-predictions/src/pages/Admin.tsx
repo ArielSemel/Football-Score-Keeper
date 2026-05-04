@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, LayoutDashboard, DatabaseBackup, Users, History, Trophy, LogOut, Settings, ClipboardList } from "lucide-react";
+import { Shield, LayoutDashboard, DatabaseBackup, Users, History, Trophy, LogOut, Settings, ClipboardList, TableProperties } from "lucide-react";
 import RoundsTab from "@/components/admin/RoundsTab";
 import MatchesTab from "@/components/admin/MatchesTab";
 import ResultsTab from "@/components/admin/ResultsTab";
@@ -12,6 +12,7 @@ import UsersTab from "@/components/admin/UsersTab";
 import ResetTab from "@/components/admin/ResetTab";
 import SettingsTab from "@/components/admin/SettingsTab";
 import PredictionsTab from "@/components/admin/PredictionsTab";
+import StandingsTab from "@/components/admin/StandingsTab";
 
 export default function Admin() {
   // Admin auth is completely independent from the shared user AuthProvider.
@@ -88,7 +89,7 @@ export default function Admin() {
       </div>
 
       <Tabs defaultValue="rounds" className="w-full" dir="rtl">
-        <TabsList className="grid w-full grid-cols-7 h-auto p-1 bg-muted/50 mb-6">
+        <TabsList className="grid w-full grid-cols-8 h-auto p-1 bg-muted/50 mb-6">
           <TabsTrigger value="rounds" className="py-2.5 text-xs font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
             <History className="w-4 h-4 ml-1 hidden sm:inline-block" /> מחזורים
           </TabsTrigger>
@@ -100,6 +101,9 @@ export default function Admin() {
           </TabsTrigger>
           <TabsTrigger value="predictions" className="py-2.5 text-xs font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
             <ClipboardList className="w-4 h-4 ml-1 hidden sm:inline-block" /> ניחושים
+          </TabsTrigger>
+          <TabsTrigger value="standings" className="py-2.5 text-xs font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <TableProperties className="w-4 h-4 ml-1 hidden sm:inline-block" /> טבלה
           </TabsTrigger>
           <TabsTrigger value="users" className="py-2.5 text-xs font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm">
             <Users className="w-4 h-4 ml-1 hidden sm:inline-block" /> משתמשים
@@ -123,6 +127,9 @@ export default function Admin() {
         </TabsContent>
         <TabsContent value="predictions" className="mt-0 focus-visible:outline-none focus-visible:ring-0">
           <PredictionsTab />
+        </TabsContent>
+        <TabsContent value="standings" className="mt-0 focus-visible:outline-none focus-visible:ring-0">
+          <StandingsTab />
         </TabsContent>
         <TabsContent value="users" className="mt-0 focus-visible:outline-none focus-visible:ring-0">
           <UsersTab />

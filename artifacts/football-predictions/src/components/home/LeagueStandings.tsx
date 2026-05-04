@@ -61,7 +61,7 @@ export default function LeagueStandings() {
           )}
           {data.scrapedAt && (
             <p className="text-[9px] text-muted-foreground/50 text-center pb-2">
-              עודכן: {new Date(data.scrapedAt).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}
+              עודכן לאחרונה: {new Date(data.scrapedAt).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}
             </p>
           )}
         </div>

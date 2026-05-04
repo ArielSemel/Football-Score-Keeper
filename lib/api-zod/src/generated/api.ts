@@ -458,6 +458,67 @@ export const AdminResetPredictionsResponse = zod.object({
 });
 
 /**
+ * @summary Get current standings for admin editing
+ */
+export const AdminGetStandingsResponse = zod.object({
+  upper: zod.array(
+    zod.object({
+      teamName: zod.string(),
+      played: zod.number(),
+      won: zod.number(),
+      drawn: zod.number(),
+      lost: zod.number(),
+      goalDifference: zod.number(),
+      points: zod.number(),
+    }),
+  ),
+  lower: zod.array(
+    zod.object({
+      teamName: zod.string(),
+      played: zod.number(),
+      won: zod.number(),
+      drawn: zod.number(),
+      lost: zod.number(),
+      goalDifference: zod.number(),
+      points: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary Replace all standings (manual update by admin)
+ */
+export const AdminUpdateStandingsBody = zod.object({
+  upper: zod.array(
+    zod.object({
+      teamName: zod.string(),
+      played: zod.number(),
+      won: zod.number(),
+      drawn: zod.number(),
+      lost: zod.number(),
+      goalDifference: zod.number(),
+      points: zod.number(),
+    }),
+  ),
+  lower: zod.array(
+    zod.object({
+      teamName: zod.string(),
+      played: zod.number(),
+      won: zod.number(),
+      drawn: zod.number(),
+      lost: zod.number(),
+      goalDifference: zod.number(),
+      points: zod.number(),
+    }),
+  ),
+});
+
+export const AdminUpdateStandingsResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
  * @summary Full reset - delete everything
  */
 export const AdminFullResetResponse = zod.object({
