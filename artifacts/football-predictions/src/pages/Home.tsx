@@ -1,6 +1,7 @@
 import LeaderboardPreview from "@/components/home/LeaderboardPreview";
 import CurrentRound from "@/components/home/CurrentRound";
 import PreviousRound from "@/components/home/PreviousRound";
+import PersonalStats from "@/components/home/PersonalStats";
 import { useAuth } from "@/lib/auth";
 
 const LIGA_LOGO_URL = "https://upload.wikimedia.org/wikipedia/he/c/c7/Logo_winner_ligat.png";
@@ -15,6 +16,7 @@ export default function Home() {
 
       {isLoading ? null : loggedIn && !user.isAdmin ? (
         <>
+          <PersonalStats />
           <CurrentRound />
           <PreviousRound />
         </>

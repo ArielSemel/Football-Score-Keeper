@@ -1,0 +1,126 @@
+import { useGetMyStats, getGetMyStatsQueryKey } from "@workspace/api-client-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceDot } from "recharts";
+import { BarChart2 } from "lucide-react";
+
+export default function PersonalStats() {
+  const { data, isLoading } = useGetMyStats({
+    query: {
+      queryKey: getGetMyStatsQueryKey(),
+      staleTime: 30_000,
+      refetchOnWindowFocus: true,
+      retry: false,
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <div className="mb-6">
+        <Skeleton className="h-48 w-full rounded-2xl" />
+      </div>
+    );
+  }
+
+  if (!data || data.roundsHistory.length === 0) return null;
+
+  const chartData = data.roundsHistory.map(r => ({
+    name: `מ'${r.roundNumber}`,
+    points: r.points,
+    isGolden: r.isGolden,
+    roundNumber: r.roundNumber,
+  }));
+
+  const goldenRounds = chartData.filter(d => d.isGolden);
+
+  return (
+    <div className="mb-6 bg-white border border-border/60 rounded-2xl shadow-sm overflow-hidden">
+      <div className="flex items-center gap-2 px-4 pt-4 pb-3 border-b border-border/40">
+        <BarChart2 className="w-4 h-4 text-muted-foreground" />
+        <span className="text-sm font-semibold text-muted-foreground">הסטטיסטיקה שלי</span>
+      </div>
+
+      <div className="grid grid-cols-3 divide-x divide-x-reverse divide-border/40 border-b border-border/40">
+        <StatPill emoji="🎯" label="מדויק" value={data.totalExact} colorClass="text-emerald-700" bgClass="bg-emerald-50" />
+        <StatPill emoji="↗️" label="כיוון נכון" value={data.totalDirection} colorClass="text-amber-700" bgClass="bg-amber-50" />
+        <StatPill emoji="❌" label="פספסו" value={data.totalMissed} colorClass="text-red-700" bgClass="bg-red-50" />
+      </div>
+
+      <div className="px-2 pt-4 pb-3">
+        <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest text-center mb-3">
+          נקודות לפי מחזור
+        </p>
+        <ResponsiveContainer width="100%" height={140}>
+          <LineChart data={chartData} margin={{ top: 8, right: 16, left: -24, bottom: 0 }}>
+            <XAxis
+              dataKey="name"
+              tick={{ fontSize: 10, fill: "#94a3b8" }}
+              axisLine={false}
+              tickLine={false}
+              interval="preserveStartEnd"
+            />
+            <YAxis
+              tick={{ fontSize: 10, fill: "#94a3b8" }}
+              axisLine={false}
+              tickLine={false}
+              allowDecimals={false}
+              width={32}
+            />
+            <Tooltip
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const d = payload[0].payload;
+                return (
+                  <div className="bg-white border border-border shadow-md rounded-lg px-3 py-2 text-right text-xs">
+                    <p className="font-bold text-foreground">
+                      מחזור {d.roundNumber}
+                      {d.isGolden ? " ✨" : ""}
+                    </p>
+                    <p className="text-green-700 font-semibold">{d.points} נקודות</p>
+                  </div>
+                );
+              }}
+            />
+            <Line
+              type="monotone"
+              dataKey="points"
+              stroke="#16a34a"
+              strokeWidth={2}
+              dot={(props) => {
+                const { cx, cy, payload } = props;
+                if (payload.isGolden) {
+                  return (
+                    <g key={`dot-${payload.roundNumber}`}>
+                      <circle cx={cx} cy={cy} r={6} fill="#f59e0b" stroke="#fff" strokeWidth={2} />
+                      <text x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="middle" fontSize={8}>✨</text>
+                    </g>
+                  );
+                }
+                return <circle key={`dot-${payload.roundNumber}`} cx={cx} cy={cy} r={3} fill="#16a34a" stroke="#fff" strokeWidth={1.5} />;
+              }}
+              activeDot={{ r: 5, fill: "#16a34a" }}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+        {goldenRounds.length > 0 && (
+          <p className="text-[10px] text-amber-600 text-center mt-1 font-medium">
+            ✨ = מחזור זהב (נקודות כפולות)
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function StatPill({
+  emoji, label, value, colorClass, bgClass
+}: {
+  emoji: string; label: string; value: number; colorClass: string; bgClass: string;
+}) {
+  return (
+    <div className={`flex flex-col items-center gap-0.5 py-3 ${bgClass}`}>
+      <span className="text-lg leading-none">{emoji}</span>
+      <span className={`text-xl font-black leading-tight ${colorClass}`}>{value}</span>
+      <span className="text-[9px] text-muted-foreground font-medium">{label}</span>
+    </div>
+  );
+}

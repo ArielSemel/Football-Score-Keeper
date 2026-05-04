@@ -197,3 +197,16 @@ export interface LeaderboardEntry {
 export interface LeaderboardResponse {
   entries: LeaderboardEntry[];
 }
+
+export interface RoundHistoryItem {
+  roundNumber: number;
+  points: number;
+  isGolden: boolean;
+}
+
+export interface MyStatsResponse {
+  totalExact: number;
+  totalDirection: number;
+  totalMissed: number;
+  roundsHistory: RoundHistoryItem[];
+}

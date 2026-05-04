@@ -26,6 +26,7 @@ import type {
   HealthStatus,
   LeaderboardResponse,
   Match,
+  MyStatsResponse,
   Round,
   RoundWithDetails,
   SavePredictionsBody,
@@ -498,6 +499,81 @@ export function useGetPreviousRound<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetPreviousRoundQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get personal prediction statistics for the logged-in user
+ */
+export const getGetMyStatsUrl = () => {
+  return `/api/stats/me`;
+};
+
+export const getMyStats = async (
+  options?: RequestInit,
+): Promise<MyStatsResponse> => {
+  return customFetch<MyStatsResponse>(getGetMyStatsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMyStatsQueryKey = () => {
+  return [`/api/stats/me`] as const;
+};
+
+export const getGetMyStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyStats>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyStatsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyStats>>> = ({
+    signal,
+  }) => getMyStats({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyStats>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMyStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyStats>>
+>;
+export type GetMyStatsQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get personal prediction statistics for the logged-in user
+ */
+
+export function useGetMyStats<
+  TData = Awaited<ReturnType<typeof getMyStats>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMyStatsQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

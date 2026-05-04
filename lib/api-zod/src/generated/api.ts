@@ -167,6 +167,22 @@ export const GetPreviousRoundResponseItem = zod.object({
 export const GetPreviousRoundResponse = zod.array(GetPreviousRoundResponseItem);
 
 /**
+ * @summary Get personal prediction statistics for the logged-in user
+ */
+export const GetMyStatsResponse = zod.object({
+  totalExact: zod.number(),
+  totalDirection: zod.number(),
+  totalMissed: zod.number(),
+  roundsHistory: zod.array(
+    zod.object({
+      roundNumber: zod.number(),
+      points: zod.number(),
+      isGolden: zod.boolean(),
+    }),
+  ),
+});
+
+/**
  * @summary Save user predictions for current round
  */
 export const SavePredictionsBody = zod.object({

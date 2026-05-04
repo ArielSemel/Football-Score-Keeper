@@ -4,6 +4,7 @@ import authRouter from "./auth";
 import roundsRouter from "./rounds";
 import predictionsRouter from "./predictions";
 import leaderboardRouter from "./leaderboard";
+import statsRouter from "./stats";
 import adminRouter from "./admin";
 
 const router: IRouter = Router();
@@ -13,6 +14,7 @@ router.use(authRouter);
 router.use(roundsRouter);
 router.use(predictionsRouter);
 router.use(leaderboardRouter);
+router.use(statsRouter);
 router.use(adminRouter);
 
 export default router;

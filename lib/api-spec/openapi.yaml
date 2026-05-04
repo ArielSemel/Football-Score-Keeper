@@ -19,6 +19,8 @@ tags:
     description: User predictions
   - name: leaderboard
     description: Leaderboard
+  - name: stats
+    description: Personal statistics
   - name: admin
     description: Admin operations
 paths:
@@ -139,6 +141,25 @@ paths:
                   $ref: "#/components/schemas/RoundWithDetails"
         "404":
           description: No previous rounds
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stats/me:
+    get:
+      operationId: getMyStats
+      tags: [stats]
+      summary: Get personal prediction statistics for the logged-in user
+      responses:
+        "200":
+          description: Personal stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyStatsResponse"
+        "401":
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -856,3 +877,36 @@ components:
             $ref: "#/components/schemas/LeaderboardEntry"
       required:
         - entries
+
+    RoundHistoryItem:
+      type: object
+      properties:
+        roundNumber:
+          type: integer
+        points:
+          type: integer
+        isGolden:
+          type: boolean
+      required:
+        - roundNumber
+        - points
+        - isGolden
+
+    MyStatsResponse:
+      type: object
+      properties:
+        totalExact:
+          type: integer
+        totalDirection:
+          type: integer
+        totalMissed:
+          type: integer
+        roundsHistory:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoundHistoryItem"
+      required:
+        - totalExact
+        - totalDirection
+        - totalMissed
+        - roundsHistory
