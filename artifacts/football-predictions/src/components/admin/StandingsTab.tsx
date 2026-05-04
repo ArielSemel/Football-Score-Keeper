@@ -221,12 +221,38 @@ function GroupEditor({
                   </td>
                   {NUMERIC_FIELDS.map((field) => (
                     <td key={field} className="px-1 py-1.5">
-                      <input
-                        type="tel"
-                        value={row[field]}
-                        onChange={(e) => updateField(row._key, field, e.target.value)}
-                        className="h-9 text-sm text-center w-full px-1 rounded-md border border-input bg-background ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                      />
+                      {field === "goalDifference" ? (
+                        <div className="flex items-center gap-0.5 h-9" dir="ltr">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const isNeg = row.goalDifference.startsWith("-");
+                              const abs = row.goalDifference.replace(/^-/, "") || "0";
+                              updateField(row._key, "goalDifference", isNeg ? abs : `-${abs}`);
+                            }}
+                            className="h-9 w-9 shrink-0 flex items-center justify-center rounded-md border border-input bg-muted text-base font-black hover:bg-muted/60 select-none"
+                          >
+                            {row.goalDifference.startsWith("-") ? "−" : "+"}
+                          </button>
+                          <input
+                            type="tel"
+                            value={row.goalDifference.replace(/^-/, "")}
+                            onChange={(e) => {
+                              const isNeg = row.goalDifference.startsWith("-");
+                              const digits = e.target.value.replace(/[^0-9]/g, "");
+                              updateField(row._key, "goalDifference", isNeg ? `-${digits}` : digits);
+                            }}
+                            className="h-9 text-sm text-center w-full px-1 rounded-md border border-input bg-background ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                          />
+                        </div>
+                      ) : (
+                        <input
+                          type="tel"
+                          value={row[field]}
+                          onChange={(e) => updateField(row._key, field, e.target.value)}
+                          className="h-9 text-sm text-center w-full px-1 rounded-md border border-input bg-background ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                        />
+                      )}
                     </td>
                   ))}
                   <td className="px-1 py-1.5">

@@ -49,14 +49,16 @@ export default function LeagueStandings() {
             <StandingsTable
               title="פלייאוף עליון"
               rows={data.upper}
-              accentColor="emerald"
+              headerBg="bg-emerald-600"
+              relegationLineBeforeIndex={null}
             />
           )}
           {data.lower.length > 0 && (
             <StandingsTable
               title="פלייאוף תחתון"
               rows={data.lower}
-              accentColor="rose"
+              headerBg="bg-rose-600"
+              relegationLineBeforeIndex={6}
             />
           )}
           {data.scrapedAt && (
@@ -73,14 +75,14 @@ export default function LeagueStandings() {
 function StandingsTable({
   title,
   rows,
-  accentColor,
+  headerBg,
+  relegationLineBeforeIndex,
 }: {
   title: string;
   rows: StandingRow[];
-  accentColor: "emerald" | "rose";
+  headerBg: string;
+  relegationLineBeforeIndex: number | null;
 }) {
-  const headerBg = accentColor === "emerald" ? "bg-emerald-600" : "bg-rose-600";
-
   return (
     <div className="mb-1 last:mb-0">
       <div className={`${headerBg} px-4 py-1.5 flex items-center gap-2`}>
@@ -102,49 +104,37 @@ function StandingsTable({
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, idx) => (
-              <tr
-                key={row.teamName}
-                className={idx % 2 === 0 ? "bg-white" : "bg-muted/10"}
-              >
-                <td className="text-right pr-3 pl-1 py-2">
-                  <PositionBadge position={row.position} accentColor={accentColor} isLast={idx === rows.length - 1} />
-                </td>
-                <td className="py-2 text-right font-medium text-foreground text-[11px] pr-1">
-                  {row.teamNameHe}
-                </td>
-                <td className="text-center px-1 py-2 text-muted-foreground">{row.played}</td>
-                <td className="text-center px-1 py-2 text-muted-foreground">{row.won}</td>
-                <td className="text-center px-1 py-2 text-muted-foreground">{row.drawn}</td>
-                <td className="text-center px-1 py-2 text-muted-foreground">{row.lost}</td>
-                <td className="text-center px-1 py-2 text-muted-foreground">
-                  {row.goalDifference > 0 ? `+${row.goalDifference}` : row.goalDifference}
-                </td>
-                <td className="text-center px-2 py-2">
-                  <span className="font-black text-foreground text-[12px]">{row.points}</span>
-                </td>
-              </tr>
-            ))}
+            {rows.map((row, idx) => {
+              const isRelegationBorder = relegationLineBeforeIndex !== null && idx === relegationLineBeforeIndex;
+              return (
+                <tr
+                  key={row.teamName}
+                  className={`${idx % 2 === 0 ? "bg-white" : "bg-muted/10"} ${isRelegationBorder ? "border-t-2 border-red-500" : ""}`}
+                >
+                  <td className="text-right pr-3 pl-1 py-2">
+                    <span className="inline-flex items-center justify-center w-5 h-5 text-[10px] font-bold text-muted-foreground">
+                      {row.position}
+                    </span>
+                  </td>
+                  <td className="py-2 text-right font-medium text-foreground text-[11px] pr-1">
+                    {row.teamNameHe}
+                  </td>
+                  <td className="text-center px-1 py-2 text-muted-foreground">{row.played}</td>
+                  <td className="text-center px-1 py-2 text-muted-foreground">{row.won}</td>
+                  <td className="text-center px-1 py-2 text-muted-foreground">{row.drawn}</td>
+                  <td className="text-center px-1 py-2 text-muted-foreground">{row.lost}</td>
+                  <td className="text-center px-1 py-2 text-muted-foreground">
+                    {row.goalDifference > 0 ? `+${row.goalDifference}` : row.goalDifference}
+                  </td>
+                  <td className="text-center px-2 py-2">
+                    <span className="font-black text-foreground text-[12px]">{row.points}</span>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
     </div>
-  );
-}
-
-function PositionBadge({ position, accentColor, isLast }: { position: number; accentColor: "emerald" | "rose"; isLast: boolean }) {
-  const isTop = accentColor === "emerald" && position === 1;
-  const isBottom = accentColor === "rose" && isLast;
-
-  const colorClass = isTop
-    ? "bg-emerald-100 text-emerald-700"
-    : isBottom
-    ? "bg-rose-100 text-rose-700"
-    : "text-muted-foreground";
-
-  return (
-    <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold ${colorClass}`}>
-      {position}
-    </span>
   );
 }

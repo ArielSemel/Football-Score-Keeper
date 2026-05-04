@@ -218,7 +218,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
         </div>
 
         {/* Stats Bar — RTL: home label on RIGHT, away label on LEFT, matching team columns */}
-        {match.stats.totalPredictions > 0 && (
+        {!isFinished && match.stats.totalPredictions > 0 && (
           <div className="px-4 pb-3">
             <div dir="rtl" className="flex justify-between text-[10px] text-muted-foreground mb-1 font-medium px-1">
               <span className="text-green-700 font-semibold">{match.homeTeam} ({homeWinPct}%)</span>
