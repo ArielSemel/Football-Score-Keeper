@@ -532,6 +532,31 @@ router.get("/admin/standings", requireAdmin, async (_req, res): Promise<void> =>
   res.json({ upper: upper.map(toRow), lower: lower.map(toRow) });
 });
 
+router.post("/admin/seed-standings", requireAdmin, async (_req, res): Promise<void> => {
+  const now = new Date();
+  const rows = [
+    { group: "upper" as const, position: 1, teamName: 'בית"ר ירושלים', teamNameHe: 'בית"ר ירושלים', played: 30, won: 20, drawn: 7, lost: 3, goalDifference: 39, points: 67, form: null, scrapedAt: now },
+    { group: "upper" as const, position: 2, teamName: 'הפועל ב"ש', teamNameHe: 'הפועל ב"ש', played: 30, won: 20, drawn: 6, lost: 4, goalDifference: 37, points: 66, form: null, scrapedAt: now },
+    { group: "upper" as const, position: 3, teamName: 'מכבי ת"א', teamNameHe: 'מכבי ת"א', played: 30, won: 17, drawn: 7, lost: 6, goalDifference: 25, points: 58, form: null, scrapedAt: now },
+    { group: "upper" as const, position: 4, teamName: 'הפועל ת"א', teamNameHe: 'הפועל ת"א', played: 30, won: 17, drawn: 6, lost: 7, goalDifference: 22, points: 55, form: null, scrapedAt: now },
+    { group: "upper" as const, position: 5, teamName: "מכבי חיפה", teamNameHe: "מכבי חיפה", played: 30, won: 12, drawn: 9, lost: 9, goalDifference: 14, points: 45, form: null, scrapedAt: now },
+    { group: "upper" as const, position: 6, teamName: 'הפועל פ"ת', teamNameHe: 'הפועל פ"ת', played: 30, won: 9, drawn: 10, lost: 11, goalDifference: -2, points: 37, form: null, scrapedAt: now },
+    { group: "lower" as const, position: 1, teamName: "מכבי נתניה", teamNameHe: "מכבי נתניה", played: 29, won: 12, drawn: 5, lost: 12, goalDifference: -7, points: 41, form: null, scrapedAt: now },
+    { group: "lower" as const, position: 2, teamName: 'עירוני ק"ש', teamNameHe: 'עירוני ק"ש', played: 30, won: 10, drawn: 6, lost: 14, goalDifference: -6, points: 36, form: null, scrapedAt: now },
+    { group: "lower" as const, position: 3, teamName: "בני סכנין", teamNameHe: "בני סכנין", played: 29, won: 8, drawn: 10, lost: 11, goalDifference: -11, points: 34, form: null, scrapedAt: now },
+    { group: "lower" as const, position: 4, teamName: "עירוני טבריה", teamNameHe: "עירוני טבריה", played: 30, won: 9, drawn: 8, lost: 13, goalDifference: -15, points: 27, form: null, scrapedAt: now },
+    { group: "lower" as const, position: 5, teamName: "הפועל חיפה", teamNameHe: "הפועל חיפה", played: 30, won: 6, drawn: 9, lost: 15, goalDifference: -16, points: 27, form: null, scrapedAt: now },
+    { group: "lower" as const, position: 6, teamName: "הפועל ירושלים", teamNameHe: "הפועל ירושלים", played: 29, won: 5, drawn: 10, lost: 14, goalDifference: -16, points: 25, form: null, scrapedAt: now },
+    { group: "lower" as const, position: 7, teamName: "מ.ס אשדוד", teamNameHe: "מ.ס אשדוד", played: 30, won: 5, drawn: 10, lost: 15, goalDifference: -23, points: 25, form: null, scrapedAt: now },
+    { group: "lower" as const, position: 8, teamName: "בני ריינה", teamNameHe: "בני ריינה", played: 29, won: 5, drawn: 3, lost: 21, goalDifference: -41, points: 18, form: null, scrapedAt: now },
+  ];
+  await db.transaction(async (tx) => {
+    await tx.delete(leagueStandingsTable);
+    await tx.insert(leagueStandingsTable).values(rows);
+  });
+  res.json({ success: true, inserted: rows.length });
+});
+
 router.put("/admin/standings", requireAdmin, async (req, res): Promise<void> => {
   const { upper, lower } = req.body as {
     upper?: { teamName: string; played: number; won: number; drawn: number; lost: number; goalDifference: number; points: number }[];

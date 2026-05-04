@@ -9,7 +9,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, ChevronUp, ChevronDown, Save, Loader2, Trophy } from "lucide-react";
+import { Plus, Trash2, ChevronUp, ChevronDown, Save, Loader2, Trophy, DatabaseZap } from "lucide-react";
+
+const getAdminToken = () => sessionStorage.getItem("admin_auth_token") ?? localStorage.getItem("auth_token");
 
 type NumericField = "played" | "won" | "drawn" | "lost" | "goalDifference" | "points";
 
@@ -83,6 +85,32 @@ export default function StandingsTab() {
   });
   const updateMutation = useAdminUpdateStandings();
   const [saved, setSaved] = useState(false);
+  const [seeding, setSeeding] = useState(false);
+  const [seedMsg, setSeedMsg] = useState("");
+
+  const handleSeedFromDev = async () => {
+    if (!confirm("פעולה זו תמחק ותחליף את כל נתוני הטבלה בנתוני ה-dev. להמשיך?")) return;
+    setSeeding(true);
+    setSeedMsg("");
+    try {
+      const res = await fetch("/api/admin/seed-standings", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${getAdminToken()}` },
+      });
+      const json = await res.json();
+      if (res.ok) {
+        queryClient.invalidateQueries({ queryKey: getAdminGetStandingsQueryKey() });
+        setSeedMsg(`✓ הוכנסו ${json.inserted} קבוצות בהצלחה`);
+      } else {
+        setSeedMsg("שגיאה: " + (json.error ?? res.status));
+      }
+    } catch {
+      setSeedMsg("שגיאת רשת");
+    } finally {
+      setSeeding(false);
+      setTimeout(() => setSeedMsg(""), 4000);
+    }
+  };
 
   const upperRef = useRef<EditRow[]>([]);
   const lowerRef = useRef<EditRow[]>([]);
@@ -110,15 +138,27 @@ export default function StandingsTab() {
 
   return (
     <div className="space-y-6" dir="rtl">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h2 className="text-lg font-bold">עריכת טבלת ליגה</h2>
           <p className="text-sm text-muted-foreground">הזן את הנתונים ידנית ולחץ שמור</p>
         </div>
-        <Button onClick={handleSave} disabled={updateMutation.isPending} className="gap-2">
-          {updateMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {saved ? "נשמר!" : "שמור טבלה"}
-        </Button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button
+            variant="outline"
+            onClick={handleSeedFromDev}
+            disabled={seeding}
+            className="gap-2 text-amber-700 border-amber-300 hover:bg-amber-50"
+          >
+            {seeding ? <Loader2 className="w-4 h-4 animate-spin" /> : <DatabaseZap className="w-4 h-4" />}
+            טען נתוני dev
+          </Button>
+          {seedMsg && <span className="text-sm font-medium text-emerald-700">{seedMsg}</span>}
+          <Button onClick={handleSave} disabled={updateMutation.isPending} className="gap-2">
+            {updateMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {saved ? "נשמר!" : "שמור טבלה"}
+          </Button>
+        </div>
       </div>
 
       <GroupEditor
