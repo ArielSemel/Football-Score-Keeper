@@ -217,7 +217,6 @@ function GroupEditor({
                         inputMode="numeric"
                         value={row[field]}
                         onChange={(e) => updateField(row._key, field, e.target.value)}
-                        onFocus={(e) => e.target.select()}
                         onBlur={(e) => {
                           const num = parseInt(e.target.value, 10);
                           updateField(row._key, field, isNaN(num) ? "0" : String(num));
