@@ -137,10 +137,12 @@ export async function scrapeStandings(): Promise<void> {
     })),
   ];
 
-  await db.delete(leagueStandingsTable);
-  if (toInsert.length > 0) {
-    await db.insert(leagueStandingsTable).values(toInsert);
-  }
+  await db.transaction(async (tx) => {
+    await tx.delete(leagueStandingsTable);
+    if (toInsert.length > 0) {
+      await tx.insert(leagueStandingsTable).values(toInsert);
+    }
+  });
 
   logger.info({ upper: upperRows.length, lower: lowerRows.length }, "standings-scraper: done");
 }

@@ -22,6 +22,8 @@ export default function Home() {
           <CurrentRound />
           <PreviousRound />
         </>
+      ) : loggedIn && user.isAdmin ? (
+        <LeagueStandings />
       ) : !loggedIn ? (
         <div className="flex flex-col items-center justify-center mt-6 select-none pointer-events-none">
           <img

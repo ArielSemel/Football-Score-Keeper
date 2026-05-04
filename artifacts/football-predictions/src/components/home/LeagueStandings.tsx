@@ -107,7 +107,7 @@ function StandingsTable({
                 className={idx % 2 === 0 ? "bg-white" : "bg-muted/10"}
               >
                 <td className="text-right pr-3 pl-1 py-2">
-                  <PositionBadge position={row.position} accentColor={accentColor} />
+                  <PositionBadge position={row.position} accentColor={accentColor} isLast={idx === rows.length - 1} />
                 </td>
                 <td className="py-2 text-right font-medium text-foreground text-[11px] pr-1">
                   {row.teamNameHe}
@@ -131,9 +131,9 @@ function StandingsTable({
   );
 }
 
-function PositionBadge({ position, accentColor }: { position: number; accentColor: "emerald" | "rose" }) {
-  const isTop = accentColor === "emerald" && position <= 1;
-  const isBottom = accentColor === "rose" && position === Math.max(position);
+function PositionBadge({ position, accentColor, isLast }: { position: number; accentColor: "emerald" | "rose"; isLast: boolean }) {
+  const isTop = accentColor === "emerald" && position === 1;
+  const isBottom = accentColor === "rose" && isLast;
 
   if (isTop) {
     return <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">{position}</span>;
