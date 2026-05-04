@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, roundsTable, matchesTable, predictionsTable } from "@workspace/db";
-import { eq, and, asc } from "drizzle-orm";
+import { eq, asc, inArray } from "drizzle-orm";
 import { GetMyStatsResponse } from "@workspace/api-zod";
 import { requireAuth, type AuthPayload } from "../middlewares/auth";
 import type { Request } from "express";
@@ -32,7 +32,7 @@ router.get("/stats/me", requireAuth, async (req, res): Promise<void> => {
   const allMatches = await db
     .select()
     .from(matchesTable)
-    .where(and(...roundIds.map(id => eq(matchesTable.roundId, id))));
+    .where(inArray(matchesTable.roundId, roundIds));
 
   const userPredictions = await db
     .select()
