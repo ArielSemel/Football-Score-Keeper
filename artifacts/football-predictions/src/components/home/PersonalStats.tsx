@@ -62,12 +62,12 @@ export default function PersonalStats() {
             </div>
           </div>
 
-          <div className="pl-4 pr-2 pt-3 pb-3">
+          <div className="px-2 pt-3 pb-3">
             <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest text-center mb-3">
               גרף הניקוד שלי
             </p>
             <ResponsiveContainer width="100%" height={140}>
-              <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <LineChart data={chartData} margin={{ top: 8, right: 8, left: 16, bottom: 0 }}>
                 <XAxis
                   dataKey="name"
                   tick={{ fontSize: 10, fill: "#94a3b8" }}
