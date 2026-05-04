@@ -27,7 +27,7 @@ export default function PersonalStats() {
   if (!data || data.roundsHistory.length === 0) return null;
 
   const chartData = data.roundsHistory.map(r => ({
-    name: `מ'${r.roundNumber}`,
+    name: `${r.roundNumber}`,
     points: r.points,
     isGolden: r.isGolden,
     roundNumber: r.roundNumber,
@@ -66,14 +66,15 @@ export default function PersonalStats() {
             <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest text-center mb-3">
               גרף הניקוד שלי
             </p>
-            <ResponsiveContainer width="100%" height={140}>
-              <LineChart data={chartData} margin={{ top: 8, right: 8, left: 10, bottom: 0 }}>
+            <ResponsiveContainer width="100%" height={160}>
+              <LineChart data={chartData} margin={{ top: 8, right: 8, left: 10, bottom: 20 }}>
                 <XAxis
                   dataKey="name"
                   tick={{ fontSize: 10, fill: "#94a3b8" }}
                   axisLine={false}
                   tickLine={false}
                   interval="preserveStartEnd"
+                  label={{ value: "מחזורים", position: "insideBottom", offset: -10, fontSize: 10, fill: "#94a3b8" }}
                 />
                 <YAxis
                   tick={(props: { x: number; y: number; payload: { value: number } }) => (
@@ -92,6 +93,7 @@ export default function PersonalStats() {
                   tickLine={false}
                   allowDecimals={false}
                   width={30}
+                  label={{ value: "נקודות", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "#94a3b8" }}
                 />
                 <Tooltip
                   content={({ active, payload }) => {
