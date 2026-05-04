@@ -67,21 +67,21 @@ export default function PersonalStats() {
               גרף הניקוד שלי
             </p>
             <ResponsiveContainer width="100%" height={160}>
-              <LineChart data={chartData} margin={{ top: 8, right: 8, left: 10, bottom: 20 }}>
+              <LineChart data={chartData} margin={{ top: 8, right: 8, left: 32, bottom: 20 }}>
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 10, fill: "#94a3b8" }}
+                  tick={{ fontSize: 10, fill: "#64748b" }}
                   axisLine={false}
                   tickLine={false}
                   interval="preserveStartEnd"
-                  label={{ value: "מחזורים", position: "insideBottom", offset: -10, fontSize: 10, fill: "#94a3b8" }}
+                  label={{ value: "מחזורים", position: "insideBottom", offset: -10, fontSize: 11, fill: "#475569", fontWeight: 600 }}
                 />
                 <YAxis
                   tick={(props: { x: number; y: number; payload: { value: number } }) => (
                     <text
                       x={props.x - 4}
                       y={props.y}
-                      fill="#94a3b8"
+                      fill="#64748b"
                       fontSize={10}
                       textAnchor="end"
                       dominantBaseline="middle"
@@ -93,7 +93,7 @@ export default function PersonalStats() {
                   tickLine={false}
                   allowDecimals={false}
                   width={30}
-                  label={{ value: "נקודות", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "#94a3b8" }}
+                  label={{ value: "נקודות", angle: -90, position: "insideLeft", dx: -18, fontSize: 11, fill: "#475569", fontWeight: 600 }}
                 />
                 <Tooltip
                   content={({ active, payload }) => {
