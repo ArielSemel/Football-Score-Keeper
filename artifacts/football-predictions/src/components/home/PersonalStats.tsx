@@ -67,7 +67,7 @@ export default function PersonalStats() {
               גרף הניקוד שלי
             </p>
             <ResponsiveContainer width="100%" height={140}>
-              <LineChart data={chartData} margin={{ top: 8, right: 8, left: 16, bottom: 0 }}>
+              <LineChart data={chartData} margin={{ top: 8, right: 8, left: 10, bottom: 0 }}>
                 <XAxis
                   dataKey="name"
                   tick={{ fontSize: 10, fill: "#94a3b8" }}
@@ -76,11 +76,22 @@ export default function PersonalStats() {
                   interval="preserveStartEnd"
                 />
                 <YAxis
-                  tick={{ fontSize: 10, fill: "#94a3b8" }}
+                  tick={(props: { x: number; y: number; payload: { value: number } }) => (
+                    <text
+                      x={props.x - 4}
+                      y={props.y}
+                      fill="#94a3b8"
+                      fontSize={10}
+                      textAnchor="end"
+                      dominantBaseline="middle"
+                    >
+                      {props.payload.value}
+                    </text>
+                  )}
                   axisLine={false}
                   tickLine={false}
                   allowDecimals={false}
-                  width={28}
+                  width={30}
                 />
                 <Tooltip
                   content={({ active, payload }) => {
