@@ -124,7 +124,9 @@ function StandingsTable({
                   <td className="text-center px-1 py-2 text-muted-foreground">{row.drawn}</td>
                   <td className="text-center px-1 py-2 text-muted-foreground">{row.lost}</td>
                   <td className="text-center px-1 py-2 text-muted-foreground">
-                    {row.goalDifference > 0 ? `+${row.goalDifference}` : row.goalDifference}
+                    <span dir="ltr">
+                      {row.goalDifference > 0 ? `+${row.goalDifference}` : row.goalDifference}
+                    </span>
                   </td>
                   <td className="text-center px-2 py-2">
                     <span className="font-black text-foreground text-[12px]">{row.points}</span>

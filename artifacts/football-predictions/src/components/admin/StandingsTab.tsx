@@ -38,12 +38,12 @@ const FIELD_LABELS: Record<NumericField, string> = {
 const emptyRow = (): EditRow => ({
   _key: Math.random().toString(36).slice(2),
   teamName: "",
-  played: "0",
-  won: "0",
-  drawn: "0",
-  lost: "0",
-  goalDifference: "0",
-  points: "0",
+  played: "",
+  won: "",
+  drawn: "",
+  lost: "",
+  goalDifference: "",
+  points: "",
 });
 
 function toEditRow(r: AdminStandingsRow): EditRow {
