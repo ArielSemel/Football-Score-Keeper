@@ -47,15 +47,16 @@ const emptyRow = (): EditRow => ({
 });
 
 function toEditRow(r: AdminStandingsRow): EditRow {
+  const fmt = (n: number) => (n === 0 ? "" : String(n));
   return {
     _key: Math.random().toString(36).slice(2),
     teamName: r.teamName,
-    played: String(r.played),
-    won: String(r.won),
-    drawn: String(r.drawn),
-    lost: String(r.lost),
-    goalDifference: String(r.goalDifference),
-    points: String(r.points),
+    played: fmt(r.played),
+    won: fmt(r.won),
+    drawn: fmt(r.drawn),
+    lost: fmt(r.lost),
+    goalDifference: fmt(r.goalDifference),
+    points: fmt(r.points),
   };
 }
 
@@ -71,6 +72,9 @@ function toApiRow(r: EditRow): AdminStandingsRow {
     points: num(r.points),
   };
 }
+
+const INPUT_CLS =
+  "h-11 text-sm text-center w-full px-1 rounded-md border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
 
 export default function StandingsTab() {
   const queryClient = useQueryClient();
@@ -153,14 +157,13 @@ function GroupEditor({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialRows.length > 0 ? initialRows[0]._key : "empty"]);
 
-  const update = (rows: EditRow[]) => {
-    setRows(rows);
-    onRowsChange(rows);
+  const update = (next: EditRow[]) => {
+    setRows(next);
+    onRowsChange(next);
   };
 
-  const updateField = (key: string, field: keyof EditRow, value: string) => {
+  const updateField = (key: string, field: keyof EditRow, value: string) =>
     update(rows.map((r) => (r._key === key ? { ...r, [field]: value } : r)));
-  };
 
   const moveUp = (idx: number) => {
     if (idx === 0) return;
@@ -196,9 +199,9 @@ function GroupEditor({
             <thead>
               <tr className="bg-muted/40 text-[10px]">
                 <th className="text-center py-2 px-1 w-8 font-semibold text-muted-foreground">#</th>
-                <th className="text-right py-2 px-2 font-semibold text-muted-foreground min-w-[130px]">שם קבוצה</th>
+                <th className="text-right py-2 px-2 font-semibold text-muted-foreground min-w-[140px]">שם קבוצה</th>
                 {NUMERIC_FIELDS.map((f) => (
-                  <th key={f} className="text-center py-2 px-1 w-20 font-semibold text-muted-foreground">
+                  <th key={f} className={`text-center py-2 px-1 font-semibold text-muted-foreground ${f === "goalDifference" ? "min-w-[90px]" : "w-16"}`}>
                     {FIELD_LABELS[f]}
                   </th>
                 ))}
@@ -209,64 +212,46 @@ function GroupEditor({
             <tbody>
               {rows.map((row, idx) => (
                 <tr key={row._key} className={idx % 2 === 0 ? "bg-white" : "bg-muted/10"}>
-                  <td className="text-center px-1 py-1.5 text-muted-foreground font-medium">{idx + 1}</td>
-                  <td className="px-2 py-1.5">
+                  <td className="text-center px-1 py-2 text-muted-foreground font-medium">{idx + 1}</td>
+                  <td className="px-2 py-2">
                     <input
                       type="text"
                       value={row.teamName}
                       onChange={(e) => updateField(row._key, "teamName", e.target.value)}
                       placeholder="שם קבוצה"
-                      className="h-9 text-sm px-3 w-full min-w-[120px] rounded-md border border-input bg-background ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                      className="h-11 text-sm px-3 w-full min-w-[130px] rounded-md border border-input bg-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                     />
                   </td>
                   {NUMERIC_FIELDS.map((field) => (
-                    <td key={field} className="px-1 py-1.5">
+                    <td key={field} className="px-1 py-2">
                       {field === "goalDifference" ? (
-                        <div className="flex items-center gap-0.5 h-9" dir="ltr">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const isNeg = row.goalDifference.startsWith("-");
-                              const abs = row.goalDifference.replace(/^-/, "") || "0";
-                              updateField(row._key, "goalDifference", isNeg ? abs : `-${abs}`);
-                            }}
-                            className="h-9 w-9 shrink-0 flex items-center justify-center rounded-md border border-input bg-muted text-base font-black hover:bg-muted/60 select-none"
-                          >
-                            {row.goalDifference.startsWith("-") ? "−" : "+"}
-                          </button>
-                          <input
-                            type="tel"
-                            value={row.goalDifference.replace(/^-/, "")}
-                            onChange={(e) => {
-                              const isNeg = row.goalDifference.startsWith("-");
-                              const digits = e.target.value.replace(/[^0-9]/g, "");
-                              updateField(row._key, "goalDifference", isNeg ? `-${digits}` : digits);
-                            }}
-                            className="h-9 text-sm text-center w-full px-1 rounded-md border border-input bg-background ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                          />
-                        </div>
+                        <GoalDiffInput
+                          value={row.goalDifference}
+                          onChange={(v) => updateField(row._key, "goalDifference", v)}
+                        />
                       ) : (
                         <input
-                          type="tel"
+                          type="text"
+                          inputMode="numeric"
                           value={row[field]}
-                          onChange={(e) => updateField(row._key, field, e.target.value)}
-                          className="h-9 text-sm text-center w-full px-1 rounded-md border border-input bg-background ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                          onChange={(e) => updateField(row._key, field, e.target.value.replace(/[^0-9]/g, ""))}
+                          className={INPUT_CLS}
                         />
                       )}
                     </td>
                   ))}
-                  <td className="px-1 py-1.5">
+                  <td className="px-1 py-2">
                     <div className="flex items-center justify-center gap-0.5">
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => moveUp(idx)} disabled={idx === 0}>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => moveUp(idx)} disabled={idx === 0}>
                         <ChevronUp className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => moveDown(idx)} disabled={idx === rows.length - 1}>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => moveDown(idx)} disabled={idx === rows.length - 1}>
                         <ChevronDown className="w-4 h-4" />
                       </Button>
                     </div>
                   </td>
-                  <td className="px-1 py-1.5 text-center">
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => remove(row._key)}>
+                  <td className="px-1 py-2 text-center">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => remove(row._key)}>
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </td>
@@ -290,5 +275,38 @@ function GroupEditor({
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function GoalDiffInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const isNeg = value.startsWith("-");
+  const absValue = value.replace(/^-/, "");
+
+  const toggleSign = () => {
+    onChange(isNeg ? absValue : absValue === "" ? "" : `-${absValue}`);
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const digits = e.target.value.replace(/[^0-9]/g, "");
+    onChange(isNeg && digits !== "" ? `-${digits}` : digits);
+  };
+
+  return (
+    <div className="flex items-center gap-0.5 h-11" dir="ltr">
+      <button
+        type="button"
+        onClick={toggleSign}
+        className="h-11 w-10 shrink-0 flex items-center justify-center rounded-md border border-input bg-muted text-base font-black hover:bg-muted/60 select-none transition-colors"
+      >
+        {isNeg ? "−" : "+"}
+      </button>
+      <input
+        type="text"
+        inputMode="numeric"
+        value={absValue}
+        onChange={handleChange}
+        className={INPUT_CLS}
+      />
+    </div>
   );
 }
