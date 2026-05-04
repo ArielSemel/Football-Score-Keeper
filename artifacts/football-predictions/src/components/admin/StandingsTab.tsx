@@ -170,14 +170,14 @@ function GroupEditor({
             <thead>
               <tr className="bg-muted/40 text-[10px]">
                 <th className="text-center py-2 px-1 w-8 font-semibold text-muted-foreground">#</th>
-                <th className="text-right py-2 px-2 font-semibold text-muted-foreground min-w-[120px]">שם קבוצה</th>
-                <th className="text-center py-2 px-1 w-14 font-semibold text-muted-foreground">מש'</th>
-                <th className="text-center py-2 px-1 w-14 font-semibold text-muted-foreground">ניצ'</th>
-                <th className="text-center py-2 px-1 w-14 font-semibold text-muted-foreground">תיקו</th>
-                <th className="text-center py-2 px-1 w-14 font-semibold text-muted-foreground">הפס'</th>
-                <th className="text-center py-2 px-1 w-16 font-semibold text-muted-foreground">הפרש</th>
-                <th className="text-center py-2 px-1 w-14 font-semibold text-muted-foreground">נק'</th>
-                <th className="text-center py-2 px-1 w-16 font-semibold text-muted-foreground">סדר</th>
+                <th className="text-right py-2 px-2 font-semibold text-muted-foreground min-w-[130px]">שם קבוצה</th>
+                <th className="text-center py-2 px-1 w-20 font-semibold text-muted-foreground">מש'</th>
+                <th className="text-center py-2 px-1 w-20 font-semibold text-muted-foreground">ניצ'</th>
+                <th className="text-center py-2 px-1 w-20 font-semibold text-muted-foreground">תיקו</th>
+                <th className="text-center py-2 px-1 w-20 font-semibold text-muted-foreground">הפס'</th>
+                <th className="text-center py-2 px-1 w-20 font-semibold text-muted-foreground">הפרש</th>
+                <th className="text-center py-2 px-1 w-20 font-semibold text-muted-foreground">נק'</th>
+                <th className="text-center py-2 px-1 w-20 font-semibold text-muted-foreground" title="הזזת שורה מעלה/מטה">↕ הזזה</th>
                 <th className="w-8"></th>
               </tr>
             </thead>
@@ -190,7 +190,7 @@ function GroupEditor({
                       value={row.teamName}
                       onChange={(e) => update(row._key, "teamName", e.target.value)}
                       placeholder="שם קבוצה"
-                      className="h-7 text-xs min-w-[110px]"
+                      className="h-9 text-sm min-w-[120px]"
                     />
                   </td>
                   {(["played", "won", "drawn", "lost", "goalDifference", "points"] as const).map((field) => (
@@ -199,7 +199,8 @@ function GroupEditor({
                         type="number"
                         value={row[field]}
                         onChange={(e) => update(row._key, field, e.target.value)}
-                        className="h-7 text-xs text-center w-full px-1"
+                        onFocus={(e) => e.target.select()}
+                        className="h-9 text-sm text-center w-full px-2 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       />
                     </td>
                   ))}
