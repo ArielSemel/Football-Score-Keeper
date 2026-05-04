@@ -262,7 +262,7 @@ function MatchResultStats({ total, exactCount, directionCount }: { total: number
     >
       <div className="px-3 pt-2.5 pb-2.5">
         <div className="text-[10px] font-bold text-muted-foreground/70 uppercase tracking-widest text-center mb-2">
-          כיצד ניחשו המשתמשים
+          פגיעות כל המשתתפים למשחק זה
         </div>
 
         <div className="grid grid-cols-3 gap-1.5">
