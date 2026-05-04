@@ -127,12 +127,13 @@ function GroupEditor({
 }) {
   const headerClass = accentColor === "emerald" ? "text-emerald-700" : "text-rose-700";
 
-  const update = (key: string, field: keyof AdminStandingsRow, value: string | number) => {
-    onChange(
-      rows.map((r) =>
-        r._key === key ? { ...r, [field]: typeof value === "string" ? value : Number(value) } : r
-      )
-    );
+  const NUMERIC_FIELDS: Array<keyof AdminStandingsRow> = ["played", "won", "drawn", "lost", "goalDifference", "points"];
+
+  const update = (key: string, field: keyof AdminStandingsRow, value: string) => {
+    const parsed: string | number = NUMERIC_FIELDS.includes(field)
+      ? (parseInt(value, 10) || 0)
+      : value;
+    onChange(rows.map((r) => (r._key === key ? { ...r, [field]: parsed } : r)));
   };
 
   const moveUp = (idx: number) => {

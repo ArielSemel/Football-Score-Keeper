@@ -136,11 +136,15 @@ function PositionBadge({ position, accentColor, isLast }: { position: number; ac
   const isTop = accentColor === "emerald" && position === 1;
   const isBottom = accentColor === "rose" && isLast;
 
-  if (isTop) {
-    return <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">{position}</span>;
-  }
-  if (isBottom) {
-    return <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-bold text-[10px]">{position}</span>;
-  }
-  return <span className="text-muted-foreground font-medium">{position}</span>;
+  const colorClass = isTop
+    ? "bg-emerald-100 text-emerald-700"
+    : isBottom
+    ? "bg-rose-100 text-rose-700"
+    : "text-muted-foreground";
+
+  return (
+    <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold ${colorClass}`}>
+      {position}
+    </span>
+  );
 }
