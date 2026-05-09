@@ -2,6 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { db, leagueStandingsTable } from "@workspace/db";
 import { count } from "drizzle-orm";
+import { scheduleAutoLock } from "./lib/autoLock";
 
 const rawPort = process.env["PORT"];
 
@@ -53,5 +54,12 @@ app.listen(port, async (err) => {
     await seedStandingsIfEmpty();
   } catch (e) {
     logger.error({ err: e }, "Failed to seed standings");
+  }
+
+  try {
+    await scheduleAutoLock();
+    logger.info("Auto-lock scheduler initialized");
+  } catch (e) {
+    logger.error({ err: e }, "Failed to initialize auto-lock scheduler");
   }
 });
