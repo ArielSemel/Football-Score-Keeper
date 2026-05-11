@@ -133,7 +133,7 @@ export default function Navbar() {
               ].join(" ")}
             >
               <Sparkles className="w-3 h-3 text-yellow-400 shrink-0" />
-              <span className="text-white/80 text-[11px] font-medium group-hover:text-white transition-colors truncate">
+              <span className="text-white/50 text-[11px] font-medium group-hover:text-white transition-colors truncate">
                 ניחושי טרום עונה
               </span>
               <span className="bg-yellow-400 text-green-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full leading-tight shrink-0 tracking-wide">
@@ -157,7 +157,7 @@ export default function Navbar() {
             {/* Rules */}
             <button
               onClick={() => setRulesModalOpen(true)}
-              className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
+              className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
             >
               <HelpCircle className="w-3.5 h-3.5 shrink-0" />
               <span className="text-xs font-medium">איך מתחרים</span>
@@ -169,7 +169,7 @@ export default function Navbar() {
                   <span className="text-white/15 text-sm select-none px-0.5">|</span>
                   <button
                     onClick={() => logout()}
-                    className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
+                    className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
                   >
                     <LogOut className="w-3.5 h-3.5 shrink-0" />
                     <span className="text-xs font-medium">יציאה</span>
