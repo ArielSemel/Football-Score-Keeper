@@ -150,7 +150,7 @@ export default function Navbar() {
               className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
             >
               <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-[11px] font-medium hidden sm:inline">איך מתחרים?</span>
+              <span className="text-xs font-medium">איך מתחרים?</span>
             </button>
 
             {!isAdminPage && (
@@ -162,13 +162,13 @@ export default function Navbar() {
                     className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
                   >
                     <LogOut className="w-3.5 h-3.5 shrink-0" />
-                    <span className="text-[11px] font-medium">יציאה</span>
+                    <span className="text-xs font-medium">יציאה</span>
                   </button>
                 </>
               ) : !isLoading ? (
                 <button
                   onClick={() => setAuthModalOpen(true)}
-                  className="mr-1 px-3 py-1.5 rounded-lg bg-white text-[11px] font-bold text-green-900 hover:bg-white/90 active:opacity-70 transition-all shadow-sm"
+                  className="mr-1 px-3 py-1.5 rounded-lg bg-white text-xs font-bold text-green-900 hover:bg-white/90 active:opacity-70 transition-all shadow-sm"
                 >
                   התחברות
                 </button>
