@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Trophy, LogOut, Sparkles, Crown, Flame, ChefHat, X } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
 import RulesModal from "@/components/layout/RulesModal";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { DialogPortal, DialogOverlay, DialogTitle } from "@/components/ui/dialog";
 
@@ -96,14 +96,13 @@ export default function Navbar() {
   const [isFlashing, setIsFlashing] = useState(false);
 
   const isLoggedIn = !!(user || (!!token && isLoading));
-  const flashChecked = useRef(false);
 
-  // Flash the pre-season button the first time we see this user —
-  // whether they just logged in or were already logged in from a saved session.
+  // Flash the pre-season button the first time we see this user.
+  // Depend on username (primitive string), not the user object reference —
+  // React Query may create a new object reference on refetch even when
+  // data is identical, which would cancel and skip the flash timer.
   useEffect(() => {
-    if (!user) return;
-    if (flashChecked.current) return;
-    flashChecked.current = true;
+    if (!user?.username) return;
 
     const seenKey = `preseason_flash_seen_${user.username}`;
     if (localStorage.getItem(seenKey)) return;
@@ -112,7 +111,7 @@ export default function Navbar() {
     setIsFlashing(true);
     const t = setTimeout(() => setIsFlashing(false), 4000);
     return () => clearTimeout(t);
-  }, [user]);
+  }, [user?.username]);
 
   return (
     <>
