@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
-import { Trophy, LogOut, Sparkles, Crown, Flame, ChefHat, X } from "lucide-react";
+import { Trophy, LogOut, Sparkles, Crown, Flame, ChefHat, X, ChevronDown } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
 import RulesModal from "@/components/layout/RulesModal";
 import { useState, useEffect } from "react";
@@ -123,17 +123,19 @@ export default function Navbar() {
             <button
               onClick={() => setPreSeasonOpen(true)}
               className={[
-                "flex items-center gap-1.5 min-w-0 group",
+                "flex items-center gap-1.5 min-w-0 group rounded-lg px-2 py-1 -mx-2 active:opacity-70 transition-all",
+                "border border-white/20 hover:border-white/40 hover:bg-white/10",
                 isFlashing ? "animate-pulse" : "",
               ].join(" ")}
             >
-              <Sparkles className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
-              <span className="text-white/85 text-xs font-medium group-hover:text-white transition-colors truncate">
+              <Sparkles className="w-3 h-3 text-yellow-400 shrink-0" />
+              <span className="text-white/90 text-xs font-medium truncate">
                 ניחושי טרום עונה
               </span>
               <span className="bg-yellow-400 text-green-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-tight shrink-0">
                 בקרוב
               </span>
+              <ChevronDown className="w-3 h-3 text-white/50 shrink-0 group-hover:text-white/80 transition-colors" />
             </button>
           ) : (
             <div className="flex items-center gap-2 min-w-0">
