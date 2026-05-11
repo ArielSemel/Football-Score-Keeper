@@ -96,14 +96,14 @@ export default function Navbar() {
   const [isFlashing, setIsFlashing] = useState(false);
 
   const isLoggedIn = !!(user || (!!token && isLoading));
-  const wasLoggedIn = useRef(isLoggedIn);
+  const flashChecked = useRef(false);
 
-  // Flash the pre-season button on first-ever login
+  // Flash the pre-season button the first time we see this user —
+  // whether they just logged in or were already logged in from a saved session.
   useEffect(() => {
-    const justLoggedIn = !wasLoggedIn.current && isLoggedIn;
-    wasLoggedIn.current = isLoggedIn;
-
-    if (!justLoggedIn || !user) return;
+    if (!user) return;
+    if (flashChecked.current) return;
+    flashChecked.current = true;
 
     const seenKey = `preseason_flash_seen_${user.username}`;
     if (localStorage.getItem(seenKey)) return;
@@ -112,7 +112,7 @@ export default function Navbar() {
     setIsFlashing(true);
     const t = setTimeout(() => setIsFlashing(false), 4000);
     return () => clearTimeout(t);
-  }, [isLoggedIn, user]);
+  }, [user]);
 
   return (
     <>
