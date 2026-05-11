@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
-import { Trophy, LogOut, Sparkles, Crown, Flame, ChefHat, X, HelpCircle } from "lucide-react";
+import { Trophy, LogOut, Sparkles, Crown, Flame, ChefHat, X, HelpCircle, TrendingDown } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
 import RulesModal from "@/components/layout/RulesModal";
 import { useState, useEffect } from "react";
@@ -46,6 +46,16 @@ function PreSeasonModal({ open, onOpenChange }: { open: boolean; onOpenChange: (
                 <div>
                   <p className="font-bold text-sm text-gray-800">הקבוצה האלופה</p>
                   <p className="text-xs text-gray-500 mt-0.5">מי תזכה באליפות הליגה?</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 bg-gray-50 rounded-xl p-3.5 border border-gray-200">
+                <div className="bg-gray-200 rounded-full p-2 shrink-0">
+                  <TrendingDown className="w-5 h-5 text-gray-500" />
+                </div>
+                <div>
+                  <p className="font-bold text-sm text-gray-800">יורדות ליגה</p>
+                  <p className="text-xs text-gray-500 mt-0.5">מי הקבוצות שירדו ליגה?</p>
                 </div>
               </div>
 
