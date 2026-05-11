@@ -1,7 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
-import { Trophy, LogOut, Sparkles, Crown, Flame, ChefHat, X, ChevronDown } from "lucide-react";
+import { Trophy, LogOut, Sparkles, Crown, Flame, ChefHat, X, HelpCircle } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
 import RulesModal from "@/components/layout/RulesModal";
 import { useState, useEffect } from "react";
@@ -17,13 +16,11 @@ function PreSeasonModal({ open, onOpenChange }: { open: boolean; onOpenChange: (
           dir="rtl"
           className="fixed left-[50%] top-[50%] z-50 w-full max-w-sm translate-x-[-50%] translate-y-[-50%] rounded-2xl overflow-hidden shadow-xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
         >
-          {/* Plain X — no ring, no circle */}
           <DialogPrimitive.Close className="absolute right-3 top-3 text-white/60 hover:text-white transition-colors focus:outline-none z-10">
             <X className="w-5 h-5" />
             <span className="sr-only">סגור</span>
           </DialogPrimitive.Close>
 
-          {/* Header */}
           <div className="bg-primary px-6 pt-6 pb-5 text-center">
             <div className="flex justify-center mb-3">
               <div className="bg-yellow-400/20 rounded-full p-3">
@@ -36,7 +33,6 @@ function PreSeasonModal({ open, onOpenChange }: { open: boolean; onOpenChange: (
             <p className="text-white/60 text-sm mt-1 font-medium">— בקרוב —</p>
           </div>
 
-          {/* Body */}
           <div className="bg-white px-5 py-5 space-y-4">
             <p className="text-center text-sm text-gray-600 leading-relaxed">
               תוכלו לנחש את השאלות הבאות:
@@ -97,16 +93,10 @@ export default function Navbar() {
 
   const isLoggedIn = !!(user || (!!token && isLoading));
 
-  // Flash the pre-season button the first time we see this user.
-  // Depend on username (primitive string), not the user object reference —
-  // React Query may create a new object reference on refetch even when
-  // data is identical, which would cancel and skip the flash timer.
   useEffect(() => {
     if (!user?.username) return;
-
     const seenKey = `preseason_flash_seen_${user.username}`;
     if (localStorage.getItem(seenKey)) return;
-
     localStorage.setItem(seenKey, "1");
     setIsFlashing(true);
     const t = setTimeout(() => setIsFlashing(false), 10000);
@@ -115,71 +105,73 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full bg-primary shadow-md border-b border-primary-foreground/10">
-        <div className="flex h-14 items-center justify-between px-4 max-w-3xl mx-auto gap-2">
+      {/* Deep dark green — much richer than primary */}
+      <header
+        className="sticky top-0 z-50 w-full shadow-lg"
+        style={{ background: "#0d2318", borderBottom: "2px solid rgba(250,204,21,0.25)" }}
+      >
+        <div className="flex h-13 items-center justify-between px-4 max-w-3xl mx-auto gap-3" style={{ height: "52px" }}>
 
-          {/* Right side */}
+          {/* RIGHT — title or pre-season teaser */}
           {isLoggedIn ? (
             <button
               onClick={() => setPreSeasonOpen(true)}
               className={[
-                "flex items-center gap-1.5 min-w-0 group rounded-lg px-2 py-1 -mx-2 active:opacity-70 transition-all",
-                "border border-white/20 hover:border-white/40 hover:bg-white/10",
+                "flex items-center gap-1.5 min-w-0 group rounded-full px-2.5 py-1",
+                "bg-white/[0.07] hover:bg-white/[0.13] active:opacity-60 transition-all",
                 isFlashing ? "animate-pulse" : "",
               ].join(" ")}
             >
               <Sparkles className="w-3 h-3 text-yellow-400 shrink-0" />
-              <span className="text-white/90 text-xs font-medium truncate">
+              <span className="text-white/80 text-[11px] font-medium group-hover:text-white transition-colors truncate">
                 ניחושי טרום עונה
               </span>
-              <span className="bg-yellow-400 text-green-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-tight shrink-0">
+              <span className="bg-yellow-400 text-green-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full leading-tight shrink-0 tracking-wide">
                 בקרוב
               </span>
-              <ChevronDown className="w-3 h-3 text-white/50 shrink-0 group-hover:text-white/80 transition-colors" />
             </button>
           ) : (
             <div className="flex items-center gap-2 min-w-0">
               <Trophy className="w-4 h-4 text-yellow-400 shrink-0" />
               <Link
                 href="/"
-                className="font-bold text-sm text-white hover:opacity-90 transition-opacity truncate tracking-wide"
+                className="font-bold text-[13px] text-white hover:opacity-85 transition-opacity truncate tracking-wide"
               >
                 תחרות ניחושי ליגת העל
               </Link>
             </div>
           )}
 
-          {/* Left side — actions */}
-          <div className="flex items-center gap-1 shrink-0">
-            <Button
-              variant="ghost"
-              size="sm"
+          {/* LEFT — all actions, uniform style */}
+          <div className="flex items-center shrink-0" style={{ gap: "2px" }}>
+            {/* Rules */}
+            <button
               onClick={() => setRulesModalOpen(true)}
-              className="text-white/75 hover:text-white hover:bg-white/10 text-xs px-2 h-8 font-medium"
+              className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
             >
-              איך מתחרים?
-            </Button>
+              <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+              <span className="text-[11px] font-medium hidden sm:inline">איך מתחרים?</span>
+            </button>
 
             {!isAdminPage && (
               isLoggedIn ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => logout()}
-                  className="text-white hover:bg-white/10 hover:text-white h-8 px-2.5 gap-1.5 font-medium"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span className="text-xs">יציאה</span>
-                </Button>
+                <>
+                  <span className="text-white/15 text-sm select-none px-0.5">|</span>
+                  <button
+                    onClick={() => logout()}
+                    className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
+                  >
+                    <LogOut className="w-3.5 h-3.5 shrink-0" />
+                    <span className="text-[11px] font-medium">יציאה</span>
+                  </button>
+                </>
               ) : !isLoading ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
+                <button
                   onClick={() => setAuthModalOpen(true)}
-                  className="font-semibold text-primary h-8 text-xs px-3"
+                  className="mr-1 px-3 py-1.5 rounded-lg bg-white text-[11px] font-bold text-green-900 hover:bg-white/90 active:opacity-70 transition-all shadow-sm"
                 >
                   התחברות
-                </Button>
+                </button>
               ) : null
             )}
           </div>
