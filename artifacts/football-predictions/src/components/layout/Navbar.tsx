@@ -109,7 +109,7 @@ export default function Navbar() {
 
     localStorage.setItem(seenKey, "1");
     setIsFlashing(true);
-    const t = setTimeout(() => setIsFlashing(false), 4000);
+    const t = setTimeout(() => setIsFlashing(false), 10000);
     return () => clearTimeout(t);
   }, [user?.username]);
 
