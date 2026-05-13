@@ -70,13 +70,13 @@ router.post("/auth/login", async (req, res): Promise<void> => {
 
   const [user] = await db.select().from(usersTable).where(eq(usersTable.username, username));
   if (!user) {
-    res.status(401).json({ error: "שם משתמש או סיסמה שגויים" });
+    res.status(401).json({ error: "שם משתמש לא קיים", field: "username" });
     return;
   }
 
   const valid = await bcrypt.compare(password, user.password);
   if (!valid) {
-    res.status(401).json({ error: "שם משתמש או סיסמה שגויים" });
+    res.status(401).json({ error: "סיסמה שגויה", field: "password" });
     return;
   }
 

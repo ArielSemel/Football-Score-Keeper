@@ -53,11 +53,14 @@ export default function AuthModal({ open, onOpenChange }: { open: boolean; onOpe
           queryClient.invalidateQueries({ queryKey: getGetLeaderboardQueryKey() });
         },
         onError: (err) => {
-          toast({
-            title: "שגיאה",
-            description: (err as any).response?.data?.error || "אירעה שגיאה",
-            variant: "destructive",
-          });
+          const data = (err as any).response?.data;
+          const field = data?.field as "username" | "password" | undefined;
+          const message = data?.error || "אירעה שגיאה";
+          if (field === "username" || field === "password") {
+            form.setError(field, { message });
+          } else {
+            toast({ title: "שגיאה", description: message, variant: "destructive" });
+          }
         }
       });
     } else {
