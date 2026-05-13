@@ -76,7 +76,7 @@ function toApiRow(r: EditRow): AdminStandingsRow {
 }
 
 const INPUT_CLS =
-  "h-11 text-sm text-center w-full px-1 rounded-md border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
+  "h-12 text-base text-center w-full px-1 rounded-md border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
 
 export default function StandingsTab() {
   const queryClient = useQueryClient();
@@ -241,7 +241,7 @@ function GroupEditor({
                 <th className="text-center py-2 px-1 w-8 font-semibold text-muted-foreground">#</th>
                 <th className="text-right py-2 px-2 font-semibold text-muted-foreground min-w-[140px]">שם קבוצה</th>
                 {NUMERIC_FIELDS.map((f) => (
-                  <th key={f} className={`text-center py-2 px-1 font-semibold text-muted-foreground ${f === "goalDifference" ? "min-w-[90px]" : "w-16"}`}>
+                  <th key={f} className={`text-center py-2 px-1 font-semibold text-muted-foreground ${f === "goalDifference" ? "min-w-[100px]" : "min-w-[60px]"}`}>
                     {FIELD_LABELS[f]}
                   </th>
                 ))}
@@ -259,7 +259,7 @@ function GroupEditor({
                       value={row.teamName}
                       onChange={(e) => updateField(row._key, "teamName", e.target.value)}
                       placeholder="שם קבוצה"
-                      className="h-11 text-sm px-3 w-full min-w-[130px] rounded-md border border-input bg-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                      className="h-12 text-base px-3 w-full min-w-[130px] rounded-md border border-input bg-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                     />
                   </td>
                   {NUMERIC_FIELDS.map((field) => (
@@ -332,11 +332,11 @@ function GoalDiffInput({ value, onChange }: { value: string; onChange: (v: strin
   };
 
   return (
-    <div className="flex items-center gap-0.5 h-11" dir="ltr">
+    <div className="flex items-center gap-0.5 h-12" dir="ltr">
       <button
         type="button"
         onClick={toggleSign}
-        className="h-11 w-10 shrink-0 flex items-center justify-center rounded-md border border-input bg-muted text-base font-black hover:bg-muted/60 select-none transition-colors"
+        className="h-12 w-11 shrink-0 flex items-center justify-center rounded-md border border-input bg-muted text-base font-black hover:bg-muted/60 select-none transition-colors"
       >
         {isNeg ? "−" : "+"}
       </button>
