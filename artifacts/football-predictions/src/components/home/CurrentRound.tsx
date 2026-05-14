@@ -156,7 +156,7 @@ export default function CurrentRound() {
           return (
             <div key={group.dateKey}>
               {showCountdown ? (
-                <div className="rounded-2xl overflow-hidden border-2 border-border/40 shadow-md">
+                <div className="rounded-2xl overflow-hidden border-2 border-slate-600 shadow-md">
                   <CountdownTimer
                     deadline={new Date(group.deadline)}
                     label={timerLabel}
@@ -173,7 +173,7 @@ export default function CurrentRound() {
                 </div>
               ) : (
                 <div className={group.matches.length > 1
-                  ? "rounded-2xl border border-border/30 shadow-sm p-2 space-y-2"
+                  ? "rounded-2xl border-2 border-slate-600 shadow-sm p-2 space-y-2"
                   : ""
                 }>
                   {matchList}
