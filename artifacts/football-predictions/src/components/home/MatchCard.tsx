@@ -156,8 +156,10 @@ export default function MatchCard({
                 <span className="text-primary/30 font-light">|</span>
                 <Clock className="w-3 h-3" />
                 <span dir="ltr">{timeStr}</span>
-                {isLocked && !isFinished && <Lock className="w-3 h-3 text-amber-600" />}
               </div>
+              {isLocked && !isFinished && (
+                <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+              )}
               {!isFinished && match.matchSubmittedCount > 0 && (
                 <span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20 shrink-0">
                   {match.matchSubmittedCount} ניחשו

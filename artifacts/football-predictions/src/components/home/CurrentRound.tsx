@@ -167,13 +167,13 @@ export default function CurrentRound() {
                     }}
                   />
                   <div className="h-0.5 bg-slate-600" />
-                  <div className="divide-y divide-border/30">
+                  <div className="p-2 space-y-2">
                     {matchList}
                   </div>
                 </div>
               ) : (
                 <div className={group.matches.length > 1
-                  ? "rounded-2xl overflow-hidden border border-border/30 shadow-sm divide-y divide-border/30"
+                  ? "rounded-2xl border border-border/30 shadow-sm p-2 space-y-2"
                   : ""
                 }>
                   {matchList}
