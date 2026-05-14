@@ -172,10 +172,7 @@ export default function CurrentRound() {
                   </div>
                 </div>
               ) : (
-                <div className={group.matches.length > 1
-                  ? "rounded-2xl border-2 border-slate-600 shadow-sm p-2 space-y-2"
-                  : ""
-                }>
+                <div className="space-y-4">
                   {matchList}
                 </div>
               )}

@@ -25,6 +25,7 @@ import {
   AdminGetUsersResponse,
 } from "@workspace/api-zod";
 import { signToken, requireAdmin, type AuthPayload } from "../middlewares/auth";
+import { scheduleAutoLock } from "../lib/autoLock";
 import type { Request } from "express";
 
 const router: IRouter = Router();
@@ -107,6 +108,10 @@ router.patch("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<v
     await db.update(matchesTable).set({ matchStatus: "LOCKED" }).where(eq(matchesTable.roundId, roundId));
   }
 
+  if (status !== undefined) {
+    scheduleAutoLock().catch(err => req.log.error({ err }, "scheduleAutoLock failed after round status change"));
+  }
+
   res.json({ id: round.id, number: round.number, isCurrent: round.isCurrent, status: round.status, isGolden: round.isGolden });
 });
 
@@ -184,6 +189,11 @@ router.post("/admin/rounds/:roundId/matches", requireAdmin, async (req, res): Pr
     awayLogoUrl: body.data.awayLogoUrl ?? null,
     matchDate: body.data.matchDate ?? null,
   }).returning();
+
+  if (body.data.matchDate) {
+    scheduleAutoLock().catch(err => req.log.error({ err }, "scheduleAutoLock failed after match create"));
+  }
+
   res.json({
     id: match.id,
     roundId: match.roundId,
@@ -220,6 +230,11 @@ router.patch("/admin/matches/:matchId", requireAdmin, async (req, res): Promise<
     res.status(404).json({ error: "Match not found" });
     return;
   }
+
+  if (body.data.matchDate !== undefined) {
+    scheduleAutoLock().catch(err => req.log.error({ err }, "scheduleAutoLock failed after match date update"));
+  }
+
   res.json({
     id: match.id,
     roundId: match.roundId,
