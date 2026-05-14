@@ -250,16 +250,16 @@ export default function Navbar() {
             <button
               onClick={() => setPreSeasonOpen(true)}
               className={[
-                "flex items-center gap-1.5 min-w-0 group rounded-full px-2.5 py-1",
-                "bg-white/[0.07] hover:bg-white/[0.13] active:opacity-60 transition-all",
+                "flex items-center gap-1.5 min-w-0 px-1 py-1",
+                "text-white/80 hover:text-white active:opacity-60 transition-all",
                 isFlashing ? "animate-pulse" : "",
               ].join(" ")}
             >
-              <Sparkles className="w-3 h-3 text-yellow-400 shrink-0" />
-              <span className="text-white text-[11px] font-medium truncate">
+              <Sparkles className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
+              <span className="text-[11px] font-medium truncate">
                 ניחושי טרום עונה
               </span>
-              <span className="bg-yellow-400 text-green-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full leading-tight shrink-0 tracking-wide">
+              <span className="bg-yellow-400/20 text-yellow-300 text-[9px] font-bold px-1.5 py-0.5 rounded-md leading-tight shrink-0">
                 בקרוב
               </span>
             </button>
@@ -275,46 +275,40 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* LEFT — all actions, uniform style */}
-          <div className="flex items-center shrink-0" style={{ gap: "2px" }}>
-            {/* Head to Head — only when logged in, icon + badge only to save space */}
+          {/* LEFT — actions */}
+          <div className="flex items-center gap-0.5 shrink-0">
+            {/* Head to Head — only when logged in */}
             {isLoggedIn && (
-              <>
-                <button
-                  onClick={() => setHeadToHeadOpen(true)}
-                  className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
-                >
-                  <Swords className="w-3.5 h-3.5 shrink-0" />
-                  <span className="text-xs font-medium">ראש בראש</span>
-                  <span className="bg-yellow-400 text-green-950 text-[8px] font-extrabold px-1 py-0.5 rounded-full leading-tight shrink-0 tracking-wide">בקרוב</span>
-                </button>
-                <span className="text-white/15 text-sm select-none px-0.5">|</span>
-              </>
+              <button
+                onClick={() => setHeadToHeadOpen(true)}
+                className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
+              >
+                <Swords className="w-3.5 h-3.5 shrink-0" />
+                <span className="text-xs font-medium">ראש בראש</span>
+                <span className="bg-yellow-400/20 text-yellow-300 text-[8px] font-bold px-1 py-0.5 rounded-md leading-tight shrink-0">בקרוב</span>
+              </button>
             )}
 
             {/* Rules */}
             <button
               onClick={() => setRulesModalOpen(true)}
-              className={`flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-white/10 active:opacity-60 transition-all ${isLoggedIn ? "text-white hover:text-white" : "text-white/60 hover:text-white"}`}
+              className={`flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 active:opacity-60 transition-all ${isLoggedIn ? "text-white/70 hover:text-white" : "text-white/50 hover:text-white"}`}
             >
-              <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+              <HelpCircle className="w-4 h-4" />
             </button>
 
             {!isAdminPage && (
               isLoggedIn ? (
-                <>
-                  <span className="text-white/15 text-sm select-none px-0.5">|</span>
-                  <button
-                    onClick={() => logout()}
-                    className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
-                  >
-                    <LogOut className="w-3.5 h-3.5 shrink-0" />
-                  </button>
-                </>
+                <button
+                  onClick={() => logout()}
+                  className="flex items-center justify-center w-8 h-8 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
               ) : !isLoading ? (
                 <button
                   onClick={() => setAuthModalOpen(true)}
-                  className="mr-1 px-3 py-1.5 rounded-lg bg-white text-xs font-bold text-green-900 hover:bg-white/90 active:opacity-70 transition-all shadow-sm"
+                  className="ms-1 px-3 py-1.5 rounded-lg bg-white text-xs font-bold text-green-900 hover:bg-white/90 active:opacity-70 transition-all shadow-sm"
                 >
                   התחברות
                 </button>
