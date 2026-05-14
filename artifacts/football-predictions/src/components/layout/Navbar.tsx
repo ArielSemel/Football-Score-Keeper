@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
-import { Trophy, LogOut, Sparkles, Crown, Flame, ChefHat, X, HelpCircle, TrendingDown } from "lucide-react";
+import { Trophy, LogOut, Sparkles, Crown, Flame, ChefHat, X, HelpCircle, TrendingDown, Swords, Bot, UserX } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
 import RulesModal from "@/components/layout/RulesModal";
 import { useState, useEffect } from "react";
@@ -92,6 +92,128 @@ function PreSeasonModal({ open, onOpenChange }: { open: boolean; onOpenChange: (
   );
 }
 
+function HeadToHeadModal({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  return (
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+      <DialogPortal>
+        <DialogOverlay />
+        <DialogPrimitive.Content
+          dir="rtl"
+          className="fixed left-[50%] top-[50%] z-50 w-full max-w-sm translate-x-[-50%] translate-y-[-50%] rounded-2xl overflow-hidden shadow-xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 max-h-[85vh] flex flex-col"
+        >
+          <DialogPrimitive.Close className="absolute right-3 top-3 text-white/60 hover:text-white transition-colors focus:outline-none z-10">
+            <X className="w-5 h-5" />
+            <span className="sr-only">סגור</span>
+          </DialogPrimitive.Close>
+
+          {/* Header */}
+          <div className="bg-primary px-6 pt-6 pb-5 text-center shrink-0">
+            <div className="flex justify-center mb-3">
+              <div className="bg-white/10 rounded-full p-3">
+                <Swords className="w-7 h-7 text-white" />
+              </div>
+            </div>
+            <DialogTitle className="text-white text-xl font-extrabold leading-snug">
+              ראש בראש
+            </DialogTitle>
+            <p className="text-white/60 text-sm mt-1 font-medium">— בקרוב —</p>
+          </div>
+
+          {/* Body */}
+          <div className="bg-white px-5 py-5 space-y-4 overflow-y-auto">
+
+            {/* Intro */}
+            <p className="text-sm text-gray-600 leading-relaxed text-center">
+              בכל מחזור חדש שנפתח, כל משתתף <span className="font-semibold text-gray-800">יוגרל רנדומלית</span> נגד משתתף אחר.
+              המטרה — לצבור יותר נקודות מהיריב שלך באותו מחזור.
+            </p>
+
+            {/* Scoring */}
+            <div className="space-y-2">
+              <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">ניקוד ראש בראש</p>
+
+              <div className="flex items-center gap-3 bg-green-50 rounded-xl p-3.5 border border-green-200">
+                <div className="bg-green-500 rounded-full w-9 h-9 flex items-center justify-center shrink-0">
+                  <span className="text-white font-black text-base">2</span>
+                </div>
+                <div>
+                  <p className="font-bold text-sm text-gray-800">ניצחון — יותר נקודות מהיריב</p>
+                  <p className="text-xs text-gray-500 mt-0.5">מקבל 2 נקודות ראש בראש</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 bg-amber-50 rounded-xl p-3.5 border border-amber-200">
+                <div className="bg-amber-400 rounded-full w-9 h-9 flex items-center justify-center shrink-0">
+                  <span className="text-white font-black text-base">1</span>
+                </div>
+                <div>
+                  <p className="font-bold text-sm text-gray-800">שיוויון — אותן נקודות</p>
+                  <p className="text-xs text-gray-500 mt-0.5">כל משתתף מקבל נקודה אחת</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 bg-red-50 rounded-xl p-3.5 border border-red-100">
+                <div className="bg-red-400 rounded-full w-9 h-9 flex items-center justify-center shrink-0">
+                  <span className="text-white font-black text-base">0</span>
+                </div>
+                <div>
+                  <p className="font-bold text-sm text-gray-800">הפסד — פחות נקודות מהיריב</p>
+                  <p className="text-xs text-gray-500 mt-0.5">לא מקבל נקודות</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Tie note */}
+            <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 flex gap-2.5 items-start">
+              <span className="text-base shrink-0 mt-0.5">⚖️</span>
+              <p className="text-xs text-gray-600 leading-relaxed">
+                במצב שיוויון — <span className="font-semibold text-gray-800">אין עדיפות</span> לכמות הניחושים המדויקים או הכיוון הנכון. כל משתתף מקבל נקודה אחת, נקודה.
+              </p>
+            </div>
+
+            {/* Special cases */}
+            <div className="space-y-2">
+              <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">מקרים מיוחדים</p>
+
+              <div className="flex items-start gap-3 bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                <div className="bg-slate-200 rounded-full p-1.5 shrink-0 mt-0.5">
+                  <UserX className="w-4 h-4 text-slate-500" />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm text-gray-800">לא שלחת ניחושים?</p>
+                  <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
+                    משתתף שלא שלח אף ניחוש במחזור לא ישתתף בקרב הראש בראש, והמשתתף שהיה אמור להתחרות נגדו יוגרל מחדש נגד מישהו אחר.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                <div className="bg-slate-200 rounded-full p-1.5 shrink-0 mt-0.5">
+                  <Bot className="w-4 h-4 text-slate-500" />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm text-gray-800">תחרות מול בוט</p>
+                  <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
+                    במקרים חריגים ונדירים בלבד — כאשר המערכת לא מוצאת יריב — משתתף יתחרה מול בוט. הבוט מנחש ניחושים רנדומליים בין 0 ל-3 לכל קבוצה בכל המשחקים.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Points go to leaderboard */}
+            <div className="bg-primary/5 rounded-xl p-3.5 border border-primary/10 text-center">
+              <p className="text-sm text-primary font-semibold leading-relaxed">
+                נקודות הראש בראש מתווספות לטבלת הדירוג הכללית שלכם
+              </p>
+            </div>
+
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPortal>
+    </DialogPrimitive.Root>
+  );
+}
+
 export default function Navbar() {
   const { user, token, logout, isLoading } = useAuth();
   const [location] = useLocation();
@@ -99,6 +221,7 @@ export default function Navbar() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [rulesModalOpen, setRulesModalOpen] = useState(false);
   const [preSeasonOpen, setPreSeasonOpen] = useState(false);
+  const [headToHeadOpen, setHeadToHeadOpen] = useState(false);
   const [isFlashing, setIsFlashing] = useState(false);
 
   const isLoggedIn = !!(user || (!!token && isLoading));
@@ -154,13 +277,25 @@ export default function Navbar() {
 
           {/* LEFT — all actions, uniform style */}
           <div className="flex items-center shrink-0" style={{ gap: "2px" }}>
+            {/* Head to Head */}
+            <button
+              onClick={() => setHeadToHeadOpen(true)}
+              className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
+            >
+              <Swords className="w-3.5 h-3.5 shrink-0" />
+              <span className="text-xs font-medium hidden sm:inline">ראש בראש</span>
+              <span className="bg-yellow-400 text-green-950 text-[8px] font-extrabold px-1 py-0.5 rounded-full leading-tight shrink-0 tracking-wide">בקרוב</span>
+            </button>
+
+            <span className="text-white/15 text-sm select-none px-0.5">|</span>
+
             {/* Rules */}
             <button
               onClick={() => setRulesModalOpen(true)}
               className={`flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-white/10 active:opacity-60 transition-all ${isLoggedIn ? "text-white hover:text-white" : "text-white/60 hover:text-white"}`}
             >
               <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-xs font-medium">איך מתחרים</span>
+              <span className="text-xs font-medium hidden sm:inline">איך מתחרים</span>
             </button>
 
             {!isAdminPage && (
@@ -191,6 +326,7 @@ export default function Navbar() {
       <AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} />
       <RulesModal open={rulesModalOpen} onOpenChange={setRulesModalOpen} />
       <PreSeasonModal open={preSeasonOpen} onOpenChange={setPreSeasonOpen} />
+      <HeadToHeadModal open={headToHeadOpen} onOpenChange={setHeadToHeadOpen} />
     </>
   );
 }
