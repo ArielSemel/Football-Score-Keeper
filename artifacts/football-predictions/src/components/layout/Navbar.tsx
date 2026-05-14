@@ -277,17 +277,20 @@ export default function Navbar() {
 
           {/* LEFT — all actions, uniform style */}
           <div className="flex items-center shrink-0" style={{ gap: "2px" }}>
-            {/* Head to Head */}
-            <button
-              onClick={() => setHeadToHeadOpen(true)}
-              className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
-            >
-              <Swords className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-xs font-medium">ראש בראש</span>
-              <span className="bg-yellow-400 text-green-950 text-[8px] font-extrabold px-1 py-0.5 rounded-full leading-tight shrink-0 tracking-wide">בקרוב</span>
-            </button>
-
-            <span className="text-white/15 text-sm select-none px-0.5">|</span>
+            {/* Head to Head — only when logged in, icon + badge only to save space */}
+            {isLoggedIn && (
+              <>
+                <button
+                  onClick={() => setHeadToHeadOpen(true)}
+                  className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
+                >
+                  <Swords className="w-3.5 h-3.5 shrink-0" />
+                  <span className="text-xs font-medium hidden sm:inline">ראש בראש</span>
+                  <span className="bg-yellow-400 text-green-950 text-[8px] font-extrabold px-1 py-0.5 rounded-full leading-tight shrink-0 tracking-wide">בקרוב</span>
+                </button>
+                <span className="text-white/15 text-sm select-none px-0.5">|</span>
+              </>
+            )}
 
             {/* Rules */}
             <button
