@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { 
   useAdminGetRounds, 
   getAdminGetRoundsQueryKey,
@@ -14,12 +14,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Trash2, Send, Lock, Unlock } from "lucide-react";
+import { Trash2, Send, Lock, Unlock, Save, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const MATCHES_PER_ROUND = 7;
 
-const emptyMatch = () => ({
+type MatchForm = {
+  homeTeam: string;
+  awayTeam: string;
+  homeLogoUrl: string;
+  awayLogoUrl: string;
+  matchDate: string;
+};
+
+const emptyMatch = (): MatchForm => ({
   homeTeam: "",
   awayTeam: "",
   homeLogoUrl: "",
@@ -27,12 +35,46 @@ const emptyMatch = () => ({
   matchDate: ""
 });
 
+const emptyForms = (): MatchForm[] =>
+  Array.from({ length: MATCHES_PER_ROUND }, emptyMatch);
+
+const draftKey = (roundId: string) => `admin_match_draft_${roundId}`;
+
+function saveDraft(roundId: string, forms: MatchForm[]) {
+  try {
+    localStorage.setItem(draftKey(roundId), JSON.stringify(forms));
+  } catch {}
+}
+
+function loadDraft(roundId: string): MatchForm[] | null {
+  try {
+    const raw = localStorage.getItem(draftKey(roundId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as MatchForm[];
+    if (!Array.isArray(parsed)) return null;
+    const hasContent = parsed.some(m => m.homeTeam.trim() || m.awayTeam.trim());
+    return hasContent ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearDraft(roundId: string) {
+  try {
+    localStorage.removeItem(draftKey(roundId));
+  } catch {}
+}
+
+function hasDraft(roundId: string): boolean {
+  return loadDraft(roundId) !== null;
+}
+
 export default function MatchesTab() {
   const [selectedRoundId, setSelectedRoundId] = useState<string>("");
-  const [matchForms, setMatchForms] = useState(
-    Array.from({ length: MATCHES_PER_ROUND }, emptyMatch)
-  );
+  const [matchForms, setMatchForms] = useState<MatchForm[]>(emptyForms());
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [draftExists, setDraftExists] = useState(false);
+  const isInitialLoad = useRef(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -56,12 +98,46 @@ export default function MatchesTab() {
   const deleteMatchMutation = useAdminDeleteMatch();
   const setMatchStatusMutation = useAdminSetMatchStatus();
 
+  const handleRoundChange = (val: string) => {
+    setSelectedRoundId(val);
+    const draft = loadDraft(val);
+    if (draft) {
+      const padded = [...draft];
+      while (padded.length < MATCHES_PER_ROUND) padded.push(emptyMatch());
+      isInitialLoad.current = true;
+      setMatchForms(padded);
+      setDraftExists(true);
+    } else {
+      isInitialLoad.current = true;
+      setMatchForms(emptyForms());
+      setDraftExists(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!selectedRoundId) return;
+    if (isInitialLoad.current) {
+      isInitialLoad.current = false;
+      return;
+    }
+    saveDraft(selectedRoundId, matchForms);
+    const anyFilled = matchForms.some(m => m.homeTeam.trim() || m.awayTeam.trim());
+    setDraftExists(anyFilled);
+  }, [matchForms, selectedRoundId]);
+
   const updateForm = (index: number, field: string, value: string) => {
     setMatchForms(prev => {
       const updated = [...prev];
       updated[index] = { ...updated[index], [field]: value };
       return updated;
     });
+  };
+
+  const handleClearDraft = () => {
+    if (!selectedRoundId) return;
+    clearDraft(selectedRoundId);
+    setMatchForms(emptyForms());
+    setDraftExists(false);
   };
 
   const handleSubmitAll = async (e: React.FormEvent) => {
@@ -103,7 +179,9 @@ export default function MatchesTab() {
         title: "המחזור נשמר",
         description: `${successCount} משחקים נוספו בהצלחה${failCount > 0 ? `, ${failCount} נכשלו` : ""}`
       });
-      setMatchForms(Array.from({ length: MATCHES_PER_ROUND }, emptyMatch));
+      clearDraft(selectedRoundId);
+      setMatchForms(emptyForms());
+      setDraftExists(false);
       queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(roundIdNum) });
     } else {
       toast({ title: "שגיאה", description: "לא ניתן להוסיף משחקים", variant: "destructive" });
@@ -153,10 +231,7 @@ export default function MatchesTab() {
         <CardContent>
           <Select
             value={selectedRoundId}
-            onValueChange={(val) => {
-              setSelectedRoundId(val);
-              setMatchForms(Array.from({ length: MATCHES_PER_ROUND }, emptyMatch));
-            }}
+            onValueChange={handleRoundChange}
           >
             <SelectTrigger className="max-w-xs">
               <SelectValue placeholder="בחר מחזור מתוך הרשימה" />
@@ -165,6 +240,7 @@ export default function MatchesTab() {
               {rounds?.map(r => (
                 <SelectItem key={r.id} value={r.id.toString()}>
                   מחזור {r.number}{r.isGolden ? " ✨" : ""}
+                  {hasDraft(r.id.toString()) ? " 📝" : ""}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -176,11 +252,29 @@ export default function MatchesTab() {
         <>
           <Card>
             <CardHeader>
-              <CardTitle>הוספת 7 משחקים למחזור {rounds?.find(r => r.id.toString() === selectedRoundId)?.number}</CardTitle>
-              <CardDescription>
-                מלא את כל המשחקים ולחץ "שלח מחזור" כדי להוסיף את כולם בבת אחת.
-                שדות עם כוכבית (*) חובה. שאר השדות אופציונליים.
-              </CardDescription>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <CardTitle>הוספת 7 משחקים למחזור {rounds?.find(r => r.id.toString() === selectedRoundId)?.number}</CardTitle>
+                  <CardDescription className="mt-1">
+                    מלא את כל המשחקים ולחץ "שלח מחזור" כדי להוסיף את כולם בבת אחת.
+                    שדות עם כוכבית (*) חובה. שאר השדות אופציונליים.
+                  </CardDescription>
+                </div>
+                {draftExists && (
+                  <div className="flex items-center gap-1.5 shrink-0 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium px-2.5 py-1 rounded-full">
+                    <Save className="w-3 h-3" />
+                    <span>טיוטה שמורה</span>
+                    <button
+                      type="button"
+                      onClick={handleClearDraft}
+                      className="hover:text-amber-900 mr-0.5"
+                      title="נקה טיוטה"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
+              </div>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmitAll} className="space-y-4">
