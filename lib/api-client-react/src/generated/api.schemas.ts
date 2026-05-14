@@ -83,6 +83,14 @@ export interface UpdateRoundBody {
   isGolden?: boolean;
 }
 
+export type MatchMatchStatus =
+  (typeof MatchMatchStatus)[keyof typeof MatchMatchStatus];
+
+export const MatchMatchStatus = {
+  OPEN: "OPEN",
+  LOCKED: "LOCKED",
+} as const;
+
 export interface Match {
   id: number;
   roundId: number;
@@ -93,6 +101,7 @@ export interface Match {
   matchDate?: string | null;
   homeScore?: number | null;
   awayScore?: number | null;
+  matchStatus: MatchMatchStatus;
 }
 
 export interface CreateMatchBody {
@@ -144,6 +153,14 @@ export interface MatchStats {
   directionCount?: number | null;
 }
 
+export type MatchWithDetailsMatchStatus =
+  (typeof MatchWithDetailsMatchStatus)[keyof typeof MatchWithDetailsMatchStatus];
+
+export const MatchWithDetailsMatchStatus = {
+  OPEN: "OPEN",
+  LOCKED: "LOCKED",
+} as const;
+
 export interface MatchWithDetails {
   id: number;
   roundId: number;
@@ -154,6 +171,8 @@ export interface MatchWithDetails {
   matchDate?: string | null;
   homeScore?: number | null;
   awayScore?: number | null;
+  matchStatus: MatchWithDetailsMatchStatus;
+  matchSubmittedCount: number;
   userPrediction?: Prediction | null;
   stats: MatchStats;
   pointsEarned?: number | null;
@@ -249,3 +268,28 @@ export interface AdminUpdateStandingsBody {
   upper: AdminStandingsRow[];
   lower: AdminStandingsRow[];
 }
+
+export type AdminSetMatchStatusBodyMatchStatus =
+  (typeof AdminSetMatchStatusBodyMatchStatus)[keyof typeof AdminSetMatchStatusBodyMatchStatus];
+
+export const AdminSetMatchStatusBodyMatchStatus = {
+  OPEN: "OPEN",
+  LOCKED: "LOCKED",
+} as const;
+
+export type AdminSetMatchStatusBody = {
+  matchStatus: AdminSetMatchStatusBodyMatchStatus;
+};
+
+export type AdminSetMatchStatus200MatchStatus =
+  (typeof AdminSetMatchStatus200MatchStatus)[keyof typeof AdminSetMatchStatus200MatchStatus];
+
+export const AdminSetMatchStatus200MatchStatus = {
+  OPEN: "OPEN",
+  LOCKED: "LOCKED",
+} as const;
+
+export type AdminSetMatchStatus200 = {
+  id: number;
+  matchStatus: AdminSetMatchStatus200MatchStatus;
+};

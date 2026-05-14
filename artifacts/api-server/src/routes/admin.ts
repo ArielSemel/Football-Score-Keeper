@@ -17,6 +17,8 @@ import {
   AdminDeleteMatchParams,
   AdminSetMatchResultParams,
   AdminSetMatchResultBody,
+  AdminSetMatchStatusParams,
+  AdminSetMatchStatusBody,
   AdminDeleteUserParams,
   AdminGetRoundsResponse,
   AdminGetMatchesResponse,
@@ -97,6 +99,12 @@ router.patch("/admin/rounds/:roundId", requireAdmin, async (req, res): Promise<v
 
   if (status === "FINISHED") {
     await recalculateAllPoints();
+  }
+
+  if (status === "OPEN") {
+    await db.update(matchesTable).set({ matchStatus: "OPEN" }).where(eq(matchesTable.roundId, roundId));
+  } else if (status === "LOCKED") {
+    await db.update(matchesTable).set({ matchStatus: "LOCKED" }).where(eq(matchesTable.roundId, roundId));
   }
 
   res.json({ id: round.id, number: round.number, isCurrent: round.isCurrent, status: round.status, isGolden: round.isGolden });
@@ -232,6 +240,51 @@ router.delete("/admin/matches/:matchId", requireAdmin, async (req, res): Promise
   }
   await db.delete(matchesTable).where(eq(matchesTable.id, params.data.matchId));
   res.json({ success: true, message: "Match deleted" });
+});
+
+router.patch("/admin/matches/:matchId/status", requireAdmin, async (req, res): Promise<void> => {
+  const params = AdminSetMatchStatusParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid params" });
+    return;
+  }
+  const body = AdminSetMatchStatusBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: "Invalid body" });
+    return;
+  }
+
+  const [match] = await db
+    .update(matchesTable)
+    .set({ matchStatus: body.data.matchStatus })
+    .where(eq(matchesTable.id, params.data.matchId))
+    .returning();
+
+  if (!match) {
+    res.status(404).json({ error: "Match not found" });
+    return;
+  }
+
+  if (body.data.matchStatus === "OPEN") {
+    await db
+      .update(roundsTable)
+      .set({ status: "OPEN" })
+      .where(and(eq(roundsTable.id, match.roundId), eq(roundsTable.status, "LOCKED")));
+  } else {
+    const allMatches = await db
+      .select({ matchStatus: matchesTable.matchStatus })
+      .from(matchesTable)
+      .where(eq(matchesTable.roundId, match.roundId));
+    const allLocked = allMatches.every(m => m.matchStatus === "LOCKED");
+    if (allLocked) {
+      await db
+        .update(roundsTable)
+        .set({ status: "LOCKED" })
+        .where(and(eq(roundsTable.id, match.roundId), eq(roundsTable.status, "OPEN")));
+    }
+  }
+
+  res.json({ id: match.id, matchStatus: match.matchStatus });
 });
 
 router.post("/admin/matches/:matchId/result", requireAdmin, async (req, res): Promise<void> => {

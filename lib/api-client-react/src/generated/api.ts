@@ -19,6 +19,8 @@ import type {
 import type {
   AdminGetStandingsResponse,
   AdminLoginBody,
+  AdminSetMatchStatus200,
+  AdminSetMatchStatusBody,
   AdminUpdateStandingsBody,
   AuthCredentials,
   AuthResponse,
@@ -1583,6 +1585,96 @@ export const useAdminDeleteMatch = <
   TContext
 > => {
   return useMutation(getAdminDeleteMatchMutationOptions(options));
+};
+
+/**
+ * @summary Set match status (OPEN or LOCKED)
+ */
+export const getAdminSetMatchStatusUrl = (matchId: number) => {
+  return `/api/admin/matches/${matchId}/status`;
+};
+
+export const adminSetMatchStatus = async (
+  matchId: number,
+  adminSetMatchStatusBody: AdminSetMatchStatusBody,
+  options?: RequestInit,
+): Promise<AdminSetMatchStatus200> => {
+  return customFetch<AdminSetMatchStatus200>(
+    getAdminSetMatchStatusUrl(matchId),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(adminSetMatchStatusBody),
+    },
+  );
+};
+
+export const getAdminSetMatchStatusMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminSetMatchStatus>>,
+    TError,
+    { matchId: number; data: BodyType<AdminSetMatchStatusBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminSetMatchStatus>>,
+  TError,
+  { matchId: number; data: BodyType<AdminSetMatchStatusBody> },
+  TContext
+> => {
+  const mutationKey = ["adminSetMatchStatus"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminSetMatchStatus>>,
+    { matchId: number; data: BodyType<AdminSetMatchStatusBody> }
+  > = (props) => {
+    const { matchId, data } = props ?? {};
+
+    return adminSetMatchStatus(matchId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminSetMatchStatusMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminSetMatchStatus>>
+>;
+export type AdminSetMatchStatusMutationBody = BodyType<AdminSetMatchStatusBody>;
+export type AdminSetMatchStatusMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Set match status (OPEN or LOCKED)
+ */
+export const useAdminSetMatchStatus = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminSetMatchStatus>>,
+    TError,
+    { matchId: number; data: BodyType<AdminSetMatchStatusBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof adminSetMatchStatus>>,
+  TError,
+  { matchId: number; data: BodyType<AdminSetMatchStatusBody> },
+  TContext
+> => {
+  return useMutation(getAdminSetMatchStatusMutationOptions(options));
 };
 
 /**

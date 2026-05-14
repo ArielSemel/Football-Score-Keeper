@@ -1,21 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Timer } from "lucide-react";
 
-interface Match {
-  matchDate?: string | null;
-}
-
 interface CountdownTimerProps {
-  matches: Match[];
+  deadline: Date;
+  label?: string;
   onExpire?: () => void;
-}
-
-function getDeadline(matches: Match[]): Date | null {
-  const timestamps = matches
-    .map(m => m.matchDate ? new Date(m.matchDate).getTime() : NaN)
-    .filter(t => !isNaN(t));
-  if (timestamps.length === 0) return null;
-  return new Date(Math.min(...timestamps) - 3_600_000);
 }
 
 function formatTimeLeft(ms: number) {
@@ -58,14 +47,12 @@ function Colon({ urgency }: { urgency: UrgencyLevel }) {
   );
 }
 
-export default function CountdownTimer({ matches, onExpire }: CountdownTimerProps) {
+export default function CountdownTimer({ deadline, label, onExpire }: CountdownTimerProps) {
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
-  const deadline = getDeadline(matches);
   const hasExpiredRef = useRef(false);
   const wasLiveRef = useRef(false);
 
   useEffect(() => {
-    if (!deadline) return;
     hasExpiredRef.current = false;
     wasLiveRef.current = false;
     const tick = () => {
@@ -80,19 +67,21 @@ export default function CountdownTimer({ matches, onExpire }: CountdownTimerProp
     tick();
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
-  }, [deadline?.getTime()]);
+  }, [deadline.getTime()]);
 
-  if (!deadline || timeLeft === null || timeLeft <= 0) return null;
+  if (timeLeft === null || timeLeft <= 0) return null;
 
   const { days, hours, minutes, seconds } = formatTimeLeft(timeLeft);
   const totalMinutes = Math.floor(timeLeft / 60000);
   const urgency: UrgencyLevel = totalMinutes <= 30 ? "red" : totalMinutes <= 120 ? "amber" : "normal";
 
   return (
-    <div className="mb-4 rounded-xl bg-slate-800 border border-slate-700 shadow-md overflow-hidden">
+    <div className="mb-3 rounded-xl bg-slate-800 border border-slate-700 shadow-md overflow-hidden">
       <div className="px-4 py-2 flex items-center justify-center gap-2 border-b border-slate-700/60">
         <Timer className="w-3.5 h-3.5 text-slate-400" />
-        <span className="text-slate-300 text-xs font-semibold tracking-widest uppercase">זמן שנותר להגשת ניחושים</span>
+        <span className="text-slate-300 text-xs font-semibold tracking-widest uppercase">
+          {label ?? "זמן שנותר לנעילת ניחושים"}
+        </span>
       </div>
 
       <div dir="ltr" className="px-5 py-4 flex items-center justify-center gap-2">

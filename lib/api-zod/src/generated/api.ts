@@ -75,6 +75,8 @@ export const GetCurrentRoundResponse = zod.object({
       matchDate: zod.string().nullish(),
       homeScore: zod.number().nullish(),
       awayScore: zod.number().nullish(),
+      matchStatus: zod.enum(["OPEN", "LOCKED"]),
+      matchSubmittedCount: zod.number(),
       userPrediction: zod
         .object({
           id: zod.number(),
@@ -130,6 +132,8 @@ export const GetPreviousRoundResponseItem = zod.object({
       matchDate: zod.string().nullish(),
       homeScore: zod.number().nullish(),
       awayScore: zod.number().nullish(),
+      matchStatus: zod.enum(["OPEN", "LOCKED"]),
+      matchSubmittedCount: zod.number(),
       userPrediction: zod
         .object({
           id: zod.number(),
@@ -341,6 +345,7 @@ export const AdminGetMatchesResponseItem = zod.object({
   matchDate: zod.string().nullish(),
   homeScore: zod.number().nullish(),
   awayScore: zod.number().nullish(),
+  matchStatus: zod.enum(["OPEN", "LOCKED"]),
 });
 export const AdminGetMatchesResponse = zod.array(AdminGetMatchesResponseItem);
 
@@ -369,6 +374,7 @@ export const AdminCreateMatchResponse = zod.object({
   matchDate: zod.string().nullish(),
   homeScore: zod.number().nullish(),
   awayScore: zod.number().nullish(),
+  matchStatus: zod.enum(["OPEN", "LOCKED"]),
 });
 
 /**
@@ -396,6 +402,7 @@ export const AdminUpdateMatchResponse = zod.object({
   matchDate: zod.string().nullish(),
   homeScore: zod.number().nullish(),
   awayScore: zod.number().nullish(),
+  matchStatus: zod.enum(["OPEN", "LOCKED"]),
 });
 
 /**
@@ -408,6 +415,22 @@ export const AdminDeleteMatchParams = zod.object({
 export const AdminDeleteMatchResponse = zod.object({
   success: zod.boolean(),
   message: zod.string().optional(),
+});
+
+/**
+ * @summary Set match status (OPEN or LOCKED)
+ */
+export const AdminSetMatchStatusParams = zod.object({
+  matchId: zod.coerce.number(),
+});
+
+export const AdminSetMatchStatusBody = zod.object({
+  matchStatus: zod.enum(["OPEN", "LOCKED"]),
+});
+
+export const AdminSetMatchStatusResponse = zod.object({
+  id: zod.number(),
+  matchStatus: zod.enum(["OPEN", "LOCKED"]),
 });
 
 /**

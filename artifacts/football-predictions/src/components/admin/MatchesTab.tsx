@@ -5,7 +5,8 @@ import {
   useAdminGetMatches,
   getAdminGetMatchesQueryKey,
   useAdminCreateMatch,
-  useAdminDeleteMatch
+  useAdminDeleteMatch,
+  useAdminSetMatchStatus,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -13,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Trash2, Send } from "lucide-react";
+import { Trash2, Send, Lock, Unlock } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const MATCHES_PER_ROUND = 7;
@@ -53,6 +54,7 @@ export default function MatchesTab() {
 
   const createMatchMutation = useAdminCreateMatch();
   const deleteMatchMutation = useAdminDeleteMatch();
+  const setMatchStatusMutation = useAdminSetMatchStatus();
 
   const updateForm = (index: number, field: string, value: string) => {
     setMatchForms(prev => {
@@ -121,6 +123,25 @@ export default function MatchesTab() {
     });
   };
 
+  const handleToggleStatus = (matchId: number, currentStatus: string) => {
+    const newStatus = currentStatus === "LOCKED" ? "OPEN" : "LOCKED";
+    setMatchStatusMutation.mutate(
+      { matchId, data: { matchStatus: newStatus as "OPEN" | "LOCKED" } },
+      {
+        onSuccess: () => {
+          toast({
+            title: newStatus === "LOCKED" ? "משחק ננעל" : "משחק נפתח",
+            description: newStatus === "LOCKED" ? "הניחושים למשחק זה נעולים" : "הניחושים למשחק זה פתוחים"
+          });
+          queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(roundIdNum) });
+        },
+        onError: () => {
+          toast({ title: "שגיאה", description: "לא ניתן לעדכן סטטוס משחק", variant: "destructive" });
+        }
+      }
+    );
+  };
+
   const filledCount = matchForms.filter(m => m.homeTeam.trim() && m.awayTeam.trim()).length;
 
   return (
@@ -153,7 +174,6 @@ export default function MatchesTab() {
 
       {selectedRoundId && (
         <>
-          {/* 7 matches form */}
           <Card>
             <CardHeader>
               <CardTitle>הוספת 7 משחקים למחזור {rounds?.find(r => r.id.toString() === selectedRoundId)?.number}</CardTitle>
@@ -238,13 +258,15 @@ export default function MatchesTab() {
             </CardContent>
           </Card>
 
-          {/* Existing matches list */}
           <Card>
             <CardHeader>
               <CardTitle>
                 משחקים קיימים במחזור {rounds?.find(r => r.id.toString() === selectedRoundId)?.number}
                 {matches?.length ? ` (${matches.length})` : ""}
               </CardTitle>
+              <CardDescription>
+                השתמש בכפתורי הנעילה לנעילה/פתיחה ידנית של כל משחק בנפרד.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               {isLoadingMatches ? (
@@ -255,42 +277,63 @@ export default function MatchesTab() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {matches.map((match, idx) => (
-                    <div key={match.id} className="flex items-center justify-between p-3 border rounded-lg bg-card">
-                      <span className="text-xs text-muted-foreground w-6 shrink-0">{idx + 1}.</span>
-                      <div className="flex items-center gap-3 flex-1">
-                        <div className="flex items-center gap-2 flex-1 justify-end">
-                          <span className="font-bold text-sm">{match.homeTeam}</span>
-                          <Avatar className="w-7 h-7">
-                            <AvatarImage src={match.homeLogoUrl || undefined} />
-                            <AvatarFallback className="text-xs">{match.homeTeam.substring(0, 2)}</AvatarFallback>
-                          </Avatar>
+                  {matches.map((match, idx) => {
+                    const isLocked = match.matchStatus === "LOCKED";
+                    return (
+                      <div key={match.id} className={`flex items-center justify-between p-3 border rounded-lg ${isLocked ? "bg-amber-50 border-amber-200" : "bg-card"}`}>
+                        <span className="text-xs text-muted-foreground w-6 shrink-0">{idx + 1}.</span>
+
+                        <div className="flex items-center gap-3 flex-1">
+                          <div className="flex items-center gap-2 flex-1 justify-end">
+                            <span className="font-bold text-sm">{match.homeTeam}</span>
+                            <Avatar className="w-7 h-7">
+                              <AvatarImage src={match.homeLogoUrl || undefined} />
+                              <AvatarFallback className="text-xs">{match.homeTeam.substring(0, 2)}</AvatarFallback>
+                            </Avatar>
+                          </div>
+                          <div className="px-2 text-muted-foreground font-bold text-sm">נגד</div>
+                          <div className="flex items-center gap-2 flex-1 justify-start">
+                            <Avatar className="w-7 h-7">
+                              <AvatarImage src={match.awayLogoUrl || undefined} />
+                              <AvatarFallback className="text-xs">{match.awayTeam.substring(0, 2)}</AvatarFallback>
+                            </Avatar>
+                            <span className="font-bold text-sm">{match.awayTeam}</span>
+                          </div>
                         </div>
-                        <div className="px-2 text-muted-foreground font-bold text-sm">נגד</div>
-                        <div className="flex items-center gap-2 flex-1 justify-start">
-                          <Avatar className="w-7 h-7">
-                            <AvatarImage src={match.awayLogoUrl || undefined} />
-                            <AvatarFallback className="text-xs">{match.awayTeam.substring(0, 2)}</AvatarFallback>
-                          </Avatar>
-                          <span className="font-bold text-sm">{match.awayTeam}</span>
+
+                        {match.matchDate && (
+                          <div className="text-xs text-muted-foreground mx-2 hidden md:block">
+                            {new Date(match.matchDate).toLocaleString("he-IL")}
+                          </div>
+                        )}
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          {isLocked && (
+                            <span className="text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full hidden sm:block">נעול</span>
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleToggleStatus(match.id, match.matchStatus)}
+                            disabled={setMatchStatusMutation.isPending}
+                            title={isLocked ? "פתח משחק" : "נעל משחק"}
+                            className={`h-8 w-8 ${isLocked ? "text-amber-600 hover:bg-amber-100 hover:text-amber-700" : "text-muted-foreground hover:bg-muted"}`}
+                          >
+                            {isLocked ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDelete(match.id)}
+                            disabled={deleteMatchMutation.isPending}
+                            className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 w-8"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
                         </div>
                       </div>
-                      {match.matchDate && (
-                        <div className="text-xs text-muted-foreground mx-2 hidden md:block">
-                          {new Date(match.matchDate).toLocaleString("he-IL")}
-                        </div>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDelete(match.id)}
-                        disabled={deleteMatchMutation.isPending}
-                        className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 w-8 shrink-0"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </CardContent>

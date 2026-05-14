@@ -13,6 +13,7 @@ export const matchesTable = pgTable("matches", {
   matchDate: text("match_date"),
   homeScore: integer("home_score"),
   awayScore: integer("away_score"),
+  matchStatus: text("match_status", { enum: ["OPEN", "LOCKED"] }).notNull().default("OPEN"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

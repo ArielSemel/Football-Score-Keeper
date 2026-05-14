@@ -20,18 +20,23 @@ router.post("/predictions", requireAuth, async (req, res): Promise<void> => {
   }
 
   const [currentRound] = await db.select().from(roundsTable).where(eq(roundsTable.isCurrent, true));
-  if (!currentRound || currentRound.status !== "OPEN") {
-    res.status(400).json({ error: "הניחושים נעולים" });
+  if (!currentRound || currentRound.status === "FINISHED") {
+    res.status(400).json({ error: "המחזור הסתיים" });
     return;
   }
 
-  const matchIds = parsed.data.predictions.map(p => p.matchId);
   const matches = await db.select().from(matchesTable).where(eq(matchesTable.roundId, currentRound.id));
-  const validMatchIds = new Set(matches.map(m => m.id));
+  const matchMap = new Map(matches.map(m => [m.id, m]));
 
   for (const p of parsed.data.predictions) {
-    if (!validMatchIds.has(p.matchId)) {
-      res.status(400).json({ error: "Invalid match ID" });
+    const match = matchMap.get(p.matchId);
+    if (!match) {
+      res.status(400).json({ error: "מזהה משחק לא תקין" });
+      return;
+    }
+    const effectiveLocked = currentRound.status === "LOCKED" || match.matchStatus === "LOCKED";
+    if (effectiveLocked) {
+      res.status(400).json({ error: "הניחוש למשחק זה נעול" });
       return;
     }
   }
@@ -57,7 +62,7 @@ router.post("/predictions", requireAuth, async (req, res): Promise<void> => {
     }
   }
 
-  res.json(SavePredictionsResponse.parse({ success: true, message: "הניחושים נשמרו" }));
+  res.json(SavePredictionsResponse.parse({ success: true, message: "הניחוש נשמר" }));
 });
 
 export default router;

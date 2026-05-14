@@ -35,6 +35,7 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
   const matchesWithDetails = matches.map(match => {
     const matchPredictions = allMatchPredictions.filter(p => p.matchId === match.id);
     const totalPreds = matchPredictions.length;
+    const matchSubmittedCount = totalPreds;
 
     let homeWins = 0, draws = 0, awayWins = 0;
     for (const p of matchPredictions) {
@@ -89,6 +90,10 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
       totalPointsForUser += pointsEarned;
     }
 
+    const effectiveMatchStatus = round.status === "LOCKED" || round.status === "FINISHED"
+      ? "LOCKED"
+      : match.matchStatus;
+
     return {
       id: match.id,
       roundId: match.roundId,
@@ -99,6 +104,8 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
       matchDate: match.matchDate ?? null,
       homeScore: match.homeScore ?? null,
       awayScore: match.awayScore ?? null,
+      matchStatus: effectiveMatchStatus as "OPEN" | "LOCKED",
+      matchSubmittedCount,
       userPrediction: userPred ? {
         id: userPred.id,
         userId: userPred.userId,
@@ -173,11 +180,6 @@ router.post("/rounds/auto-lock", requireAuth, async (_req, res): Promise<void> =
 
   if (!round) {
     res.status(404).json({ error: "No open current round" });
-    return;
-  }
-
-  if (round.lockOverrideUntil && round.lockOverrideUntil > new Date()) {
-    res.json({ id: round.id, status: round.status, skipped: true, overrideUntil: round.lockOverrideUntil });
     return;
   }
 

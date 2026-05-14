@@ -403,6 +403,46 @@ paths:
               schema:
                 $ref: "#/components/schemas/SuccessResponse"
 
+  /admin/matches/{matchId}/status:
+    patch:
+      operationId: adminSetMatchStatus
+      tags: [admin]
+      summary: Set match status (OPEN or LOCKED)
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                matchStatus:
+                  type: string
+                  enum: [OPEN, LOCKED]
+              required:
+                - matchStatus
+      responses:
+        "200":
+          description: Match status updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  matchStatus:
+                    type: string
+                    enum: [OPEN, LOCKED]
+                required:
+                  - id
+                  - matchStatus
+
   /admin/matches/{matchId}/result:
     post:
       operationId: adminSetMatchResult
@@ -680,11 +720,15 @@ components:
         awayScore:
           type: integer
           nullable: true
+        matchStatus:
+          type: string
+          enum: [OPEN, LOCKED]
       required:
         - id
         - roundId
         - homeTeam
         - awayTeam
+        - matchStatus
 
     CreateMatchBody:
       type: object
@@ -830,6 +874,11 @@ components:
         awayScore:
           type: integer
           nullable: true
+        matchStatus:
+          type: string
+          enum: [OPEN, LOCKED]
+        matchSubmittedCount:
+          type: integer
         userPrediction:
           nullable: true
           oneOf:
@@ -844,6 +893,8 @@ components:
         - roundId
         - homeTeam
         - awayTeam
+        - matchStatus
+        - matchSubmittedCount
         - stats
 
     RoundWithDetails:

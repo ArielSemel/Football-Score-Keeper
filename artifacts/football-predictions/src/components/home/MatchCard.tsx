@@ -1,20 +1,34 @@
 import { MatchWithDetails } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { CheckCircle2, XCircle, Check, Calendar, Clock } from "lucide-react";
+import { CheckCircle2, XCircle, Check, Calendar, Clock, Lock, Send } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface MatchCardProps {
   match: MatchWithDetails;
-  isLocked: boolean;
   isFinished: boolean;
   predictedHome?: number | null;
   predictedAway?: number | null;
   onPredictionChange?: (home: number | null, away: number | null) => void;
+  canEdit?: boolean;
+  onSubmit?: () => void;
+  isSubmitting?: boolean;
 }
 
-export default function MatchCard({ match, isLocked, isFinished, predictedHome, predictedAway, onPredictionChange }: MatchCardProps) {
+export default function MatchCard({
+  match,
+  isFinished,
+  predictedHome,
+  predictedAway,
+  onPredictionChange,
+  canEdit,
+  onSubmit,
+  isSubmitting,
+}: MatchCardProps) {
+  const isLocked = match.matchStatus === "LOCKED";
+
   const homeWinPct = match.stats.homeWinPct || 0;
   const drawPct = match.stats.drawPct || 0;
   const awayWinPct = match.stats.awayWinPct || 0;
@@ -32,6 +46,9 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
   };
 
   const pts = match.pointsEarned;
+  const hasPrediction = predictedHome !== undefined && predictedHome !== null
+    && predictedAway !== undefined && predictedAway !== null;
+  const canSubmitMatch = canEdit && !isLocked && !isFinished && hasPrediction;
 
   const renderFinishedScore = () => {
     const hasScore = match.homeScore != null && match.awayScore != null;
@@ -60,25 +77,21 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
     return (
       <div className="flex flex-col items-center gap-2">
         <div className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-widest">תוצאה סופית</div>
-        {/* Actual result — home on right (RTL first=right), away on left */}
         <div dir="rtl" className="flex items-center gap-1 text-3xl font-black tracking-tight font-mono">
           <span>{match.homeScore}</span>
           <span className="text-muted-foreground/50 text-xl">-</span>
           <span>{match.awayScore}</span>
         </div>
 
-        {/* Prediction badge */}
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-sm font-semibold ${badgeColor}`}
         >
-          {/* Row 1: icon + score (RTL so home=right, away=left, matching score display) + label */}
           <div dir="ltr" className="flex items-center gap-1">
             {icon}
             {hasPred ? (
               <>
-                {/* Use RTL flex so predictedHome appears on RIGHT (home side) and predictedAway on LEFT (away side) */}
                 <div dir="rtl" className="flex items-center gap-0.5 font-black font-mono text-base leading-none tracking-tight">
                   <span>{match.userPrediction!.predictedHome}</span>
                   <span className="opacity-60">-</span>
@@ -91,7 +104,6 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               <span className="font-medium">לא שלחת ניחוש</span>
             )}
           </div>
-          {/* Row 2: pts on LEFT, label on RIGHT */}
           <div dir="ltr" className="flex items-center gap-1 text-xs opacity-80">
             <span className="font-bold">{effectivePts}</span>
             <span className="opacity-50">:</span>
@@ -143,6 +155,7 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
                 <span className="font-medium">{fullDate}</span>
               </div>
               <div className="flex items-center gap-1.5 text-xs text-primary/75 font-semibold shrink-0">
+                {isLocked && !isFinished && <Lock className="w-3 h-3 text-amber-600" />}
                 <Clock className="w-3 h-3" />
                 <span dir="ltr">{timeStr}</span>
               </div>
@@ -152,8 +165,6 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
 
         <div className="p-4">
           <div dir="rtl" className="flex items-center justify-between gap-4">
-
-            {/* Home Team — right side in RTL */}
             <div className="flex flex-col items-center flex-1 gap-2">
               <Avatar className="w-12 h-12 border-2 border-muted shadow-sm">
                 <AvatarImage src={match.homeLogoUrl || undefined} alt={match.homeTeam} />
@@ -164,7 +175,6 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               <span className="font-bold text-sm text-center line-clamp-2">{match.homeTeam}</span>
             </div>
 
-            {/* Score / Prediction area */}
             <div className="flex flex-col items-center justify-center shrink-0 min-w-[100px]">
               {isFinished ? (
                 renderFinishedScore()
@@ -172,7 +182,6 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
                 renderLockedPrediction()
               ) : (
                 <div dir="rtl" className="flex items-center gap-2">
-                  {/* Home input — right side in RTL, matching home team column */}
                   <div className="flex flex-col items-center gap-0.5">
                     <Input
                       type="number"
@@ -186,7 +195,6 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
                     <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">בית</span>
                   </div>
                   <span className="text-muted-foreground font-bold mb-4">-</span>
-                  {/* Away input — left side in RTL, matching away team column */}
                   <div className="flex flex-col items-center gap-0.5">
                     <Input
                       type="number"
@@ -203,7 +211,6 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               )}
             </div>
 
-            {/* Away Team — left side in RTL */}
             <div className="flex flex-col items-center flex-1 gap-2">
               <Avatar className="w-12 h-12 border-2 border-muted shadow-sm">
                 <AvatarImage src={match.awayLogoUrl || undefined} alt={match.awayTeam} />
@@ -213,11 +220,38 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               </Avatar>
               <span className="font-bold text-sm text-center line-clamp-2">{match.awayTeam}</span>
             </div>
-
           </div>
         </div>
 
-        {/* Stats Bar — RTL: home label on RIGHT, away label on LEFT, matching team columns */}
+        {/* Per-match submit button */}
+        {canEdit && !isLocked && !isFinished && (
+          <div className="px-4 pb-3 flex items-center justify-between gap-3">
+            <div className="text-xs text-muted-foreground">
+              {match.matchSubmittedCount > 0 && `${match.matchSubmittedCount} ניחשו`}
+            </div>
+            <Button
+              size="sm"
+              className="gap-1.5 font-bold"
+              onClick={onSubmit}
+              disabled={isSubmitting || !hasPrediction}
+            >
+              <Send className="w-3.5 h-3.5" />
+              {isSubmitting
+                ? "שולח..."
+                : match.userPrediction
+                ? "עדכן ניחוש"
+                : "שלח ניחוש"}
+            </Button>
+          </div>
+        )}
+
+        {/* Locked match submission count */}
+        {isLocked && !isFinished && match.matchSubmittedCount > 0 && (
+          <div className="px-4 pb-2 text-xs text-muted-foreground text-center">
+            {match.matchSubmittedCount} שחקנים ניחשו
+          </div>
+        )}
+
         {!isFinished && match.stats.totalPredictions > 0 && (
           <div className="px-4 pb-3">
             <div dir="rtl" className="flex justify-between text-[10px] text-muted-foreground mb-1 font-medium px-1">
@@ -225,7 +259,6 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
               <span>תיקו ({drawPct}%)</span>
               <span className="text-blue-600 font-semibold">{match.awayTeam} ({awayWinPct}%)</span>
             </div>
-            {/* Bar also RTL: home (green) starts from RIGHT, away (blue) from LEFT */}
             <div dir="rtl" className="flex h-1.5 w-full rounded-full overflow-hidden bg-muted">
               <div style={{ width: `${homeWinPct}%` }} className="bg-green-500 transition-all duration-500" />
               <div style={{ width: `${drawPct}%` }} className="bg-slate-300 transition-all duration-500" />
@@ -237,7 +270,6 @@ export default function MatchCard({ match, isLocked, isFinished, predictedHome, 
           </div>
         )}
 
-        {/* Result accuracy breakdown — shown only when round is finished and result is available */}
         {isFinished && match.homeScore != null && match.awayScore != null && match.stats.exactCount != null && match.stats.directionCount != null && match.stats.totalPredictions > 0 && (
           <MatchResultStats
             total={match.stats.totalPredictions}
@@ -266,21 +298,18 @@ function MatchResultStats({ total, exactCount, directionCount }: { total: number
         </div>
 
         <div className="grid grid-cols-3 gap-1.5">
-          {/* Exact */}
           <div className="flex flex-col items-center gap-0.5 bg-emerald-50 border border-emerald-200/70 rounded-lg px-1 py-2">
             <span className="text-[18px] leading-none">🎯</span>
             <span className="text-base font-black text-emerald-700 leading-tight">{exactCount}</span>
             <span className="text-[9px] text-emerald-500/80 font-medium text-center leading-tight">מדויק</span>
           </div>
 
-          {/* Direction */}
           <div className="flex flex-col items-center gap-0.5 bg-amber-50 border border-amber-200/70 rounded-lg px-1 py-2">
             <span className="text-[18px] leading-none">↗️</span>
             <span className="text-base font-black text-amber-700 leading-tight">{directionCount}</span>
             <span className="text-[9px] text-amber-500/80 font-medium text-center leading-tight">כיוון נכון</span>
           </div>
 
-          {/* Missed */}
           <div className="flex flex-col items-center gap-0.5 bg-red-50 border border-red-200/70 rounded-lg px-1 py-2">
             <span className="text-[18px] leading-none">❌</span>
             <span className="text-base font-black text-red-700 leading-tight">{missedCount}</span>

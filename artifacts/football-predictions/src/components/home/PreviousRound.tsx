@@ -58,7 +58,6 @@ function PreviousRoundSection({ round, isAdmin, defaultExpanded }: { round: any;
               <MatchCard
                 key={match.id}
                 match={match}
-                isLocked={false}
                 isFinished={true}
                 predictedHome={match.userPrediction?.predictedHome}
                 predictedAway={match.userPrediction?.predictedAway}
