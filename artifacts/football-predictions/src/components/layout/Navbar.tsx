@@ -309,7 +309,6 @@ export default function Navbar() {
                     className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
                   >
                     <LogOut className="w-3.5 h-3.5 shrink-0" />
-                    <span className="text-xs font-medium">יציאה</span>
                   </button>
                 </>
               ) : !isLoading ? (
