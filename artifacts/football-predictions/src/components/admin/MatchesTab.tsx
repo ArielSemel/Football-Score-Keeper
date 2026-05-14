@@ -89,7 +89,8 @@ export default function MatchesTab() {
     {
       query: {
         queryKey: getAdminGetMatchesQueryKey(roundIdNum),
-        enabled: !!selectedRoundId && !isNaN(roundIdNum)
+        enabled: !!selectedRoundId && !isNaN(roundIdNum),
+        refetchInterval: 15000,
       }
     }
   );

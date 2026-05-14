@@ -78,5 +78,25 @@ export async function scheduleAutoLock(): Promise<void> {
         matchTimers.set(match.id, timer);
       }
     }
+
+    // After processing all matches, do a fresh check: if every match in this round
+    // is now LOCKED (handles server restarts where matches were already locked in DB
+    // but the round status was never updated), lock the round.
+    const freshMatches = await db
+      .select({ matchStatus: matchesTable.matchStatus })
+      .from(matchesTable)
+      .where(eq(matchesTable.roundId, round.id));
+
+    const allLocked = freshMatches.length > 0 && freshMatches.every(m => m.matchStatus === "LOCKED");
+    if (allLocked) {
+      const [updatedRound] = await db
+        .update(roundsTable)
+        .set({ status: "LOCKED" })
+        .where(and(eq(roundsTable.id, round.id), eq(roundsTable.status, "OPEN")))
+        .returning();
+      if (updatedRound) {
+        logger.info({ roundId: round.id }, "Round locked — all matches were already locked at startup");
+      }
+    }
   }
 }
