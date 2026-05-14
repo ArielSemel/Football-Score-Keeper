@@ -5,6 +5,7 @@ interface CountdownTimerProps {
   deadline: Date;
   label?: string;
   onExpire?: () => void;
+  className?: string;
 }
 
 function formatTimeLeft(ms: number) {
@@ -47,7 +48,7 @@ function Colon({ urgency }: { urgency: UrgencyLevel }) {
   );
 }
 
-export default function CountdownTimer({ deadline, label, onExpire }: CountdownTimerProps) {
+export default function CountdownTimer({ deadline, label, onExpire, className }: CountdownTimerProps) {
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const hasExpiredRef = useRef(false);
   const wasLiveRef = useRef(false);
@@ -76,7 +77,7 @@ export default function CountdownTimer({ deadline, label, onExpire }: CountdownT
   const urgency: UrgencyLevel = totalMinutes <= 30 ? "red" : totalMinutes <= 120 ? "amber" : "normal";
 
   return (
-    <div className="mb-3 rounded-xl bg-slate-800 border border-slate-700 shadow-md overflow-hidden">
+    <div className={`rounded-xl bg-slate-800 border border-slate-700 shadow-md overflow-hidden ${className ?? ""}`}>
       <div className="px-4 py-2 flex items-center justify-center gap-2 border-b border-slate-700/60">
         <Timer className="w-3.5 h-3.5 text-slate-400" />
         <span className="text-slate-300 text-xs font-semibold tracking-widest uppercase">

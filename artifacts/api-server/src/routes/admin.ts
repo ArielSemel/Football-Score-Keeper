@@ -161,6 +161,7 @@ router.get("/admin/rounds/:roundId/matches", requireAdmin, async (req, res): Pro
     matchDate: m.matchDate ?? null,
     homeScore: m.homeScore ?? null,
     awayScore: m.awayScore ?? null,
+    matchStatus: (m.matchStatus ?? "OPEN") as "OPEN" | "LOCKED",
   }))));
 });
 

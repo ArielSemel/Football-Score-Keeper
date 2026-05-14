@@ -141,7 +141,7 @@ export default function MatchCard({
   return (
     <Card className="overflow-hidden border-border/50 shadow-sm hover:shadow-md transition-shadow">
       <CardContent className="p-0">
-        {match.matchDate && (() => {
+        {match.matchDate ? (() => {
           const d = new Date(match.matchDate);
           const dayName = d.toLocaleDateString("he-IL", { weekday: "long" });
           const fullDate = d.toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" });
@@ -154,14 +154,29 @@ export default function MatchCard({
                 <span className="text-primary/30 font-light">|</span>
                 <span className="font-medium">{fullDate}</span>
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-primary/75 font-semibold shrink-0">
-                {isLocked && !isFinished && <Lock className="w-3 h-3 text-amber-600" />}
-                <Clock className="w-3 h-3" />
-                <span dir="ltr">{timeStr}</span>
+              <div className="flex items-center gap-2 shrink-0">
+                {!isFinished && match.matchSubmittedCount > 0 && (
+                  <span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20">
+                    {match.matchSubmittedCount} ניחשו
+                  </span>
+                )}
+                <div className="flex items-center gap-1.5 text-xs text-primary/75 font-semibold">
+                  {isLocked && !isFinished && <Lock className="w-3 h-3 text-amber-600" />}
+                  <Clock className="w-3 h-3" />
+                  <span dir="ltr">{timeStr}</span>
+                </div>
               </div>
             </div>
           );
-        })()}
+        })() : (
+          !isFinished && match.matchSubmittedCount > 0 && (
+            <div className="px-4 py-1.5 bg-primary/10 border-b border-primary/20 flex justify-end">
+              <span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20">
+                {match.matchSubmittedCount} ניחשו
+              </span>
+            </div>
+          )
+        )}
 
         <div className="p-4">
           <div dir="rtl" className="flex items-center justify-between gap-4">
@@ -179,7 +194,13 @@ export default function MatchCard({
               {isFinished ? (
                 renderFinishedScore()
               ) : isLocked ? (
-                renderLockedPrediction()
+                <div className="flex flex-col items-center gap-2">
+                  {renderLockedPrediction()}
+                  <div className="flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-1 rounded-full">
+                    <Lock className="w-3 h-3" />
+                    <span>הניחוש נעול</span>
+                  </div>
+                </div>
               ) : (
                 <div dir="rtl" className="flex items-center gap-2">
                   <div className="flex flex-col items-center gap-0.5">
@@ -223,17 +244,13 @@ export default function MatchCard({
           </div>
         </div>
 
-        {/* Per-match submit button */}
         {canEdit && !isLocked && !isFinished && (
-          <div className="px-4 pb-3 flex items-center justify-between gap-3">
-            <div className="text-xs text-muted-foreground">
-              {match.matchSubmittedCount > 0 && `${match.matchSubmittedCount} ניחשו`}
-            </div>
+          <div className="px-4 pb-4 flex justify-center">
             <Button
               size="sm"
-              className="gap-1.5 font-bold"
+              className="gap-1.5 font-bold px-6"
               onClick={onSubmit}
-              disabled={isSubmitting || !hasPrediction}
+              disabled={isSubmitting || !canSubmitMatch}
             >
               <Send className="w-3.5 h-3.5" />
               {isSubmitting
@@ -242,13 +259,6 @@ export default function MatchCard({
                 ? "עדכן ניחוש"
                 : "שלח ניחוש"}
             </Button>
-          </div>
-        )}
-
-        {/* Locked match submission count */}
-        {isLocked && !isFinished && match.matchSubmittedCount > 0 && (
-          <div className="px-4 pb-2 text-xs text-muted-foreground text-center">
-            {match.matchSubmittedCount} שחקנים ניחשו
           </div>
         )}
 
