@@ -95,7 +95,6 @@ export default function CurrentRound() {
         <h2 className="text-2xl font-black tracking-tight text-primary flex items-center gap-2">
           מחזור {round.number}
           <span className="text-base font-normal text-muted-foreground">({round.matches.length} משחקים)</span>
-          {isFinished && <Target className="w-5 h-5 text-green-600" />}
         </h2>
       </div>
 
@@ -127,48 +126,59 @@ export default function CurrentRound() {
             ? "זמן שנותר לנעילת משחק זה"
             : "זמן שנותר לנעילת משחקים אלה";
 
+          const matchList = group.matches.map(match => {
+            const displayMatch: MatchWithDetails = isGroupClientLocked
+              ? { ...match, matchStatus: "LOCKED" }
+              : match;
+            return (
+              <MatchCard
+                key={match.id}
+                match={displayMatch}
+                isFinished={isFinished}
+                predictedHome={
+                  isFinished || displayMatch.matchStatus === "LOCKED"
+                    ? match.userPrediction?.predictedHome
+                    : predictions[match.id]?.home
+                }
+                predictedAway={
+                  isFinished || displayMatch.matchStatus === "LOCKED"
+                    ? match.userPrediction?.predictedAway
+                    : predictions[match.id]?.away
+                }
+                onPredictionChange={(h, a) => handlePredictionChange(match.id, h, a)}
+                canEdit={canEdit && displayMatch.matchStatus === "OPEN"}
+                onSubmit={() => handleSubmitMatch(match.id)}
+                isSubmitting={submittingMatchId === match.id}
+              />
+            );
+          });
+
           return (
-            <div key={group.dateKey} className="space-y-2">
-              {showCountdown && (
-                <CountdownTimer
-                  deadline={new Date(group.deadline)}
-                  label={timerLabel}
-                  onExpire={() => {
-                    setClientLockedKeys(prev => new Set([...prev, group.dateKey]));
-                    queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() });
-                  }}
-                />
+            <div key={group.dateKey}>
+              {showCountdown ? (
+                <div className="rounded-2xl overflow-hidden border-2 border-border/40 shadow-md">
+                  <CountdownTimer
+                    deadline={new Date(group.deadline)}
+                    label={timerLabel}
+                    embedded={true}
+                    onExpire={() => {
+                      setClientLockedKeys(prev => new Set([...prev, group.dateKey]));
+                      queryClient.invalidateQueries({ queryKey: getGetCurrentRoundQueryKey() });
+                    }}
+                  />
+                  <div className="h-0.5 bg-slate-600" />
+                  <div className="divide-y divide-border/30">
+                    {matchList}
+                  </div>
+                </div>
+              ) : (
+                <div className={group.matches.length > 1
+                  ? "rounded-2xl overflow-hidden border border-border/30 shadow-sm divide-y divide-border/30"
+                  : ""
+                }>
+                  {matchList}
+                </div>
               )}
-
-              <div className={group.matches.length > 1 ? "rounded-2xl overflow-hidden border border-border/30 shadow-sm divide-y divide-border/30" : ""}>
-                {group.matches.map(match => {
-                  const displayMatch: MatchWithDetails = isGroupClientLocked
-                    ? { ...match, matchStatus: "LOCKED" }
-                    : match;
-
-                  return (
-                    <MatchCard
-                      key={match.id}
-                      match={displayMatch}
-                      isFinished={isFinished}
-                      predictedHome={
-                        isFinished || displayMatch.matchStatus === "LOCKED"
-                          ? match.userPrediction?.predictedHome
-                          : predictions[match.id]?.home
-                      }
-                      predictedAway={
-                        isFinished || displayMatch.matchStatus === "LOCKED"
-                          ? match.userPrediction?.predictedAway
-                          : predictions[match.id]?.away
-                      }
-                      onPredictionChange={(h, a) => handlePredictionChange(match.id, h, a)}
-                      canEdit={canEdit && displayMatch.matchStatus === "OPEN"}
-                      onSubmit={() => handleSubmitMatch(match.id)}
-                      isSubmitting={submittingMatchId === match.id}
-                    />
-                  );
-                })}
-              </div>
             </div>
           );
         })}

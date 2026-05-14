@@ -212,6 +212,7 @@ export default function MatchesTab() {
             description: newStatus === "LOCKED" ? "הניחושים למשחק זה נעולים" : "הניחושים למשחק זה פתוחים"
           });
           queryClient.invalidateQueries({ queryKey: getAdminGetMatchesQueryKey(roundIdNum) });
+          queryClient.invalidateQueries({ queryKey: getAdminGetRoundsQueryKey() });
         },
         onError: () => {
           toast({ title: "שגיאה", description: "לא ניתן לעדכן סטטוס משחק", variant: "destructive" });

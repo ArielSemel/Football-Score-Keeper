@@ -148,15 +148,15 @@ export default function MatchCard({
           const timeStr = d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
           return (
             <div className="flex items-center justify-between px-4 py-2 bg-primary/10 border-b border-primary/20 gap-2">
-              <div className="flex items-center gap-1.5 text-xs text-primary/75 font-semibold shrink-0">
+              <div className="flex items-center gap-1.5 text-xs text-primary font-bold shrink-0">
                 <Calendar className="w-3 h-3" />
                 <span>{dayName}</span>
                 <span className="text-primary/30 font-light">|</span>
-                <span className="font-medium">{fullDate}</span>
+                <span>{fullDate}</span>
                 <span className="text-primary/30 font-light">|</span>
-                {isLocked && !isFinished && <Lock className="w-3 h-3 text-amber-600" />}
                 <Clock className="w-3 h-3" />
                 <span dir="ltr">{timeStr}</span>
+                {isLocked && !isFinished && <Lock className="w-3 h-3 text-amber-600" />}
               </div>
               {!isFinished && match.matchSubmittedCount > 0 && (
                 <span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20 shrink-0">

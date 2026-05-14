@@ -25,7 +25,7 @@ export default function RoundsTab() {
   const queryClient = useQueryClient();
   
   const { data: rounds, isLoading } = useAdminGetRounds({
-    query: { queryKey: getAdminGetRoundsQueryKey() }
+    query: { queryKey: getAdminGetRoundsQueryKey(), refetchInterval: 15000 }
   });
 
   const createMutation = useAdminCreateRound();
