@@ -25,7 +25,7 @@ import {
   AdminGetUsersResponse,
 } from "@workspace/api-zod";
 import { signToken, requireAdmin, type AuthPayload } from "../middlewares/auth";
-import { scheduleAutoLock } from "../lib/autoLock";
+import { scheduleAutoLock, scheduleMatchLock, cancelMatchLock } from "../lib/autoLock";
 import type { Request } from "express";
 
 const router: IRouter = Router();
@@ -190,9 +190,9 @@ router.post("/admin/rounds/:roundId/matches", requireAdmin, async (req, res): Pr
     matchDate: body.data.matchDate ?? null,
   }).returning();
 
-  if (body.data.matchDate) {
-    scheduleAutoLock().catch(err => req.log.error({ err }, "scheduleAutoLock failed after match create"));
-  }
+  scheduleMatchLock(match.id, match.matchDate ?? null).catch(
+    err => req.log.error({ err }, "scheduleMatchLock failed after match create")
+  );
 
   res.json({
     id: match.id,
@@ -232,7 +232,9 @@ router.patch("/admin/matches/:matchId", requireAdmin, async (req, res): Promise<
   }
 
   if (body.data.matchDate !== undefined) {
-    scheduleAutoLock().catch(err => req.log.error({ err }, "scheduleAutoLock failed after match date update"));
+    scheduleMatchLock(match.id, match.matchDate ?? null).catch(
+      err => req.log.error({ err }, "scheduleMatchLock failed after match date update")
+    );
   }
 
   res.json({
@@ -254,6 +256,7 @@ router.delete("/admin/matches/:matchId", requireAdmin, async (req, res): Promise
     res.status(400).json({ error: "Invalid params" });
     return;
   }
+  cancelMatchLock(params.data.matchId);
   await db.delete(matchesTable).where(eq(matchesTable.id, params.data.matchId));
   res.json({ success: true, message: "Match deleted" });
 });
