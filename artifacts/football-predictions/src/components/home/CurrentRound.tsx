@@ -120,7 +120,8 @@ export default function CurrentRound() {
 
       <div className="space-y-6">
         {groups.map(group => {
-          const isGroupClientLocked = clientLockedKeys.has(group.dateKey);
+          const deadlinePassed = group.deadline !== Infinity && group.deadline <= Date.now();
+          const isGroupClientLocked = clientLockedKeys.has(group.dateKey) || deadlinePassed;
           const showCountdown = group.hasOpenMatches && !isFinished && !isGroupClientLocked && group.dateKey !== "__no_date__";
           const timerLabel = group.matches.length === 1
             ? "זמן שנותר לנעילת משחק זה"

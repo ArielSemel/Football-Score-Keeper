@@ -120,12 +120,12 @@ export default function MatchCard({
     if (hasPred) {
       return (
         <div className="flex flex-col items-center gap-1">
+          <span className="text-[11px] text-muted-foreground font-medium">הניחוש שלך</span>
           <div dir="rtl" className="flex items-center gap-2 text-2xl font-black font-mono bg-primary/10 border-2 border-primary/30 rounded-xl px-4 py-2">
             <span>{predictedHome}</span>
             <span className="text-muted-foreground text-lg">-</span>
             <span>{predictedAway}</span>
           </div>
-          <span className="text-[11px] text-muted-foreground">הניחוש שלך</span>
         </div>
       );
     }
@@ -153,19 +153,16 @@ export default function MatchCard({
                 <span>{dayName}</span>
                 <span className="text-primary/30 font-light">|</span>
                 <span className="font-medium">{fullDate}</span>
+                <span className="text-primary/30 font-light">|</span>
+                {isLocked && !isFinished && <Lock className="w-3 h-3 text-amber-600" />}
+                <Clock className="w-3 h-3" />
+                <span dir="ltr">{timeStr}</span>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {!isFinished && match.matchSubmittedCount > 0 && (
-                  <span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20">
-                    {match.matchSubmittedCount} ניחשו
-                  </span>
-                )}
-                <div className="flex items-center gap-1.5 text-xs text-primary/75 font-semibold">
-                  {isLocked && !isFinished && <Lock className="w-3 h-3 text-amber-600" />}
-                  <Clock className="w-3 h-3" />
-                  <span dir="ltr">{timeStr}</span>
-                </div>
-              </div>
+              {!isFinished && match.matchSubmittedCount > 0 && (
+                <span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20 shrink-0">
+                  {match.matchSubmittedCount} ניחשו
+                </span>
+              )}
             </div>
           );
         })() : (
