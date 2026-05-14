@@ -167,7 +167,7 @@ function HeadToHeadModal({ open, onOpenChange }: { open: boolean; onOpenChange: 
             <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 flex gap-2.5 items-start">
               <span className="text-base shrink-0 mt-0.5">⚖️</span>
               <p className="text-xs text-gray-600 leading-relaxed">
-                במצב שיוויון — <span className="font-semibold text-gray-800">אין עדיפות</span> לכמות הניחושים המדויקים או הכיוון הנכון. כל משתתף מקבל נקודה אחת, נקודה.
+                במצב שיוויון — <span className="font-semibold text-gray-800">אין עדיפות</span> לכמות הניחושים המדויקים או הכיוון הנכון. כל משתתף מקבל נקודה אחת.
               </p>
             </div>
 
@@ -283,7 +283,7 @@ export default function Navbar() {
               className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
             >
               <Swords className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-xs font-medium hidden sm:inline">ראש בראש</span>
+              <span className="text-xs font-medium">ראש בראש</span>
               <span className="bg-yellow-400 text-green-950 text-[8px] font-extrabold px-1 py-0.5 rounded-full leading-tight shrink-0 tracking-wide">בקרוב</span>
             </button>
 
@@ -295,7 +295,7 @@ export default function Navbar() {
               className={`flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-white/10 active:opacity-60 transition-all ${isLoggedIn ? "text-white hover:text-white" : "text-white/60 hover:text-white"}`}
             >
               <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-xs font-medium hidden sm:inline">איך מתחרים</span>
+              <span className="text-xs font-medium">איך מתחרים</span>
             </button>
 
             {!isAdminPage && (
