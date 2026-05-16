@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { CheckCircle2, XCircle, Check, Calendar, Clock, Lock, Send } from "lucide-react";
+import { CheckCircle2, XCircle, Check, Calendar, Clock, Lock, LockOpen, Send } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface MatchCardProps {
@@ -157,8 +157,10 @@ export default function MatchCard({
                 <Clock className="w-3 h-3" />
                 <span dir="ltr">{timeStr}</span>
               </div>
-              {isLocked && !isFinished && (
-                <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+              {!isFinished && (
+                isLocked
+                  ? <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+                  : <LockOpen className="w-4 h-4 text-green-600 shrink-0" />
               )}
               {!isFinished && match.matchSubmittedCount > 0 && (
                 <span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20 shrink-0">
@@ -196,7 +198,6 @@ export default function MatchCard({
                 <div className="flex flex-col items-center gap-2">
                   {renderLockedPrediction()}
                   <div className="flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-1 rounded-full">
-                    <Lock className="w-3 h-3" />
                     <span>הניחוש נעול</span>
                   </div>
                 </div>
