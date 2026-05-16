@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CheckCircle2, XCircle, Check, Calendar, Clock, Lock, LockOpen, Send } from "lucide-react";
 import { motion } from "framer-motion";
+import { useToast } from "@/hooks/use-toast";
 
 interface MatchCardProps {
   match: MatchWithDetails;
@@ -28,6 +29,7 @@ export default function MatchCard({
   isSubmitting,
 }: MatchCardProps) {
   const isLocked = match.matchStatus === "LOCKED";
+  const { toast } = useToast();
 
   const homeWinPct = match.stats.homeWinPct || 0;
   const drawPct = match.stats.drawPct || 0;
@@ -36,12 +38,20 @@ export default function MatchCard({
   const handleHomeChange = (val: string) => {
     if (!onPredictionChange || isLocked || isFinished) return;
     const num = parseInt(val);
+    if (!isNaN(num) && num > 99) {
+      toast({ title: "מספר לא תקין", description: "הזן מספר בין 0 ל-99", variant: "destructive" });
+      return;
+    }
     onPredictionChange(isNaN(num) ? null : num, predictedAway ?? null);
   };
 
   const handleAwayChange = (val: string) => {
     if (!onPredictionChange || isLocked || isFinished) return;
     const num = parseInt(val);
+    if (!isNaN(num) && num > 99) {
+      toast({ title: "מספר לא תקין", description: "הזן מספר בין 0 ל-99", variant: "destructive" });
+      return;
+    }
     onPredictionChange(predictedHome ?? null, isNaN(num) ? null : num);
   };
 
@@ -207,7 +217,7 @@ export default function MatchCard({
                     <Input
                       type="number"
                       min="0"
-                      max="20"
+                      max="99"
                       className="w-12 h-14 text-center text-xl font-bold p-0 rounded-xl bg-muted/20 border-2 focus-visible:ring-accent font-mono"
                       value={predictedHome !== undefined && predictedHome !== null ? predictedHome : ""}
                       onChange={(e) => handleHomeChange(e.target.value)}
@@ -220,7 +230,7 @@ export default function MatchCard({
                     <Input
                       type="number"
                       min="0"
-                      max="20"
+                      max="99"
                       className="w-12 h-14 text-center text-xl font-bold p-0 rounded-xl bg-muted/20 border-2 focus-visible:ring-accent font-mono"
                       value={predictedAway !== undefined && predictedAway !== null ? predictedAway : ""}
                       onChange={(e) => handleAwayChange(e.target.value)}

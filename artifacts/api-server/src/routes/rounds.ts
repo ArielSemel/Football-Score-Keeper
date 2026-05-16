@@ -63,11 +63,14 @@ async function buildRoundWithDetails(roundId: number, userId: number | null) {
       }
     }
 
+    const homeWinPct = totalPreds > 0 ? parseFloat(((homeWins / totalPreds) * 100).toFixed(1)) : 0;
+    const drawPct = totalPreds > 0 ? parseFloat(((draws / totalPreds) * 100).toFixed(1)) : 0;
+    const awayWinPct = totalPreds > 0 ? parseFloat((100 - homeWinPct - drawPct).toFixed(1)) : 0;
     const stats = {
       matchId: match.id,
-      homeWinPct: totalPreds > 0 ? Math.round((homeWins / totalPreds) * 100) : 0,
-      drawPct: totalPreds > 0 ? Math.round((draws / totalPreds) * 100) : 0,
-      awayWinPct: totalPreds > 0 ? Math.round((awayWins / totalPreds) * 100) : 0,
+      homeWinPct,
+      drawPct,
+      awayWinPct,
       totalPredictions: totalPreds,
       exactCount,
       directionCount,

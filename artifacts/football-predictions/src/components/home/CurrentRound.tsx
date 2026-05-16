@@ -63,6 +63,9 @@ export default function CurrentRound() {
   const isFinished = round.status === "FINISHED";
   const canEdit = !!user && !user.isAdmin;
 
+  const submittedCount = round.matches.filter(m => m.userPrediction != null).length;
+  const totalCount = round.matches.length;
+
   const handlePredictionChange = (matchId: number, home: number | null, away: number | null) => {
     setPredictions(prev => ({ ...prev, [matchId]: { home, away } }));
   };
@@ -96,6 +99,15 @@ export default function CurrentRound() {
           מחזור {round.number}
           <span className="text-base font-normal text-muted-foreground">({round.matches.length} משחקים)</span>
         </h2>
+        {canEdit && !isFinished && (
+          <span className={`text-sm font-semibold px-3 py-1 rounded-full border ${
+            submittedCount === totalCount
+              ? "bg-green-50 text-green-700 border-green-200"
+              : "bg-muted/60 text-muted-foreground border-border"
+          }`}>
+            שלחת {submittedCount} מתוך {totalCount}
+          </span>
+        )}
       </div>
 
       {round.isGolden && <GoldenBadge />}
