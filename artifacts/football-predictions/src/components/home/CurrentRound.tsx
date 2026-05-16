@@ -105,7 +105,7 @@ export default function CurrentRound() {
               ? "bg-green-50 text-green-700 border-green-200"
               : "bg-muted/60 text-muted-foreground border-border"
           }`}>
-            שלחת {submittedCount} מתוך {totalCount}
+            שלחת {submittedCount} ניחושים מתוך {totalCount}
           </span>
         )}
       </div>

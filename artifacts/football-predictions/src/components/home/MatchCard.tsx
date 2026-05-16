@@ -38,8 +38,8 @@ export default function MatchCard({
   const handleHomeChange = (val: string) => {
     if (!onPredictionChange || isLocked || isFinished) return;
     const num = parseInt(val);
-    if (!isNaN(num) && num > 99) {
-      toast({ title: "מספר לא תקין", description: "הזן מספר בין 0 ל-99", variant: "destructive" });
+    if (!isNaN(num) && num > 9) {
+      toast({ title: "מספר לא תקין", description: "הזן מספר בין 0 ל-9", variant: "destructive" });
       return;
     }
     onPredictionChange(isNaN(num) ? null : num, predictedAway ?? null);
@@ -48,8 +48,8 @@ export default function MatchCard({
   const handleAwayChange = (val: string) => {
     if (!onPredictionChange || isLocked || isFinished) return;
     const num = parseInt(val);
-    if (!isNaN(num) && num > 99) {
-      toast({ title: "מספר לא תקין", description: "הזן מספר בין 0 ל-99", variant: "destructive" });
+    if (!isNaN(num) && num > 9) {
+      toast({ title: "מספר לא תקין", description: "הזן מספר בין 0 ל-9", variant: "destructive" });
       return;
     }
     onPredictionChange(predictedHome ?? null, isNaN(num) ? null : num);
@@ -217,7 +217,7 @@ export default function MatchCard({
                     <Input
                       type="number"
                       min="0"
-                      max="99"
+                      max="9"
                       className="w-12 h-14 text-center text-xl font-bold p-0 rounded-xl bg-muted/20 border-2 focus-visible:ring-accent font-mono"
                       value={predictedHome !== undefined && predictedHome !== null ? predictedHome : ""}
                       onChange={(e) => handleHomeChange(e.target.value)}
@@ -230,7 +230,7 @@ export default function MatchCard({
                     <Input
                       type="number"
                       min="0"
-                      max="99"
+                      max="9"
                       className="w-12 h-14 text-center text-xl font-bold p-0 rounded-xl bg-muted/20 border-2 focus-visible:ring-accent font-mono"
                       value={predictedAway !== undefined && predictedAway !== null ? predictedAway : ""}
                       onChange={(e) => handleAwayChange(e.target.value)}
@@ -275,9 +275,9 @@ export default function MatchCard({
         {!isFinished && match.stats.totalPredictions > 0 && (
           <div className="px-4 pb-3">
             <div dir="rtl" className="flex justify-between text-[10px] text-muted-foreground mb-1 font-medium px-1">
-              <span className="text-green-700 font-semibold">{match.homeTeam} ({homeWinPct}%)</span>
-              <span>תיקו ({drawPct}%)</span>
-              <span className="text-blue-600 font-semibold">{match.awayTeam} ({awayWinPct}%)</span>
+              <span className="text-green-700 font-semibold">({homeWinPct}%) {match.homeTeam}</span>
+              <span>({drawPct}%) תיקו</span>
+              <span className="text-blue-600 font-semibold">({awayWinPct}%) {match.awayTeam}</span>
             </div>
             <div dir="rtl" className="flex h-1.5 w-full rounded-full overflow-hidden bg-muted">
               <div style={{ width: `${homeWinPct}%` }} className="bg-green-500 transition-all duration-500" />
