@@ -111,6 +111,17 @@ export default function NotificationsModal({
             <p className="text-white/60 text-sm mt-1 font-medium">הגדר מתי לקבל עדכונים לטלפון</p>
           </div>
 
+          {/* Dev banner */}
+          <div className="bg-amber-50 border-b border-amber-200 px-4 py-2.5 flex items-center gap-2 shrink-0">
+            <span className="text-base shrink-0">🚧</span>
+            <div>
+              <p className="text-xs font-bold text-amber-800 leading-snug">פיצ'ר זה בתהליך פיתוח</p>
+              <p className="text-[11px] text-amber-700 leading-snug mt-0.5">
+                ניתן להגדיר העדפות — ההתראות עצמן יופעלו בקרוב כשהפיצ'ר יושק
+              </p>
+            </div>
+          </div>
+
           <div className="bg-white flex-1 overflow-y-auto">
             {/* Permission strip */}
             <div className="px-5 pt-4 pb-2">
@@ -154,7 +165,7 @@ export default function NotificationsModal({
                 התראות לפני נעילת משחקים
               </p>
               <p className="text-xs text-gray-500 mb-3 leading-relaxed">
-                בחר כמה זמן לפני תחילת המשחק לקבל תזכורת. ניתן לסמן יותר מאפשרות אחת.
+                בחר כמה זמן לפני נעילת המשחק לקבל תזכורת. ניתן לסמן יותר מאפשרות אחת.
               </p>
               <div className="flex flex-wrap gap-2">
                 {TIME_OPTIONS.map((opt) => {

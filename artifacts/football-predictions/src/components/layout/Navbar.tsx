@@ -241,13 +241,13 @@ export default function Navbar() {
               <button
                 onClick={() => setPreSeasonOpen(true)}
                 className={[
-                  "flex items-center gap-1 min-w-0 px-1.5 py-1.5 rounded-lg",
+                  "flex items-center gap-1 px-1.5 py-1.5 rounded-lg shrink-0",
                   "text-white/80 hover:text-white hover:bg-white/10 active:opacity-60 transition-all",
                   isFlashing ? "animate-pulse" : "",
                 ].join(" ")}
               >
                 <Sparkles className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
-                <span className="text-[11px] font-medium truncate">ניחושי טרום עונה</span>
+                <span className="text-[11px] font-medium hidden xs:inline">טרום עונה</span>
                 {comingSoon}
               </button>
 
@@ -255,10 +255,10 @@ export default function Navbar() {
 
               <button
                 onClick={() => setHeadToHeadOpen(true)}
-                className="flex items-center gap-1 px-1.5 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
+                className="flex items-center gap-1 px-1.5 py-1.5 rounded-lg shrink-0 text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
               >
                 <Swords className="w-3.5 h-3.5 shrink-0" />
-                <span className="text-[11px] font-medium">ראש בראש</span>
+                <span className="text-[11px] font-medium hidden xs:inline">ראש בראש</span>
                 {comingSoon}
               </button>
             </div>

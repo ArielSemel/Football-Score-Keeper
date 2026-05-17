@@ -143,7 +143,6 @@ export default function MatchCard({
       <div className="flex flex-col items-center gap-1.5">
         <div dir="ltr" className="text-2xl font-black font-mono text-muted-foreground/25">- : -</div>
         <span className="text-[11px] text-red-500 font-medium">לא שלחת ניחוש</span>
-        <span className="text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">0 נק'</span>
       </div>
     );
   };
@@ -172,7 +171,7 @@ export default function MatchCard({
                   ? <Lock className="w-4 h-4 text-amber-600 shrink-0" />
                   : <LockOpen className="w-4 h-4 text-green-600 shrink-0" />
               )}
-              {!isFinished && match.matchSubmittedCount > 0 && (
+              {!isFinished && (
                 <span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20 shrink-0">
                   {match.matchSubmittedCount} ניחשו
                 </span>
@@ -180,7 +179,7 @@ export default function MatchCard({
             </div>
           );
         })() : (
-          !isFinished && match.matchSubmittedCount > 0 && (
+          !isFinished && (
             <div className="px-4 py-1.5 bg-primary/10 border-b border-primary/20 flex justify-end">
               <span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20">
                 {match.matchSubmittedCount} ניחשו
@@ -290,11 +289,11 @@ export default function MatchCard({
           </div>
         )}
 
-        {isFinished && match.homeScore != null && match.awayScore != null && match.stats.exactCount != null && match.stats.directionCount != null && match.stats.totalPredictions > 0 && (
+        {isFinished && match.homeScore != null && match.awayScore != null && (
           <MatchResultStats
-            total={match.stats.totalPredictions}
-            exactCount={match.stats.exactCount}
-            directionCount={match.stats.directionCount}
+            total={match.stats.totalPredictions ?? 0}
+            exactCount={match.stats.exactCount ?? 0}
+            directionCount={match.stats.directionCount ?? 0}
           />
         )}
       </CardContent>
