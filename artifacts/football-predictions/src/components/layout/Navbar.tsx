@@ -1,12 +1,12 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
-import { Trophy, LogOut, Sparkles, Crown, Flame, ChefHat, X, HelpCircle, TrendingDown, Swords, Bot, UserX, Sun, Moon } from "lucide-react";
+import { Trophy, Sparkles, Crown, Flame, ChefHat, X, TrendingDown, Swords, Bot, UserX, Menu } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
 import RulesModal from "@/components/layout/RulesModal";
+import Sidebar from "@/components/layout/Sidebar";
 import { useState, useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { DialogPortal, DialogOverlay, DialogTitle } from "@/components/ui/dialog";
-import { useTheme } from "@/lib/theme";
 
 function PreSeasonModal({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   return (
@@ -107,7 +107,6 @@ function HeadToHeadModal({ open, onOpenChange }: { open: boolean; onOpenChange: 
             <span className="sr-only">סגור</span>
           </DialogPrimitive.Close>
 
-          {/* Header */}
           <div className="bg-primary px-6 pt-6 pb-5 text-center shrink-0">
             <div className="flex justify-center mb-3">
               <div className="bg-white/10 rounded-full p-3">
@@ -120,16 +119,12 @@ function HeadToHeadModal({ open, onOpenChange }: { open: boolean; onOpenChange: 
             <p className="text-white/60 text-sm mt-1 font-medium">— בקרוב —</p>
           </div>
 
-          {/* Body */}
           <div className="bg-white px-5 py-5 space-y-4 overflow-y-auto">
-
-            {/* Intro */}
             <p className="text-sm text-gray-600 leading-relaxed text-center">
               בכל מחזור חדש שנפתח, כל משתתף <span className="font-semibold text-gray-800">יוגרל רנדומלית</span> נגד משתתף אחר.
               המטרה — לצבור יותר נקודות מהיריב שלך באותו מחזור.
             </p>
 
-            {/* Scoring */}
             <div className="space-y-2">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">ניקוד ראש בראש</p>
 
@@ -164,7 +159,6 @@ function HeadToHeadModal({ open, onOpenChange }: { open: boolean; onOpenChange: 
               </div>
             </div>
 
-            {/* Tie note */}
             <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 flex gap-2.5 items-start">
               <span className="text-base shrink-0 mt-0.5">⚖️</span>
               <p className="text-xs text-gray-600 leading-relaxed">
@@ -172,7 +166,6 @@ function HeadToHeadModal({ open, onOpenChange }: { open: boolean; onOpenChange: 
               </p>
             </div>
 
-            {/* Special cases */}
             <div className="space-y-2">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">מקרים מיוחדים</p>
 
@@ -201,13 +194,11 @@ function HeadToHeadModal({ open, onOpenChange }: { open: boolean; onOpenChange: 
               </div>
             </div>
 
-            {/* Points go to leaderboard */}
             <div className="bg-primary/5 rounded-xl p-3.5 border border-primary/10 text-center">
               <p className="text-sm text-primary font-semibold leading-relaxed">
                 נקודות הראש בראש מתווספות לטבלת הדירוג הכללית שלכם
               </p>
             </div>
-
           </div>
         </DialogPrimitive.Content>
       </DialogPortal>
@@ -216,14 +207,14 @@ function HeadToHeadModal({ open, onOpenChange }: { open: boolean; onOpenChange: 
 }
 
 export default function Navbar() {
-  const { user, token, logout, isLoading } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { user, token, isLoading } = useAuth();
   const [location] = useLocation();
   const isAdminPage = location.startsWith("/admin");
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [rulesModalOpen, setRulesModalOpen] = useState(false);
   const [preSeasonOpen, setPreSeasonOpen] = useState(false);
   const [headToHeadOpen, setHeadToHeadOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isFlashing, setIsFlashing] = useState(false);
 
   const isLoggedIn = !!(user || (!!token && isLoading));
@@ -237,6 +228,12 @@ export default function Navbar() {
     const t = setTimeout(() => setIsFlashing(false), 10000);
     return () => clearTimeout(t);
   }, [user?.username]);
+
+  const comingSoon = (
+    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-yellow-400/20 text-yellow-300 leading-tight shrink-0">
+      בקרוב
+    </span>
+  );
 
   return (
     <>
@@ -252,21 +249,23 @@ export default function Navbar() {
               <button
                 onClick={() => setPreSeasonOpen(true)}
                 className={[
-                  "flex items-center min-w-0 px-2 py-1.5 rounded-lg",
+                  "flex items-center gap-1.5 min-w-0 px-2 py-1.5 rounded-lg",
                   "text-white/80 hover:text-white hover:bg-white/10 active:opacity-60 transition-all",
                   isFlashing ? "animate-pulse" : "",
                 ].join(" ")}
               >
                 <span className="text-[11px] font-medium truncate">ניחושי טרום עונה</span>
+                {comingSoon}
               </button>
 
               <div className="w-px h-4 bg-white/15 shrink-0" />
 
               <button
                 onClick={() => setHeadToHeadOpen(true)}
-                className="flex items-center px-2 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
+                className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
               >
                 <span className="text-[11px] font-medium">ראש בראש</span>
+                {comingSoon}
               </button>
             </div>
           ) : (
@@ -281,32 +280,15 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* LEFT — rules + theme toggle + logout/login */}
+          {/* LEFT — menu (logged in) or login (logged out) */}
           <div className="flex items-center gap-0.5 shrink-0">
-            {/* Rules */}
-            <button
-              onClick={() => setRulesModalOpen(true)}
-              className={`flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 active:opacity-60 transition-all ${isLoggedIn ? "text-white/70 hover:text-white" : "text-white/50 hover:text-white"}`}
-            >
-              <HelpCircle className="w-4 h-4" />
-            </button>
-
-            {/* Theme toggle */}
-            <button
-              onClick={toggleTheme}
-              className="flex items-center justify-center w-8 h-8 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
-              title={theme === "dark" ? "עבור למצב יום" : "עבור למצב לילה"}
-            >
-              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-
             {!isAdminPage && (
               isLoggedIn ? (
                 <button
-                  onClick={() => logout()}
-                  className="flex items-center justify-center w-8 h-8 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
+                  onClick={() => setSidebarOpen(true)}
+                  className="flex items-center justify-center w-9 h-9 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <Menu className="w-5 h-5" />
                 </button>
               ) : !isLoading ? (
                 <button
@@ -325,6 +307,13 @@ export default function Navbar() {
       <RulesModal open={rulesModalOpen} onOpenChange={setRulesModalOpen} />
       <PreSeasonModal open={preSeasonOpen} onOpenChange={setPreSeasonOpen} />
       <HeadToHeadModal open={headToHeadOpen} onOpenChange={setHeadToHeadOpen} />
+      <Sidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        onRules={() => setRulesModalOpen(true)}
+        onPreSeason={() => setPreSeasonOpen(true)}
+        onHeadToHead={() => setHeadToHeadOpen(true)}
+      />
     </>
   );
 }

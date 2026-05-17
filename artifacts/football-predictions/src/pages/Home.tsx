@@ -17,10 +17,16 @@ export default function Home() {
 
       {isLoading ? null : loggedIn && !user.isAdmin ? (
         <>
-          <PersonalStats />
-          <LeagueStandings />
+          <div id="personal-stats-section">
+            <PersonalStats />
+          </div>
+          <div id="league-standings-section">
+            <LeagueStandings />
+          </div>
           <CurrentRound />
-          <PreviousRound />
+          <div id="previous-round-section">
+            <PreviousRound />
+          </div>
         </>
       ) : loggedIn && user.isAdmin ? (
         <LeagueStandings />
