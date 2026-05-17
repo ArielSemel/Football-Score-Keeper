@@ -102,7 +102,7 @@ export default function CurrentRound() {
         {canEdit && !isFinished && (
           <span className={`text-sm font-semibold px-3 py-1 rounded-full border ${
             submittedCount === totalCount
-              ? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-700/50"
+              ? "bg-green-50 text-green-700 border-green-200"
               : "bg-muted/60 text-muted-foreground border-border"
           }`}>
             שלחת {submittedCount} ניחושים מתוך {totalCount}
@@ -113,7 +113,7 @@ export default function CurrentRound() {
       {round.isGolden && <GoldenBadge />}
 
       {isFinished && !user?.isAdmin && (
-        <div className="bg-green-50 border border-green-200 text-green-800 dark:bg-green-900/20 dark:border-green-700/50 dark:text-green-200 p-4 rounded-lg mb-4 text-center font-medium flex flex-col items-center justify-center gap-1 shadow-sm">
+        <div className="bg-green-50 border border-green-200 text-green-800 p-4 rounded-lg mb-4 text-center font-medium flex flex-col items-center justify-center gap-1 shadow-sm">
           <span className="text-sm font-semibold opacity-80">סך הנקודות שצברת במחזור</span>
           <span className="text-3xl font-black">{round.totalPointsForUser ?? 0}</span>
         </div>

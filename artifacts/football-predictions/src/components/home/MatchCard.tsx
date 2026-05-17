@@ -72,13 +72,13 @@ export default function MatchCard({
     const isExact = effectivePts > 0 && effectivePts % 3 === 0;
     const isDirection = effectivePts > 0 && effectivePts % 3 !== 0;
     const badgeColor =
-      isExact ? "bg-green-100 text-green-900 dark:bg-green-900/30 dark:text-green-200" :
-      isDirection ? "bg-amber-100 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200" :
-      "bg-red-100 text-red-900 dark:bg-red-900/30 dark:text-red-200";
+      isExact ? "bg-green-100 text-green-900" :
+      isDirection ? "bg-amber-100 text-amber-900" :
+      "bg-red-100 text-red-900";
     const iconColor =
-      isExact ? "text-green-600 dark:text-green-400" :
-      isDirection ? "text-amber-500 dark:text-amber-400" :
-      "text-red-600 dark:text-red-400";
+      isExact ? "text-green-600" :
+      isDirection ? "text-amber-500" :
+      "text-red-600";
     const icon =
       isExact ? <CheckCircle2 className={`w-4 h-4 ${iconColor}`} /> :
       isDirection ? <Check className={`w-4 h-4 ${iconColor}`} /> :
@@ -142,8 +142,8 @@ export default function MatchCard({
     return (
       <div className="flex flex-col items-center gap-1.5">
         <div dir="ltr" className="text-2xl font-black font-mono text-muted-foreground/25">- : -</div>
-        <span className="text-[11px] text-red-500 dark:text-red-400 font-medium">לא שלחת ניחוש</span>
-        <span className="text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 dark:text-red-300 dark:bg-red-900/30 dark:border-red-800 px-2 py-0.5 rounded-full">0 נק'</span>
+        <span className="text-[11px] text-red-500 font-medium">לא שלחת ניחוש</span>
+        <span className="text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">0 נק'</span>
       </div>
     );
   };
@@ -207,7 +207,7 @@ export default function MatchCard({
               ) : isLocked ? (
                 <div className="flex flex-col items-center gap-2">
                   {renderLockedPrediction()}
-                  <div className="flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-700 px-2 py-1 rounded-full">
+                  <div className="flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-1 rounded-full">
                     <span>הניחוש נעול</span>
                   </div>
                 </div>
@@ -275,9 +275,9 @@ export default function MatchCard({
         {!isFinished && match.stats.totalPredictions > 0 && (
           <div className="px-4 pb-3">
             <div dir="rtl" className="flex justify-between text-[10px] text-muted-foreground mb-1 font-medium px-1">
-              <span className="text-green-700 dark:text-green-400 font-semibold">({homeWinPct}%) {match.homeTeam}</span>
+              <span className="text-green-700 font-semibold">({homeWinPct}%) {match.homeTeam}</span>
               <span>({drawPct}%) תיקו</span>
-              <span className="text-blue-600 dark:text-blue-400 font-semibold">({awayWinPct}%) {match.awayTeam}</span>
+              <span className="text-blue-600 font-semibold">({awayWinPct}%) {match.awayTeam}</span>
             </div>
             <div dir="rtl" className="flex h-1.5 w-full rounded-full overflow-hidden bg-muted">
               <div style={{ width: `${homeWinPct}%` }} className="bg-green-500 transition-all duration-500" />
@@ -318,22 +318,22 @@ function MatchResultStats({ total, exactCount, directionCount }: { total: number
         </div>
 
         <div className="grid grid-cols-3 gap-1.5">
-          <div className="flex flex-col items-center gap-0.5 bg-emerald-50 border border-emerald-200/70 dark:bg-emerald-900/20 dark:border-emerald-700/50 rounded-lg px-1 py-2">
+          <div className="flex flex-col items-center gap-0.5 bg-emerald-50 border border-emerald-200/70 rounded-lg px-1 py-2">
             <span className="text-[18px] leading-none">🎯</span>
-            <span className="text-base font-black text-emerald-700 dark:text-emerald-300 leading-tight">{exactCount}</span>
-            <span className="text-[9px] text-emerald-500/80 dark:text-emerald-400/80 font-medium text-center leading-tight">מדויק</span>
+            <span className="text-base font-black text-emerald-700 leading-tight">{exactCount}</span>
+            <span className="text-[9px] text-emerald-500/80 font-medium text-center leading-tight">מדויק</span>
           </div>
 
-          <div className="flex flex-col items-center gap-0.5 bg-amber-50 border border-amber-200/70 dark:bg-amber-900/20 dark:border-amber-700/50 rounded-lg px-1 py-2">
+          <div className="flex flex-col items-center gap-0.5 bg-amber-50 border border-amber-200/70 rounded-lg px-1 py-2">
             <span className="text-[18px] leading-none">↗️</span>
-            <span className="text-base font-black text-amber-700 dark:text-amber-300 leading-tight">{directionCount}</span>
-            <span className="text-[9px] text-amber-500/80 dark:text-amber-400/80 font-medium text-center leading-tight">כיוון נכון</span>
+            <span className="text-base font-black text-amber-700 leading-tight">{directionCount}</span>
+            <span className="text-[9px] text-amber-500/80 font-medium text-center leading-tight">כיוון נכון</span>
           </div>
 
-          <div className="flex flex-col items-center gap-0.5 bg-red-50 border border-red-200/70 dark:bg-red-900/20 dark:border-red-700/50 rounded-lg px-1 py-2">
+          <div className="flex flex-col items-center gap-0.5 bg-red-50 border border-red-200/70 rounded-lg px-1 py-2">
             <span className="text-[18px] leading-none">❌</span>
-            <span className="text-base font-black text-red-700 dark:text-red-300 leading-tight">{missedCount}</span>
-            <span className="text-[9px] text-red-500/80 dark:text-red-400/80 font-medium text-center leading-tight">פספסו</span>
+            <span className="text-base font-black text-red-700 leading-tight">{missedCount}</span>
+            <span className="text-[9px] text-red-500/80 font-medium text-center leading-tight">פספסו</span>
           </div>
         </div>
       </div>
