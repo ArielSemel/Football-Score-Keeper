@@ -1,11 +1,12 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
-import { Trophy, LogOut, Sparkles, Crown, Flame, ChefHat, X, HelpCircle, TrendingDown, Swords, Bot, UserX } from "lucide-react";
+import { Trophy, LogOut, Sparkles, Crown, Flame, ChefHat, X, HelpCircle, TrendingDown, Swords, Bot, UserX, Sun, Moon } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
 import RulesModal from "@/components/layout/RulesModal";
 import { useState, useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { DialogPortal, DialogOverlay, DialogTitle } from "@/components/ui/dialog";
+import { useTheme } from "@/lib/theme";
 
 function PreSeasonModal({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   return (
@@ -216,6 +217,7 @@ function HeadToHeadModal({ open, onOpenChange }: { open: boolean; onOpenChange: 
 
 export default function Navbar() {
   const { user, token, logout, isLoading } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [location] = useLocation();
   const isAdminPage = location.startsWith("/admin");
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -238,31 +240,41 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Deep dark green — much richer than primary */}
       <header
         className="sticky top-0 z-50 w-full shadow-lg"
         style={{ background: "#0d2318", borderBottom: "2px solid rgba(250,204,21,0.25)" }}
       >
-        <div className="flex h-13 items-center justify-between px-4 max-w-3xl mx-auto gap-3" style={{ height: "52px" }}>
+        <div className="flex h-13 items-center justify-between px-4 max-w-3xl mx-auto gap-2" style={{ height: "52px" }}>
 
-          {/* RIGHT — title or pre-season teaser */}
+          {/* RIGHT — pre-season + head-to-head (logged in) or title (logged out) */}
           {isLoggedIn ? (
-            <button
-              onClick={() => setPreSeasonOpen(true)}
-              className={[
-                "flex items-center gap-1.5 min-w-0 px-1 py-1",
-                "text-white/80 hover:text-white active:opacity-60 transition-all",
-                isFlashing ? "animate-pulse" : "",
-              ].join(" ")}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
-              <span className="text-[11px] font-medium truncate">
-                ניחושי טרום עונה
-              </span>
-              <span className="bg-yellow-400/20 text-yellow-300 text-[9px] font-bold px-1.5 py-0.5 rounded-md leading-tight shrink-0">
-                בקרוב
-              </span>
-            </button>
+            <div className="flex items-center gap-1 min-w-0">
+              <button
+                onClick={() => setPreSeasonOpen(true)}
+                className={[
+                  "flex items-center gap-1.5 min-w-0 px-1 py-1",
+                  "text-white/80 hover:text-white active:opacity-60 transition-all",
+                  isFlashing ? "animate-pulse" : "",
+                ].join(" ")}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
+                <span className="text-[11px] font-medium truncate">ניחושי טרום עונה</span>
+                <span className="bg-yellow-400/20 text-yellow-300 text-[9px] font-bold px-1.5 py-0.5 rounded-md leading-tight shrink-0">
+                  בקרוב
+                </span>
+              </button>
+
+              <div className="w-px h-4 bg-white/15 mx-0.5 shrink-0" />
+
+              <button
+                onClick={() => setHeadToHeadOpen(true)}
+                className="flex items-center gap-1 px-1.5 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
+              >
+                <Swords className="w-3.5 h-3.5 shrink-0" />
+                <span className="text-[11px] font-medium">ראש בראש</span>
+                <span className="bg-yellow-400/20 text-yellow-300 text-[8px] font-bold px-1 py-0.5 rounded-md leading-tight shrink-0">בקרוב</span>
+              </button>
+            </div>
           ) : (
             <div className="flex items-center gap-2 min-w-0">
               <Trophy className="w-4 h-4 text-yellow-400 shrink-0" />
@@ -275,26 +287,23 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* LEFT — actions */}
+          {/* LEFT — rules + theme toggle + logout/login */}
           <div className="flex items-center gap-0.5 shrink-0">
-            {/* Head to Head — only when logged in */}
-            {isLoggedIn && (
-              <button
-                onClick={() => setHeadToHeadOpen(true)}
-                className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
-              >
-                <Swords className="w-3.5 h-3.5 shrink-0" />
-                <span className="text-xs font-medium">ראש בראש</span>
-                <span className="bg-yellow-400/20 text-yellow-300 text-[8px] font-bold px-1 py-0.5 rounded-md leading-tight shrink-0">בקרוב</span>
-              </button>
-            )}
-
             {/* Rules */}
             <button
               onClick={() => setRulesModalOpen(true)}
               className={`flex items-center justify-center w-8 h-8 rounded-lg hover:bg-white/10 active:opacity-60 transition-all ${isLoggedIn ? "text-white/70 hover:text-white" : "text-white/50 hover:text-white"}`}
             >
               <HelpCircle className="w-4 h-4" />
+            </button>
+
+            {/* Theme toggle */}
+            <button
+              onClick={toggleTheme}
+              className="flex items-center justify-center w-8 h-8 rounded-lg text-white/70 hover:text-white hover:bg-white/10 active:opacity-60 transition-all"
+              title={theme === "dark" ? "עבור למצב יום" : "עבור למצב לילה"}
+            >
+              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
             {!isAdminPage && (
