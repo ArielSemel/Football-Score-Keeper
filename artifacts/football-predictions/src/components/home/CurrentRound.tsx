@@ -204,7 +204,7 @@ interface MatchGroup {
 }
 
 function buildMatchGroups(matches: MatchWithDetails[]): MatchGroup[] {
-  const LOCK_BEFORE_MS = 30 * 60 * 1000;
+  const LOCK_BEFORE_MS = 15 * 60 * 1000;
 
   const byDate = new Map<string, MatchWithDetails[]>();
 
